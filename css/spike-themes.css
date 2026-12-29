@@ -1,0 +1,700 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * SPIKE UNIFIED THEME SYSTEM (v7) — Single Source of Truth
+ *
+ * All legacy theme stylesheets were removed and replaced by this single file.
+ * Every page in SPIKE loads `css/spike-themes.css` and switches cleanly between:
+ *
+ *   1 · Obsidian Violet     (dark)  — Deep obsidian, indigo-violet precision
+ *   2 · Porcelain Daylight  (light) — Crisp paper white, sapphire blue
+ *   3 · Jade Carbon         (dark)  — Botanical carbon, luminous jade emerald
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+:root,
+html[data-spike-style] {
+  --spike-font: 'SPIKE Inter', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --spike-radius: 18px;
+  --spike-radius-xs: 8px;
+  --spike-radius-sm: 12px;
+  --spike-radius-lg: 22px;
+  --spike-control-radius: 12px;
+  --spike-control-height: 44px;
+  --spike-blur: 14px;
+  --spike-motion-fast: 140ms;
+  --spike-motion-base: 190ms;
+  --spike-motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --spike-success: #22c55e;
+  --spike-warning: #f59e0b;
+  --spike-danger: #ef476f;
+  --spike-info: #38bdf8;
+}
+
+/* ── Theme 1: Obsidian Violet (dark) ────────────────────────────────────── */
+:root,
+html[data-spike-style="1"] {
+  color-scheme: dark;
+  --spike-theme-color-scheme: dark;
+  --spike-bg: #08090f;
+  --spike-surface: #10121c;
+  --spike-surface-2: #171b29;
+  --spike-surface-3: #21273b;
+  --spike-glass: rgba(16, 18, 28, 0.80);
+  --spike-text: #f4f6fc;
+  --spike-muted: #9aa3ba;
+  --spike-line: rgba(198, 210, 255, 0.11);
+  --spike-border-strong: rgba(139, 122, 255, 0.42);
+  --spike-accent: #8b7aff;
+  --spike-accent-2: #b4a7ff;
+  --spike-glow: rgba(110, 86, 245, 0.22);
+  --spike-action-bg: #6e56f5;
+  --spike-action-bg-2: #5138d9;
+  --spike-action-text: #ffffff;
+  --spike-focus: #b4a7ff;
+  --spike-shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
+  --spike-success: #34d399;
+  --spike-warning: #fbbf24;
+  --spike-danger: #fb7185;
+  --spike-body-image:
+    radial-gradient(ellipse 60% 45% at 14% 0%, rgba(110, 86, 245, 0.16), transparent 60%),
+    radial-gradient(ellipse 48% 38% at 88% 100%, rgba(96, 165, 250, 0.08), transparent 60%),
+    linear-gradient(160deg, #08090f 0%, #0d101b 55%, #08090f 100%);
+}
+
+/* ── Theme 2: Porcelain Daylight (light) ────────────────────────────────── */
+html[data-spike-style="2"] {
+  color-scheme: light;
+  --spike-theme-color-scheme: light;
+  --spike-bg: #f6f7fa;
+  --spike-surface: #ffffff;
+  --spike-surface-2: #eef1f6;
+  --spike-surface-3: #e2e7f0;
+  --spike-glass: rgba(255, 255, 255, 0.86);
+  --spike-text: #111827;
+  --spike-muted: #4f5b72;
+  --spike-line: rgba(17, 24, 39, 0.10);
+  --spike-border-strong: rgba(35, 86, 216, 0.34);
+  --spike-accent: #2356d8;
+  --spike-accent-2: #3b70f0;
+  --spike-glow: rgba(35, 86, 216, 0.14);
+  --spike-action-bg: #2356d8;
+  --spike-action-bg-2: #1a42b2;
+  --spike-action-text: #ffffff;
+  --spike-focus: #2356d8;
+  --spike-shadow: 0 14px 36px rgba(17, 24, 39, 0.08);
+  --spike-success: #059669;
+  --spike-warning: #b45309;
+  --spike-danger: #be123c;
+  --spike-body-image:
+    radial-gradient(ellipse 65% 45% at 10% 0%, rgba(35, 86, 216, 0.07), transparent 58%),
+    radial-gradient(ellipse 52% 40% at 92% 96%, rgba(14, 165, 233, 0.06), transparent 58%),
+    linear-gradient(160deg, #fafbfd 0%, #f1f4f9 58%, #f6f7fa 100%);
+}
+
+/* ── Theme 3: Jade Carbon (dark) ────────────────────────────────────────── */
+html[data-spike-style="3"] {
+  color-scheme: dark;
+  --spike-theme-color-scheme: dark;
+  --spike-bg: #070d0b;
+  --spike-surface: #0e1714;
+  --spike-surface-2: #15231e;
+  --spike-surface-3: #1e332b;
+  --spike-glass: rgba(14, 23, 20, 0.82);
+  --spike-text: #f1faf6;
+  --spike-muted: #97b2a6;
+  --spike-line: rgba(155, 230, 198, 0.11);
+  --spike-border-strong: rgba(45, 212, 156, 0.40);
+  --spike-accent: #2dd49c;
+  --spike-accent-2: #6ee7be;
+  --spike-glow: rgba(15, 150, 104, 0.22);
+  --spike-action-bg: #0f9668;
+  --spike-action-bg-2: #097550;
+  --spike-action-text: #ffffff;
+  --spike-focus: #6ee7be;
+  --spike-shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
+  --spike-success: #4ade80;
+  --spike-warning: #fbbf24;
+  --spike-danger: #fb7185;
+  --spike-body-image:
+    radial-gradient(ellipse 60% 45% at 14% 0%, rgba(15, 150, 104, 0.15), transparent 60%),
+    radial-gradient(ellipse 48% 38% at 88% 100%, rgba(45, 212, 191, 0.08), transparent 60%),
+    linear-gradient(160deg, #070d0b 0%, #0c1612 55%, #070d0b 100%);
+}
+
+/* ── Unified Compatibility Token Map ──────────────────────────────────────
+ * Every page-local CSS namespace consumes the active theme automatically.
+ * ────────────────────────────────────────────────────────────────────────── */
+html[data-spike-style] {
+  --spike-card-bg: var(--spike-surface);
+  --spike-panel-bg: var(--spike-surface-2);
+  --spike-card-border: var(--spike-line);
+  --spike-card-shadow: 0 10px 30px color-mix(in srgb, var(--spike-shadow) 70%, transparent);
+  --spike-glass-blur: var(--spike-blur);
+  --spike-surface-hover: color-mix(in srgb, var(--spike-surface-2) 80%, var(--spike-accent) 20%);
+  --spike-surface-selected: color-mix(in srgb, var(--spike-surface) 86%, var(--spike-accent) 14%);
+  --theme-surface-soft: color-mix(in srgb, var(--spike-surface-2) 90%, transparent);
+  --theme-surface-strong: color-mix(in srgb, var(--spike-surface) 97%, transparent);
+  --theme-accent-soft: color-mix(in srgb, var(--spike-accent) 12%, transparent);
+  --theme-accent-line: color-mix(in srgb, var(--spike-accent) 36%, var(--spike-line));
+  --theme-shadow-soft: 0 10px 28px color-mix(in srgb, var(--spike-shadow) 62%, transparent);
+
+  /* Generic / legacy aliases */
+  --bg: var(--spike-bg);
+  --page-bg: var(--spike-bg);
+  --solid: var(--spike-surface);
+  --panel: var(--spike-surface);
+  --panel2: var(--spike-surface-2);
+  --surface: var(--spike-surface);
+  --surface2: var(--spike-surface-2);
+  --surface3: var(--spike-surface-3);
+  --soft: var(--spike-surface-2);
+  --glass: var(--spike-glass);
+  --text: var(--spike-text);
+  --ink: var(--spike-text);
+  --muted: var(--spike-muted);
+  --line: var(--spike-line);
+  --border: var(--spike-line);
+  --accent: var(--spike-accent);
+  --accent2: var(--spike-accent-2);
+  --a: var(--spike-accent);
+  --a2: var(--spike-accent-2);
+  --primary: var(--spike-action-bg);
+  --primary2: var(--spike-action-bg-2);
+  --btn-primary: var(--spike-action-bg);
+  --btn-primary-2: var(--spike-action-bg-2);
+  --btn-success: var(--spike-success);
+  --btn-info: var(--spike-info);
+  --btn-warning: var(--spike-warning);
+  --btn-danger: var(--spike-danger);
+  --good: var(--spike-success);
+  --success: var(--spike-success);
+  --warning: var(--spike-warning);
+  --danger: var(--spike-danger);
+  --red: var(--spike-danger);
+  --yellow: var(--spike-warning);
+  --purple: var(--spike-accent);
+  --pink: var(--spike-accent-2);
+  --orange: var(--spike-accent);
+  --card-bg: var(--spike-surface);
+  --card-border: var(--spike-line);
+  --radius: var(--spike-radius);
+  --shadow: var(--spike-shadow);
+
+  /* --sp-* namespace */
+  --sp-bg: var(--spike-bg);
+  --sp-surface: var(--spike-surface);
+  --sp-surface-solid: var(--spike-surface);
+  --sp-surface-2: var(--spike-surface-2);
+  --sp-surface-3: var(--spike-surface-3);
+  --sp-text: var(--spike-text);
+  --sp-muted: var(--spike-muted);
+  --sp-line: var(--spike-line);
+  --sp-border: var(--spike-line);
+  --sp-border-strong: var(--spike-border-strong);
+  --sp-accent: var(--spike-accent);
+  --sp-accent-2: var(--spike-accent-2);
+  --sp-accent-3: var(--spike-accent-2);
+  --sp-good: var(--spike-success);
+  --sp-success: var(--spike-success);
+  --sp-danger: var(--spike-danger);
+  --sp-radius: var(--spike-radius);
+  --sp-radius-sm: var(--spike-control-radius);
+  --sp-shadow: var(--spike-shadow);
+  --sp-shadow-soft: var(--theme-shadow-soft);
+
+  /* --spk-* namespace */
+  --spk-bg: var(--spike-bg);
+  --spk-bg-2: var(--spike-surface-2);
+  --spk-surface: var(--spike-surface);
+  --spk-surface-2: var(--spike-surface-2);
+  --spk-text: var(--spike-text);
+  --spk-muted: var(--spike-muted);
+  --spk-dim: var(--spike-muted);
+  --spk-border: var(--spike-line);
+  --spk-border-strong: var(--spike-border-strong);
+  --spk-purple: var(--spike-accent);
+  --spk-pink: var(--spike-accent-2);
+  --spk-blue: var(--spike-accent-2);
+  --spk-cyan: var(--spike-accent);
+  --spk-success: var(--spike-success);
+  --spk-warning: var(--spike-warning);
+  --spk-danger: var(--spike-danger);
+  --spk-radius: var(--spike-radius);
+  --spk-radius-sm: var(--spike-control-radius);
+  --spk-shadow: var(--spike-shadow);
+
+  /* --spx-* / --edu-* / --live-* / --hc-* / --pb-* / --rp-* */
+  --spx-bg: var(--spike-bg);
+  --spx-surface: var(--spike-surface);
+  --spx-surface-2: var(--spike-surface-2);
+  --spx-line: var(--spike-line);
+  --spx-text: var(--spike-text);
+  --spx-muted: var(--spike-muted);
+  --spx-accent: var(--spike-accent);
+  --spx-accent-2: var(--spike-accent-2);
+  --edu-bg: var(--spike-bg);
+  --edu-surface: var(--spike-surface);
+  --edu-surface-2: var(--spike-surface-2);
+  --edu-surface2: var(--spike-surface-2);
+  --edu-surface3: var(--spike-surface-3);
+  --edu-line: var(--spike-line);
+  --edu-text: var(--spike-text);
+  --edu-muted: var(--spike-muted);
+  --edu-accent: var(--spike-accent);
+  --edu-accent2: var(--spike-accent-2);
+  --live-bg: var(--spike-bg);
+  --live-panel: var(--spike-surface);
+  --live-panel-2: var(--spike-surface-2);
+  --live-line: var(--spike-line);
+  --live-text: var(--spike-text);
+  --live-muted: var(--spike-muted);
+  --live-accent: var(--spike-accent);
+  --live-cyan: var(--spike-accent-2);
+  --live-green: var(--spike-success);
+  --live-red: var(--spike-danger);
+  --live-shadow: var(--spike-shadow);
+  --hc-bg: var(--spike-bg);
+  --hc-panel: var(--spike-surface);
+  --hc-panel2: var(--spike-surface-2);
+  --hc-text: var(--spike-text);
+  --hc-muted: var(--spike-muted);
+  --hc-line: var(--spike-line);
+  --hc-accent: var(--spike-accent);
+  --hc-accent2: var(--spike-accent-2);
+  --hc-shadow: var(--spike-shadow);
+  --pb-surface: var(--spike-surface);
+  --pb-line: var(--spike-line);
+  --pb-text: var(--spike-text);
+  --pb-accent: var(--spike-accent);
+
+  /* --chat-* & --spn-* */
+  --chat-incoming: var(--spike-surface-2);
+  --chat-incoming-text: var(--spike-text);
+  --chat-outgoing: var(--spike-action-bg);
+  --chat-outgoing-text: var(--spike-action-text);
+  --chat-hover: var(--theme-accent-soft);
+  --chat-avatar-bg: var(--spike-surface-2);
+  --chat-status-border: var(--spike-line);
+  --spn-line: var(--spike-line);
+  --spn-muted: var(--spike-muted);
+  --spn-text: var(--spike-text);
+  --spn-life: 3600ms;
+
+  /* Additional legacy component namespaces. Keep these aliases here so old
+     page bundles resolve against the same three active theme definitions. */
+  --msg-accent: var(--spike-accent);
+  --msg-bg: var(--spike-bg);
+  --msg-surface: var(--spike-surface);
+  --msg-surface2: var(--spike-surface-2);
+  --msg-line: var(--spike-line);
+  --msg-muted: var(--spike-muted);
+  --rp-green: var(--spike-success);
+  --rp-bg: var(--spike-bg);
+  --rp-panel: var(--spike-surface);
+  --rp-panel-2: var(--spike-surface-2);
+  --rp-line: var(--spike-line);
+  --rp-text: var(--spike-text);
+  --rp-muted: var(--spike-muted);
+  --rp-purple: var(--spike-accent);
+  --rp-pink: var(--spike-accent-2);
+  --spk-panel: var(--spike-surface);
+  --spk-violet: var(--spike-accent);
+  --spk-ink: var(--spike-text);
+  --spike-dialog-bg: var(--spike-surface);
+  --spike-dialog-text: var(--spike-text);
+  --spike-dialog-muted: var(--spike-muted);
+  --spike-dialog-accent: var(--spike-accent);
+  --spike-focus-color: var(--spike-focus);
+  --spike-focus-shadow: 0 0 0 3px var(--theme-accent-soft);
+  --spike-surface-border: var(--spike-line);
+  --spike-surface-shadow: var(--spike-shadow);
+  --spike-radius-card: var(--spike-radius);
+  --spike-radius-control: var(--spike-control-radius);
+  --spike-ux-control-h: var(--spike-control-height);
+  --spike-ux-ease: var(--spike-motion-ease);
+  --spike-ux-focus: var(--spike-focus);
+  --spike-ux-radius: var(--spike-radius);
+  --spike-ux-radius-sm: var(--spike-control-radius);
+  --spike-density-body: var(--spike-text);
+  --spike-density-control: var(--spike-surface-2);
+  --spike-density-muted: var(--spike-muted);
+  --spike-density-radius: var(--spike-control-radius);
+  --spike-future-cyan: var(--spike-accent-2);
+  --spike-future-depth: var(--spike-surface);
+  --spike-future-edge: var(--spike-line);
+  --spike-future-edge-hot: var(--spike-border-strong);
+  --spike-tech-cyan: var(--spike-accent-2);
+  --spike-tech-edge: var(--spike-line);
+  --spike-tech-glow: var(--spike-glow);
+  --spike-tech-shadow: var(--spike-shadow);
+  --spike-tech-violet: var(--spike-accent);
+
+  accent-color: var(--spike-accent);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Document Foundation ────────────────────────────────────────────────── */
+html[data-spike-style],
+html[data-spike-style] body {
+  background-color: var(--spike-bg);
+  color: var(--spike-text);
+  font-family: var(--spike-font);
+}
+
+html[data-spike-style] body {
+  margin: 0;
+  min-height: 100%;
+  background-image: var(--spike-body-image);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: cover;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Ensure non-entry pages always follow the active theme canvas cleanly. */
+html[data-spike-style] body:not([data-spike-page="entry"]) {
+  background-color: var(--spike-bg) !important;
+  background-image: var(--spike-body-image) !important;
+  color: var(--spike-text) !important;
+}
+
+html[data-spike-style] [hidden] {
+  display: none !important;
+}
+
+/* ── Shared Typography ──────────────────────────────────────────────────── */
+html[data-spike-style] :where(h1, h2, h3, h4, h5, h6, strong, b, label) {
+  color: var(--spike-text);
+}
+
+html[data-spike-style] :where(h1, h2, h3, h4, h5, h6) {
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+
+html[data-spike-style] :where(p, li, small, dt, dd, .muted, .subtitle, .description, .secondary-text, .hint, .field-hint) {
+  color: var(--spike-muted);
+}
+
+html[data-spike-style] :where(.eyebrow, .overline, .section-kicker, .section-label, .hc-kicker) {
+  color: var(--spike-accent);
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html[data-spike-style] :where(a, .link) {
+  color: var(--spike-accent);
+}
+
+/* ── Shared Chrome & Navigation ─────────────────────────────────────────── */
+html[data-spike-style] :is(
+  header.header, header.top, .header, .top, .topbar, .app-header, .site-header,
+  .page-header, .messages-header, .social-top, .admin-top, .hc-header,
+  .msg-topbar, .rooms-topbar, .room-header, .navbar, .nav,
+  .bottom-nav, .spike-bottom-nav, .msg-bottom-nav, .rooms-bottom-nav, .spike-room-bottom-nav
+) {
+  background-color: color-mix(in srgb, var(--spike-surface) 92%, transparent);
+  color: var(--spike-text);
+  border-color: var(--spike-line);
+}
+
+/* Specific fix: Feed header previously used system Canvas/CanvasText */
+html[data-spike-style] body[data-spike-page="feed"] > header.header {
+  background: color-mix(in srgb, var(--spike-surface) 94%, transparent) !important;
+  color: var(--spike-text) !important;
+  border-bottom-color: var(--spike-line) !important;
+}
+
+html[data-spike-style] body[data-spike-page="feed"] > header.header :is(.brand, .brand-title, .brand-subtitle, .feed-header-title, .header-actions a, .header-actions button, .icon) {
+  color: var(--spike-text) !important;
+}
+
+html[data-spike-style] body[data-spike-page="feed"] > header.header :is(.header-actions button, .icon) {
+  background: var(--spike-surface-2) !important;
+  border-color: var(--spike-line) !important;
+}
+
+/* ── Shared Surfaces, Cards, Modals & Menus ─────────────────────────────── */
+html[data-spike-style] :where(
+  .card, .panel, .surface, .tile, .modal, .modal-card, .dialog, .drawer, .sheet,
+  .dropdown-menu, .popover, .context-menu, .settings-card, .message-card,
+  .notification-item, .notification-card, .friend-card, .fr-card, .adminbox,
+  .hc-panel, .hc-card, .hc-faq details, .hc-contact a, .setup,
+  .post, .composer, .stat, .premiumCard, .feature-panel, .features-panel,
+  .features-menu, .spike-menu-sheet, .spike-surface-sheet, .spike-feature-hub,
+  .spike-smart-nav, .category-picker-sheet, .msg-picker-card, .rooms-modal,
+  .profile-command-modal, .profile-theme-sheet, .qr-sheet, .connect-card,
+  .notice, .toast, .snackbar, .empty, .empty-state
+) {
+  background-color: var(--spike-surface);
+  color: var(--spike-text);
+  border-color: var(--spike-line);
+}
+
+html[data-spike-style] :where(.dropdown-menu, .popover, .context-menu, .spike-menu-sheet, .spike-surface-sheet, #context.context) {
+  background-color: var(--spike-surface-2) !important;
+  color: var(--spike-text) !important;
+  border: 1px solid var(--spike-line) !important;
+  box-shadow: var(--spike-shadow) !important;
+}
+
+html[data-spike-style] :is(.spike-menu-sheet .menu-list a, .spike-menu-sheet .menu-list button, .spike-menu-v3 .menu-v3-grid a, .spike-menu-v3 .menu-v3-grid button, .feature-item) {
+  background: var(--theme-surface-soft) !important;
+  color: var(--spike-text) !important;
+  border-color: var(--spike-line) !important;
+}
+
+html[data-spike-style] :is(.spike-menu-sheet .menu-list a, .spike-menu-sheet .menu-list button, .spike-menu-v3 .menu-v3-grid a, .spike-menu-v3 .menu-v3-grid button, .feature-item):is(:hover, :focus-visible) {
+  background: var(--theme-accent-soft) !important;
+  border-color: var(--theme-accent-line) !important;
+}
+
+html[data-spike-style] :is(.spike-menu-handle, .toast-progress, .spike-premium-toast::after, .meter i, .mission-bar i) {
+  background: linear-gradient(90deg, var(--spike-accent), var(--spike-accent-2));
+}
+
+html[data-spike-style] :is(.spike-premium-toast, .spike-premium-stack .spike-premium-toast) {
+  background: var(--spike-surface) !important;
+  color: var(--spike-text) !important;
+  border-color: var(--spike-line) !important;
+  box-shadow: var(--spike-shadow) !important;
+}
+
+html[data-spike-style] :is(.spn-title, .spn-message) { color: var(--spike-text) !important; }
+html[data-spike-style] .spn-message { color: var(--spike-muted) !important; }
+html[data-spike-style] .spn-icon {
+  color: var(--spike-accent) !important;
+  background: var(--theme-accent-soft) !important;
+  border-color: var(--theme-accent-line) !important;
+}
+
+/* ── Shared Inputs & Form Controls ──────────────────────────────────────── */
+html[data-spike-style] :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  textarea, select, .control
+) {
+  background-color: var(--spike-surface-2);
+  color: var(--spike-text);
+  border-color: var(--spike-line);
+  border-radius: var(--spike-control-radius);
+  caret-color: var(--spike-accent);
+  color-scheme: inherit;
+}
+
+html[data-spike-style] :where(input, textarea)::placeholder {
+  color: var(--spike-muted);
+  opacity: 0.9;
+}
+
+html[data-spike-style] option {
+  background: var(--spike-surface);
+  color: var(--spike-text);
+}
+
+html[data-spike-style] :where(input[type="checkbox"], input[type="radio"], input[type="range"], progress) {
+  accent-color: var(--spike-accent);
+}
+
+/* Settings theme chooser stays readable & enabled regardless of sync state */
+html[data-spike-style] body[data-spike-page="settings"] #theme {
+  background: var(--spike-surface-2) !important;
+  color: var(--spike-text) !important;
+  border: 1px solid var(--spike-line) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* ── Shared Buttons, Tabs, Chips & Badges ───────────────────────────────── */
+html[data-spike-style] :where(.primary, button.primary, .btn.primary, .btn-primary, .action.primary, .rooms-primary, .msg-primary) {
+  background: linear-gradient(135deg, var(--spike-action-bg), var(--spike-action-bg-2));
+  color: var(--spike-action-text);
+  border-color: transparent;
+}
+
+html[data-spike-style] :where(.btn:not(.primary):not(.btn-primary), .secondary, .ghost, .icon, .icon-btn, .iconbtn, .back, .header-btn, .hc-icon) {
+  background-color: var(--spike-surface-2);
+  color: var(--spike-text);
+  border-color: var(--spike-line);
+}
+
+html[data-spike-style] :where(.tab, .chip, .tag, .badge, .pill) {
+  background-color: var(--spike-surface-2);
+  color: var(--spike-text);
+  border-color: var(--spike-line);
+}
+
+html[data-spike-style] :where(.tab.active, .chip.active, .tag.active, .pill.active, [role="tab"][aria-selected="true"]) {
+  background: var(--theme-accent-soft);
+  color: var(--spike-text);
+  border-color: var(--theme-accent-line);
+}
+
+html[data-spike-style] :where(.divider, hr, .separator) {
+  border-color: var(--spike-line);
+}
+
+/* ── Shared Chat Bubbles & Media Neutrality ─────────────────────────────── */
+html[data-spike-style] :where(.bubble:not(.mine), .msg-bubble:not(.mine)) {
+  background: var(--spike-surface-2);
+  color: var(--spike-text);
+  border-color: var(--spike-line);
+}
+
+html[data-spike-style] :where(.bubble.mine, .msg-bubble.mine) {
+  background: linear-gradient(135deg, var(--spike-action-bg), var(--spike-action-bg-2));
+  color: var(--spike-action-text);
+  border-color: transparent;
+}
+
+html[data-spike-style] :where(.bubble.mine, .msg-bubble.mine) :where(p, span, strong, time, small) {
+  color: var(--spike-action-text);
+}
+
+html[data-spike-style] video {
+  background: #05060b;
+}
+
+/* ── Profile Theme Picker & Swatches ────────────────────────────────────── */
+html[data-spike-style] body[data-spike-page="profile"] :is(.profile-command-action, .profile-theme-option) {
+  background: var(--spike-surface-2) !important;
+  color: var(--spike-text) !important;
+  border-color: var(--spike-line) !important;
+}
+
+html[data-spike-style] body[data-spike-page="profile"] .profile-theme-option.active {
+  background: var(--theme-accent-soft) !important;
+  border-color: var(--theme-accent-line) !important;
+}
+
+html[data-spike-style] body[data-spike-page="profile"] .profile-theme-option strong { color: var(--spike-text) !important; }
+html[data-spike-style] body[data-spike-page="profile"] .profile-theme-option small { color: var(--spike-muted) !important; }
+html[data-spike-style] body[data-spike-page="profile"] .profile-theme-option.active .theme-check { color: var(--spike-accent) !important; opacity: 1 !important; }
+
+/* ── Generated Identity Art (inherits active theme) ─────────────────────── */
+.spike-generated-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at var(--spike-id-a)% var(--spike-id-b)%, color-mix(in srgb, var(--spike-accent) 92%, #fff 8%), transparent 34%), linear-gradient(135deg, var(--spike-surface-2), var(--spike-bg));
+  border: 1px solid var(--spike-line);
+  color: var(--spike-text);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--spike-glow) 80%, transparent);
+  isolation: isolate;
+}
+.spike-generated-cover {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at var(--spike-cover-a) var(--spike-cover-b), color-mix(in srgb, var(--spike-accent) 46%, transparent), transparent 38%), linear-gradient(120deg, var(--spike-bg), var(--spike-surface-2) 54%, color-mix(in srgb, var(--spike-accent-2) 20%, var(--spike-bg)));
+  isolation: isolate;
+}
+
+/* ── Light-Theme Readability Guard (Porcelain Daylight) ─────────────────── */
+html[data-spike-style="2"] :is(.spike-bottom-nav, .rooms-bottom-nav, .msg-bottom-nav, .spike-room-bottom-nav) {
+  box-shadow: 0 -6px 24px rgba(17, 24, 39, 0.06);
+}
+
+html[data-spike-style="2"] .brand-title {
+  color: var(--spike-text) !important;
+  text-shadow: none !important;
+}
+
+html[data-spike-style="2"] :is(#menuOverlay.profile-command-overlay) {
+  background: color-mix(in srgb, var(--spike-bg) 42%, transparent) !important;
+}
+
+html[data-spike-style="2"] :is(#menuOverlay .profile-command-modal, .profile-theme-sheet) {
+  background: var(--spike-surface) !important;
+  border-color: var(--spike-line) !important;
+  box-shadow: 0 24px 64px rgba(17, 24, 39, 0.16) !important;
+}
+
+html[data-spike-style="2"] .profile-theme-head h2 {
+  color: var(--spike-text) !important;
+}
+
+html[data-spike-style="2"] .profile-theme-head p {
+  color: var(--spike-muted) !important;
+}
+
+html[data-spike-style="2"] .profile-theme-head button {
+  background: var(--spike-surface-2) !important;
+  color: var(--spike-text) !important;
+  border-color: var(--spike-line) !important;
+}
+
+/* ── Accessibility & Selection ──────────────────────────────────────────── */
+::selection {
+  background: var(--spike-accent);
+  color: var(--spike-bg);
+}
+
+html[data-spike-style] :where(a[href], button, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2.5px solid var(--spike-focus);
+  outline-offset: 2px;
+}
+
+html[data-spike-style] :where(input, textarea, select, button):disabled,
+html[data-spike-style] :where([aria-disabled="true"]) {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-spike-style] a:not([class*="btn"]):hover {
+    text-decoration-line: underline;
+    text-underline-offset: 0.18em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-spike-style] *,
+  html[data-spike-style] *::before,
+  html[data-spike-style] *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* SPIKE THEME SAFETY NET (auto) */
+html[data-spike-style] body:not(.auth-page){
+  background-color: var(--spike-bg) !important;
+  color: var(--spike-text);
+}
+/* Ensure common containers inherit readable text in both themes */
+html[data-spike-style] .spike-menu-sheet,
+html[data-spike-style] .profile-command-modal,
+html[data-spike-style] .spike-command-menu,
+html[data-spike-style] .profile-theme-sheet{
+  color: var(--spike-text);
+}
+/* Light-theme guard: form controls / muted copy must remain readable */
+html[data-spike-style="2"] select option{ background: #ffffff; color:#111827; }
+html[data-spike-style="2"] .spike-menu-sheet .menu-reference-card,
+html[data-spike-style="2"] .spike-menu-sheet .menu-reference-card strong,
+html[data-spike-style="2"] .spike-menu-sheet .menu-reference-profile-copy strong,
+html[data-spike-style="2"] #menuOverlay .spike-command-menu,
+html[data-spike-style="2"] #menuOverlay .spike-command-row strong,
+html[data-spike-style="2"] #menuOverlay .spike-command-title b,
+html[data-spike-style="2"] #menuOverlay .profile-command-modal,
+html[data-spike-style="2"] #menuOverlay #profileMenuTitle{
+  color: var(--spike-text) !important;
+}
+html[data-spike-style="2"] .spike-menu-sheet .menu-reference-card small,
+html[data-spike-style="2"] .spike-menu-sheet .menu-reference-profile-copy small,
+html[data-spike-style="2"] #menuOverlay .spike-command-row small,
+html[data-spike-style="2"] #menuOverlay .spike-command-head-sub,
+html[data-spike-style="2"] #menuOverlay .spike-command-section > span{
+  color: var(--spike-muted) !important;
+}
+/* Focus visibility consistent across themes */
+html[data-spike-style] :focus-visible{
+  outline-color: var(--spike-focus, var(--spike-accent)) !important;
+}

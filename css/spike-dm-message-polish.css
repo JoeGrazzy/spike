@@ -1,0 +1,115 @@
+/* SPIKE premium message surface: readable bubbles, contextual previews and actions. */
+.msg-thread-app .bubble {
+  position:relative; gap:7px; padding:13px 14px 25px; border-radius:19px 19px 19px 7px;
+  border:1px solid rgba(156,190,177,.14); background:linear-gradient(150deg,rgba(24,34,32,.97),rgba(13,21,20,.98));
+  box-shadow:0 7px 22px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.035);
+  line-height:1.48; overflow-wrap:anywhere;
+}
+.msg-thread-app .bubble.mine { border-radius:19px 19px 7px 19px; border-color:rgba(73,195,145,.25); background:linear-gradient(145deg,#64d9b0,#8bd9cb); box-shadow:0 8px 22px rgba(31,154,111,.12),inset 0 1px 0 rgba(255,255,255,.28); }
+.msg-thread-app .bubble .msg-sender { color:#7de0b5; font-size:11px; letter-spacing:.025em; }
+.msg-thread-app .bubble .msg-quote { padding:9px 11px; border-left:3px solid #55d6a0; border-radius:5px 12px 12px 5px; background:rgba(80,194,143,.09); color:#bdd5c9; line-height:1.4; }
+.msg-thread-app .bubble.mine .msg-quote { color:#24483a; background:rgba(11,75,49,.09); border-left-color:#176f50; }
+.msg-thread-app .bubble time { color:rgba(180,204,192,.72); font-size:10px; font-variant-numeric:tabular-nums; }
+.msg-thread-app .bubble.mine time { color:rgba(13,54,39,.7)!important; }
+.msg-thread-app .msg-reaction { align-self:flex-start; margin-top:1px; padding:4px 9px; border:1px solid rgba(82,204,150,.22); border-radius:999px; background:rgba(29,116,80,.2); color:#a8f0cb; font-size:12px; box-shadow:0 4px 12px rgba(0,0,0,.12); }
+.msg-thread-app .bubble.mine .msg-reaction { color:#17543a; background:rgba(255,255,255,.4); border-color:rgba(20,100,63,.16); }
+.msg-thread-app .msg-attachment { max-width:100%; min-width:0; overflow:hidden; border-radius:14px; }
+.msg-thread-app .msg-attachment img,.msg-thread-app .msg-attachment video { max-width:min(320px,68vw); max-height:360px; object-fit:cover; border-radius:14px; }
+.msg-thread-app .msg-attachment a { display:inline-flex; align-items:center; gap:9px; max-width:100%; padding:11px 13px; border:1px solid rgba(85,206,151,.2); border-radius:13px; color:#a6edc8; background:rgba(38,128,88,.13); overflow-wrap:anywhere; }
+.msg-thread-app .msg-sheet-shade#messageMenuShade { align-items:center; justify-content:center; padding:20px; background:rgba(2,8,7,.72); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
+.msg-thread-app #messageMenuShade .msg-sheet { width:min(360px,100%); padding:15px; gap:7px; border:1px solid rgba(112,190,153,.18); border-radius:24px; background:radial-gradient(ellipse at 0 0,rgba(35,139,96,.15),transparent 54%),linear-gradient(155deg,#101c18,#080f0d); box-shadow:0 24px 80px rgba(0,0,0,.55); }
+.msg-thread-app #messageMenuShade .msg-sheet-sub { max-height:44px; overflow:hidden; margin:0 4px 5px; color:#9cb6a8; font-size:12px; }
+.msg-thread-app #messageMenuShade .msg-sheet button { display:flex; align-items:center; gap:12px; min-height:46px; padding:10px 12px; border:1px solid rgba(255,255,255,.045); border-radius:13px; color:#e5f1ea; background:rgba(255,255,255,.035); text-align:left; font-weight:650; transition:background .16s ease,border-color .16s ease; }
+.msg-thread-app #messageMenuShade .msg-sheet button i { width:19px; color:#72dcae; text-align:center; }
+.msg-thread-app #messageMenuShade .msg-sheet button:hover,#messageMenuShade .msg-sheet button:focus-visible { border-color:rgba(75,205,148,.3); background:rgba(38,135,91,.16); outline:none; }
+.msg-thread-app #messageMenuShade .msg-sheet button.danger { color:#ffb4b9; }
+.msg-thread-app #messageMenuShade .msg-sheet button.danger i { color:#ff818c; }
+@media(max-width:420px) {
+ .msg-thread-app .bubble { max-width:88%; padding:12px 12px 25px; border-radius:17px 17px 17px 6px; }
+ .msg-thread-app .bubble.mine { border-radius:17px 17px 6px 17px; }
+ .msg-thread-app .msg-attachment img,.msg-thread-app .msg-attachment video { max-width:min(280px,66vw); max-height:300px; }
+ .msg-thread-app #messageMenuShade { padding:8px; }
+}
+@media(prefers-reduced-motion:reduce) { .msg-thread-app #messageMenuShade .msg-sheet button { transition:none; } }
+
+/* APK/WebView DM: hard horizontal bounds, bubble gutters and composer clearance. */
+html, body[data-spike-page="message"], body[data-spike-page="message"] .msg-thread-app,
+.msg-thread-app, .msg-thread-app .msg-thread-main, .msg-thread-app .msg-thread,
+.msg-thread-app .msg-composer-wrap, .msg-thread-app .msg-composer {
+  width:100%; max-width:100%; min-width:0; box-sizing:border-box; overflow-x:hidden;
+}
+body[data-spike-page="message"] { margin:0; }
+.msg-thread-app { margin-inline:auto; }
+.msg-thread-app .msg-thread-main {
+  min-width:0; padding:12px 16px calc(28px + env(safe-area-inset-bottom));
+  scroll-padding-bottom:32px; overscroll-behavior-y:contain;
+}
+.msg-thread-app .msg-thread { align-items:stretch; min-width:0; width:100%; gap:9px; padding-bottom:22px; }
+.msg-thread-app .bubble {
+  width:fit-content; max-width:80%; min-width:0; margin-inline:3px;
+  overflow:hidden; overflow-wrap:anywhere; word-break:break-word; box-sizing:border-box;
+}
+.msg-thread-app .bubble.mine { align-self:flex-end; margin-left:auto; margin-right:3px; }
+.msg-thread-app .bubble:not(.mine) { align-self:flex-start; margin-right:auto; }
+.msg-thread-app .bubble > :not(time) { max-width:100%; overflow-wrap:anywhere; word-break:break-word; }
+.msg-thread-app .bubble time { font-size:11px; opacity:.72; }
+.msg-thread-app .msg-attachment { max-width:100%; min-width:0; overflow:hidden; }
+.msg-thread-app .msg-attachment img, .msg-thread-app .msg-attachment video { max-width:100%; height:auto; }
+.msg-thread-app .msg-composer-wrap {
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  overflow:visible;
+}
+.msg-thread-app .msg-composer {
+  display:flex; align-items:center; gap:7px; padding:0; min-width:0;
+}
+.msg-thread-app .msg-composer .msg-icon {
+  flex:0 0 40px; width:40px; min-width:40px; height:40px; min-height:40px;
+}
+.msg-thread-app .msg-composer textarea {
+  flex:1 1 0%; width:0; min-width:0; min-height:40px; max-height:120px;
+  height:40px; padding:9px 11px; line-height:20px; box-sizing:border-box;
+  overflow-y:hidden; resize:none; align-self:center;
+}
+.msg-thread-app .msg-composer .msg-primary {
+  flex:0 0 auto; min-height:40px; height:40px; padding:0 13px; align-self:center;
+}
+.msg-thread-app #thread .bubble { flex-shrink:1; }
+.msg-thread-app #connectionState[data-state="connected"] { display:none!important; }
+@media(max-width:380px) {
+  .msg-thread-app .msg-thread-main { padding-inline:12px; }
+  .msg-thread-app .bubble { max-width:80%; }
+  .msg-thread-app .msg-composer { gap:5px; }
+  .msg-thread-app .msg-composer .msg-icon { flex-basis:36px; width:36px; min-width:36px; height:38px; min-height:38px; }
+  .msg-thread-app .msg-composer .msg-primary { padding-inline:10px; font-size:12px; }
+}
+
+
+/* Gesture-first message actions: right = reply, left = delete own message. */
+.msg-thread-app #thread .bubble[data-message-id] {
+  touch-action:pan-y; user-select:none; -webkit-user-select:none;
+  transform:translateX(var(--msg-swipe-x,0));
+  transition:transform .18s cubic-bezier(.2,.75,.25,1),box-shadow .18s ease;
+  will-change:transform;
+}
+.msg-thread-app #thread .bubble.msg-swipe-replying {
+  box-shadow:0 0 0 1px rgba(99,211,255,.45),0 0 24px rgba(65,177,235,.18),0 7px 22px rgba(0,0,0,.13);
+}
+.msg-thread-app #thread .bubble.msg-swipe-replying::before,
+.msg-thread-app #thread .bubble.msg-swipe-deleting::before {
+  position:absolute; top:50%; z-index:2; display:grid; place-items:center;
+  width:30px; height:30px; margin-top:-15px; border-radius:50%;
+  font:700 15px/1 system-ui; pointer-events:none;
+}
+.msg-thread-app #thread .bubble.msg-swipe-replying::before {
+  content:'↩'; left:8px; color:#bdeeff; background:rgba(40,139,190,.25); border:1px solid rgba(99,211,255,.4);
+}
+.msg-thread-app #thread .bubble.msg-swipe-deleting::before {
+  content:'×'; right:8px; color:#ffd2d6; background:rgba(190,49,75,.25); border:1px solid rgba(255,112,132,.48); font-size:21px;
+}
+.msg-thread-app #thread .bubble.msg-long-pressed { box-shadow:0 0 0 2px rgba(167,139,250,.5),0 12px 34px rgba(0,0,0,.3); }
+.msg-thread-app #messageMenuShade .msg-sheet { animation:msgContextIn .18s ease-out both; }
+@keyframes msgContextIn { from { opacity:0; transform:translateY(8px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media(prefers-reduced-motion:reduce) {
+  .msg-thread-app #thread .bubble[data-message-id],.msg-thread-app #messageMenuShade .msg-sheet { transition:none; animation:none; }
+}
+

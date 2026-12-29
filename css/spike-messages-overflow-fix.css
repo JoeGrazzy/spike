@@ -1,0 +1,118 @@
+/* SPIKE Messages — Android WebView horizontal containment and row sizing. */
+html,
+body[data-spike-page="messages"],
+body[data-spike-page="messages"] .msg-app,
+body[data-spike-page="messages"] .msg-main,
+body[data-spike-page="messages"] .msg-list {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+body[data-spike-page="messages"] {
+  margin: 0;
+}
+
+body[data-spike-page="messages"] .msg-app {
+  margin-inline: auto;
+}
+
+body[data-spike-page="messages"] .msg-main {
+  padding-inline: 16px;
+}
+
+body[data-spike-page="messages"] .msg-search,
+body[data-spike-page="messages"] .msg-filters {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+body[data-spike-page="messages"] .msg-search {
+  overflow: hidden;
+}
+
+body[data-spike-page="messages"] .msg-search input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+body[data-spike-page="messages"] .msg-filters {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+body[data-spike-page="messages"] .msg-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+body[data-spike-page="messages"] .msg-item > .msg-avatar {
+  flex: 0 0 48px;
+  min-width: 0;
+}
+
+body[data-spike-page="messages"] .msg-item-body {
+  flex: 1 1 0%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+body[data-spike-page="messages"] .msg-item-title,
+body[data-spike-page="messages"] .msg-item-title strong,
+body[data-spike-page="messages"] .msg-item-body small,
+body[data-spike-page="messages"] .msg-preview {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-spike-page="messages"] .msg-item-meta {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  min-width: max-content;
+  max-width: 42%;
+  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
+}
+
+body[data-spike-page="messages"] .msg-item-meta .msg-presence,
+body[data-spike-page="messages"] .msg-item-time {
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+body[data-spike-page="messages"] .msg-item-meta .msg-presence {
+  color: var(--msg-muted);
+}
+
+@media (max-width: 380px) {
+  body[data-spike-page="messages"] .msg-main { padding-inline: 16px; }
+  body[data-spike-page="messages"] .msg-item { gap: 9px; padding: 10px; }
+  body[data-spike-page="messages"] .msg-item > .msg-avatar { flex-basis: 42px; width: 42px; height: 42px; }
+  body[data-spike-page="messages"] .msg-item-meta { max-width: 39%; }
+}

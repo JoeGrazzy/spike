@@ -1,0 +1,24 @@
+/* SPIKE Messages Identity v4 — inbox and thread polish without changing DM actions. */
+body[data-spike-page="messages"],body[data-spike-page="message"]{background:radial-gradient(ellipse at 50% -15%,rgba(66,190,145,.13),transparent 44%),var(--spike-page,#080d0d)}
+body[data-spike-page="messages"] .msg-app,body[data-spike-page="message"] .msg-thread-app{background:transparent}
+body[data-spike-page="messages"] .msg-topbar,body[data-spike-page="message"] .msg-topbar{position:sticky;top:0;z-index:35;border-bottom:1px solid rgba(135,190,164,.12);background:rgba(7,15,14,.82);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)}
+body[data-spike-page="messages"] .msg-title h1{font-size:clamp(23px,5vw,29px);font-weight:900;letter-spacing:-.055em}
+body[data-spike-page="messages"] .msg-title .eyebrow{color:#75d9ad;font-size:9px;font-weight:850;letter-spacing:.18em;text-transform:uppercase}
+body[data-spike-page="messages"] .msg-main{width:min(100%,760px);margin-inline:auto;padding:16px 14px 30px}
+body[data-spike-page="messages"] .msg-search{min-height:52px;border:1px solid rgba(130,190,160,.15);border-radius:17px;background:linear-gradient(145deg,rgba(17,34,28,.94),rgba(10,22,18,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+body[data-spike-page="messages"] .msg-search:focus-within{border-color:rgba(79,211,153,.55);box-shadow:0 0 0 4px rgba(48,190,132,.1)}
+body[data-spike-page="messages"] .msg-filters{gap:7px;margin:14px 0 15px}
+body[data-spike-page="messages"] .msg-chip{min-height:37px;padding:0 14px;border:1px solid rgba(135,190,164,.13);border-radius:999px;background:rgba(14,29,23,.8);color:#a5bdb0;font-size:11px;font-weight:800;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+body[data-spike-page="messages"] .msg-chip.active{border-color:rgba(74,211,151,.45);background:linear-gradient(135deg,rgba(28,120,82,.45),rgba(16,72,52,.52));color:#e7fff2;box-shadow:0 5px 18px rgba(27,170,112,.1)}
+body[data-spike-page="messages"] .msg-list{display:grid;gap:8px}
+body[data-spike-page="messages"] .msg-list>*{border-radius:17px}
+body[data-spike-page="messages"] .msg-picker-card{border:1px solid rgba(135,190,164,.18);border-radius:25px;background:radial-gradient(ellipse at 0 0,rgba(39,154,105,.13),transparent 42%),linear-gradient(155deg,#10201a,#09130f);box-shadow:0 30px 90px rgba(0,0,0,.55)}
+body[data-spike-page="message"] .msg-main{width:min(100%,900px)}
+body[data-spike-page="message"] .msg-topbar{min-height:62px}
+body[data-spike-page="message"] .msg-person-text strong{font-weight:850;letter-spacing:-.025em}
+body[data-spike-page="message"] .msg-thread-main{scrollbar-width:thin;scrollbar-color:rgba(90,180,135,.35) transparent}
+body[data-spike-page="message"] .msg-thread-main::-webkit-scrollbar{width:5px}
+body[data-spike-page="message"] .msg-thread-main::-webkit-scrollbar-thumb{border-radius:9px;background:rgba(90,180,135,.3)}
+body[data-spike-page="messages"] :is(button,a,input):focus-visible,body[data-spike-page="message"] :is(button,a,input,textarea):focus-visible{outline:2px solid #78e2b2;outline-offset:3px}
+@media(max-width:520px){body[data-spike-page="messages"] .msg-main{padding:12px 10px 24px}body[data-spike-page="messages"] .msg-filters{overflow-x:auto;padding-bottom:3px;scrollbar-width:none}body[data-spike-page="messages"] .msg-filters::-webkit-scrollbar{display:none}body[data-spike-page="messages"] .msg-chip{flex:0 0 auto}}
+@media(prefers-reduced-motion:reduce){body[data-spike-page="messages"] *,body[data-spike-page="message"] *{animation:none!important;transition:none!important}}

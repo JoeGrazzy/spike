@@ -1,0 +1,172 @@
+/* SPIKE Modern Finish — shared, geometry-safe interaction and accessibility layer.
+   This file complements existing page-specific layouts and the canonical theme runtime.
+   It intentionally adds no new navigation, storage, API, or feature behavior.
+*/
+:root{
+  --spike-motion-fast:160ms;
+  --spike-motion-standard:220ms;
+  --spike-focus-color:var(--spike-accent,var(--sp-accent,#8b5cf6));
+  --spike-focus-shadow:0 0 0 3px color-mix(in srgb,var(--spike-focus-color) 24%,transparent);
+}
+
+html{scroll-behavior:smooth;}
+
+:where(a[href],button,input,select,textarea,[role="button"],[tabindex]:not([tabindex="-1"])){ 
+  -webkit-tap-highlight-color:transparent;
+}
+
+:where(a[href],button,input,select,textarea,[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible{
+  outline:2px solid var(--spike-focus-color)!important;
+  outline-offset:3px;
+  box-shadow:var(--spike-focus-shadow);
+}
+
+:where(button,input,select,textarea):disabled,
+:where([role="button"],[aria-controls])[aria-disabled="true"]{
+  cursor:not-allowed;
+  opacity:.58;
+}
+
+:where(input,select,textarea){accent-color:var(--spike-focus-color);}
+
+::selection{
+  color:#fff;
+  background:color-mix(in srgb,var(--spike-focus-color) 72%,#171329);
+}
+
+@media(hover:hover) and (pointer:fine){
+  :where(button:not(:disabled),a[href],[role="button"]:not([aria-disabled="true"])){
+    transition-property:color,background-color,border-color,box-shadow,transform,opacity;
+    transition-duration:var(--spike-motion-fast);
+    transition-timing-function:cubic-bezier(.2,.7,.2,1);
+  }
+}
+
+@media(max-width:720px){
+  :where(input,select,textarea){max-width:100%;min-width:0;}
+  html,body{overscroll-behavior-x:none;}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important;}
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+}
+
+/* SPIKE Modern Finish v2 — cohesive surface, control and navigation polish.
+   Deliberately presentation-only: no layout geometry, routes, data or event logic. */
+:root{
+  --spike-radius-card:20px;
+  --spike-radius-control:13px;
+  --spike-surface-border:color-mix(in srgb,var(--spike-focus-color) 13%,var(--spike-border,rgba(255,255,255,.12)));
+  --spike-surface-shadow:0 14px 38px rgba(0,0,0,.13);
+  --spike-surface-highlight:inset 0 1px 0 rgba(255,255,255,.055);
+}
+
+/* Unified, restrained surfaces across the existing page-specific components. */
+:where(.hc-card,.hc-panel,.panel,.card,.feed-v2-panel,.wallet-panel,.purchase-panel,
+       .admin-stat-card,.admin-hero,.settings-category,.room-feature-tile,
+       .profile-command-action,.spike-command-row,.user-hero,.report-stat){
+  border-color:var(--spike-surface-border);
+  box-shadow:var(--spike-surface-highlight),var(--spike-surface-shadow);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+}
+:where(.hc-card,.hc-panel,.panel,.card,.feed-v2-panel,.wallet-panel,.purchase-panel,
+       .admin-stat-card,.settings-category,.room-feature-tile,.profile-command-action){
+  border-radius:var(--spike-radius-card);
+}
+:where(.hc-section-head,.admin-section-head,.purchase-panel-head){
+  text-wrap:balance;
+}
+:where(.eyebrow,.admin-kicker,.section-label,.section-label-text){
+  letter-spacing:.105em;
+}
+
+/* Clearer, consistent controls while retaining each page's existing colour system. */
+:where(button,.btn,[role="button"],.tab,.seg-btn,.filter-chip,.category-chip){
+  border-radius:var(--spike-radius-control);
+  font-weight:650;
+  -webkit-tap-highlight-color:transparent;
+}
+:where(button,.btn):not(:disabled):active,
+:where([role="button"]):not([aria-disabled="true"]):active{
+  transform:scale(.985);
+}
+:where(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+  border-radius:var(--spike-radius-control);
+  border-color:var(--spike-surface-border);
+  transition:border-color var(--spike-motion-fast) ease,box-shadow var(--spike-motion-fast) ease;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]),select,textarea):focus{
+  border-color:var(--spike-focus-color);
+}
+:where(.primary,.btn.primary,button[type="submit"]){
+  font-weight:750;
+}
+
+/* Existing app headers and bottom navigation: visual refinement only. */
+:where(.header,.spike-header,.topbar){
+  border-bottom-color:var(--spike-surface-border);
+  -webkit-backdrop-filter:blur(18px) saturate(1.25);
+  backdrop-filter:blur(18px) saturate(1.25);
+}
+:where(.bottom-nav,.spike-bottom-nav,.msg-bottom-nav,.rooms-bottom-nav,.spike-room-bottom-nav){
+  border-top-color:var(--spike-surface-border);
+  -webkit-backdrop-filter:blur(20px) saturate(1.25);
+  backdrop-filter:blur(20px) saturate(1.25);
+}
+:where(.bottom-nav,.spike-bottom-nav,.msg-bottom-nav,.rooms-bottom-nav,.spike-room-bottom-nav)
+  :where(a,button,[role="button"]){
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* Improve scanability and avoid awkward wrapping on narrow screens. */
+:where(h1,h2,h3,.admin-hero h1,.hc-section-head h2){
+  text-wrap:balance;
+}
+:where(.admin-stat-value,.wallet-balance,.user-hero,.profile-command-copy){
+  overflow-wrap:anywhere;
+}
+:where(.empty,.report-empty,[class*="empty-state"]){
+  text-wrap:pretty;
+}
+
+@media(hover:hover) and (pointer:fine){
+  :where(.hc-card,.panel,.card,.feed-v2-panel,.wallet-panel,.purchase-panel,
+         .admin-stat-card,.settings-category,.room-feature-tile,.profile-command-action):hover{
+    border-color:color-mix(in srgb,var(--spike-focus-color) 27%,var(--spike-surface-border));
+  }
+}
+@media(max-width:720px){
+  :root{--spike-radius-card:17px;--spike-radius-control:12px;}
+  :where(.hc-card,.panel,.card,.feed-v2-panel,.wallet-panel,.purchase-panel){
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  :where(button,.btn,[role="button"]):active{transform:none!important;}
+}
+
+
+/* spike theme surface text inheritance */
+html[data-spike-style] body{color:var(--spike-text,#f5f7fb);}
+html[data-spike-style="2"] body{color:var(--spike-text,#111827);}
+html[data-spike-style] .card,
+html[data-spike-style] .panel,
+html[data-spike-style] .modal,
+html[data-spike-style] .drawer,
+html[data-spike-style] .sheet,
+html[data-spike-style] .dropdown,
+html[data-spike-style] .menu,
+html[data-spike-style] .popup,
+html[data-spike-style] .dialog{color:var(--spike-text,inherit);}
+html[data-spike-style="2"] .muted,
+html[data-spike-style="2"] .subtle,
+html[data-spike-style="2"] .meta,
+html[data-spike-style="2"] .secondary{color:var(--spike-muted,#4b5563);}

@@ -1,0 +1,42 @@
+/* SPIKE Signal Feed v5 — one coherent editorial layer over the existing, functional feed. */
+:root{--spike-feed-accent:var(--spike-accent,#8c78ff)}
+.main{width:min(100% - 28px,760px);margin-inline:auto}
+.feed-status{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0 10px;padding:10px 13px;border:1px solid color-mix(in srgb,var(--spike-feed-accent) 18%,var(--spike-line,transparent));border-radius:14px;background:linear-gradient(110deg,color-mix(in srgb,var(--spike-feed-accent) 8%,var(--spike-surface,#151923)),var(--spike-surface,#151923));color:var(--spike-muted,#aab3c0);font-size:11px}
+.feed-status .presence-dot{width:7px;height:7px;border-radius:50%;background:#50d6a0;box-shadow:0 0 0 4px rgba(80,214,160,.12)}
+.smart-label{margin-left:auto;padding:5px 8px;border:1px solid var(--spike-line,rgba(255,255,255,.12));border-radius:999px;color:var(--spike-text,#f5f6fa);font-size:9px;font-weight:800;letter-spacing:.04em}
+.filters{display:flex;gap:7px;margin:0 0 14px;padding:4px;border:1px solid var(--spike-line,rgba(255,255,255,.1));border-radius:15px;background:var(--spike-surface,#151923)}
+.filters .filter{flex:1;min-height:39px;border:0;border-radius:11px;background:transparent;color:var(--spike-muted,#aab3c0);font-size:12px;font-weight:800;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s}
+.filters .filter.active{background:linear-gradient(135deg,color-mix(in srgb,var(--spike-feed-accent) 24%,var(--spike-surface-2,#242a36)),color-mix(in srgb,var(--spike-feed-accent) 12%,var(--spike-surface-2,#242a36)));color:var(--spike-text,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--spike-feed-accent) 30%,transparent)}
+.spike-db-post{margin:0 0 15px;padding:17px 17px 13px;border:1px solid color-mix(in srgb,var(--spike-line,rgba(255,255,255,.12)) 78%,var(--spike-feed-accent) 22%);border-radius:21px;background:linear-gradient(155deg,color-mix(in srgb,var(--spike-surface,#171b25) 96%,var(--spike-feed-accent) 4%),var(--spike-surface,#171b25));box-shadow:0 10px 28px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.035);transition:border-color .18s,box-shadow .18s}
+.spike-db-post:hover{border-color:color-mix(in srgb,var(--spike-feed-accent) 40%,var(--spike-line,transparent));box-shadow:0 15px 34px rgba(0,0,0,.19),inset 0 1px rgba(255,255,255,.04)}
+.spike-db-post-head{gap:12px}.spike-db-post-avatar{width:45px;height:45px;flex-basis:45px;border-radius:15px}.spike-db-post-author{font-size:13px;line-height:1.35}.spike-db-post-meta{font-size:10px}.spike-db-post-body{margin:15px 1px 16px;font-size:14px;line-height:1.78;letter-spacing:.002em}
+.spike-db-post-media{border:1px solid color-mix(in srgb,var(--spike-line,rgba(255,255,255,.12)) 75%,transparent);border-radius:17px;background:#0b1018}.spike-db-post-media-item{background:#0b1018}.spike-db-post-media-item img,.spike-db-post-media-item video{object-fit:cover}.spike-db-post-media-item audio{max-width:calc(100% - 24px)}
+.spike-db-post-footer{margin-top:13px;padding-top:12px}.spike-db-post-visibility{font-size:10px}
+.spike-db-feed-empty{margin:12px 0;padding:27px 18px;border:1px dashed color-mix(in srgb,var(--spike-feed-accent) 28%,var(--spike-line,rgba(255,255,255,.2)));border-radius:19px;background:color-mix(in srgb,var(--spike-feed-accent) 5%,var(--spike-surface,#151923));line-height:1.6}
+.spike-composer{margin-bottom:17px;border-radius:22px}.spike-composer-launch{min-height:72px}.spike-composer-launch-mark{border-radius:12px}
+.feed-v2-nav{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none;padding:3px 1px 9px;scroll-snap-type:x proximity}.feed-v2-nav::-webkit-scrollbar{display:none}.feed-v2-nav>button{flex:0 0 auto;scroll-snap-align:start;min-height:37px;padding:0 13px;border:1px solid var(--spike-line,rgba(255,255,255,.12));border-radius:999px;background:var(--spike-surface-2,#202632);color:var(--spike-muted,#aab3c0);font-size:11px;font-weight:800}.feed-v2-nav>button.active{border-color:color-mix(in srgb,var(--spike-feed-accent) 50%,transparent);background:color-mix(in srgb,var(--spike-feed-accent) 15%,var(--spike-surface-2,#202632));color:var(--spike-text,#fff)}
+.feed-v2-panel{border-radius:17px}.feed-v2-panel.open{padding-block:4px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--spike-feed-accent) 72%,white);outline-offset:3px}
+@media(max-width:600px){.main{width:min(100% - 20px,760px)}.feed-status{gap:7px;margin-top:9px;padding:9px 10px}.smart-label{font-size:8px}.spike-db-post{margin-bottom:12px;padding:14px 13px 11px;border-radius:18px}.spike-db-post-body{margin:13px 1px 14px;font-size:13.5px;line-height:1.72}.spike-db-post-media{border-radius:14px;gap:5px}.spike-db-post-media[data-media-count="1"] .spike-db-post-media-item{aspect-ratio:4/3}.feed-v2-nav{margin-inline:-2px}}
+@media(prefers-reduced-motion:reduce){.filters .filter,.spike-db-post{transition:none}}
+
+
+/* Feed breathing room, larger header targets, and scroll clearance above fixed navigation. */
+body[data-spike-page="feed"]>.header{margin-bottom:8px;}
+body[data-spike-page="feed"] .header-actions.spike-header-actions{gap:10px!important;}
+body[data-spike-page="feed"] .header-actions.spike-header-actions :is(button,a){display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;min-width:42px;min-height:42px;border-radius:13px;}
+body[data-spike-page="feed"] main.main{padding-top:17px;padding-bottom:calc(38px + env(safe-area-inset-bottom,0px));}
+body[data-spike-page="feed"] .feed-status{margin-top:16px;margin-bottom:17px;padding-block:12px;}
+body[data-spike-page="feed"] .filters{margin-top:0;margin-bottom:21px;padding:5px;gap:9px;}
+body[data-spike-page="feed"] .filters .filter{min-height:43px;}
+body[data-spike-page="feed"] .spike-composer{margin-top:18px;margin-bottom:23px;}
+body[data-spike-page="feed"] .spike-db-post{margin-bottom:19px;}
+body[data-spike-page="feed"] .spike-copyright-footer{padding:17px 12px calc(112px + env(safe-area-inset-bottom,0px));}
+@media(max-width:600px){
+ body[data-spike-page="feed"] main.main{padding-top:13px;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px));}
+ body[data-spike-page="feed"] .header-actions.spike-header-actions{gap:8px!important;}
+ body[data-spike-page="feed"] .header-actions.spike-header-actions :is(button,a){flex-basis:40px;width:40px;height:40px;min-width:40px;min-height:40px;}
+ body[data-spike-page="feed"] .feed-status{margin-top:14px;margin-bottom:16px;}
+ body[data-spike-page="feed"] .filters{margin-bottom:19px;}
+ body[data-spike-page="feed"] .spike-db-post{margin-bottom:17px;}
+}

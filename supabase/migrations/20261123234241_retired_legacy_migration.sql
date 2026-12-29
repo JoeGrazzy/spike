@@ -1,0 +1,2 @@
+-- Historical migration version retained for Supabase migration history.
+-- The retired feature cleanup is handled by 20261228120000.

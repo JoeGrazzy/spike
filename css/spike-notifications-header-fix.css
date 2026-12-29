@@ -1,0 +1,21 @@
+/* Notifications header: respect device safe areas and prevent the SPIKE wordmark clipping. */
+body[data-spike-page="notifications"] > .app > .header {
+  box-sizing: border-box;
+  min-height: calc(68px + env(safe-area-inset-top, 0px));
+  padding-top: max(10px, env(safe-area-inset-top, 0px));
+  padding-bottom: 10px;
+  align-items: center;
+}
+body[data-spike-page="notifications"] .brand,
+body[data-spike-page="notifications"] .brand-title {
+  min-height: 0;
+  line-height: 1.2;
+  overflow: visible;
+}
+body[data-spike-page="notifications"] .brand-title {
+  display: block;
+  padding-top: 2px;
+}
+body[data-spike-page="notifications"] .main {
+  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+}

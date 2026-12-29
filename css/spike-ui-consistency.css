@@ -1,0 +1,34 @@
+/* Shared mobile consistency contract for SPIKE Feed and Notifications. */
+.spike-header-bell{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.spike-notification-trigger,.notification-page-bell{display:grid;place-items:center;position:relative;color:var(--spike-text,var(--text,#f5f6ff))}
+.spike-nav-icon{display:block;font-size:18px;line-height:1}
+.spike-bottom-nav .spike-nav-icon{color:currentColor}
+.spike-bottom-nav> a,.spike-bottom-nav>button{min-width:0}
+.spike-bottom-nav small{font-size:9px;letter-spacing:-.01em}
+/* Keep the brand lockup from clipping on narrow Android screens. */
+.header .brand,.header .brand-lockup,.header .brand-title,.brand-lockup{min-width:0}
+.header .brand-title,.brand-title{display:block;max-width:100%;overflow:visible;white-space:nowrap;line-height:1.15;letter-spacing:-.035em}
+.header .brand-subtitle,.brand-subtitle{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Give scrollable page content enough room to clear the fixed five-tab dock. */
+body{scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.main{padding-bottom:max(100px,calc(82px + env(safe-area-inset-bottom)))}
+.spike-notification-toast-host{position:fixed;z-index:100001;top:calc(12px + env(safe-area-inset-top));left:50%;width:min(460px,calc(100vw - 24px));transform:translateX(-50%);pointer-events:none}
+.spike-notification-toast{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--spike-line,rgba(255,255,255,.14));border-radius:16px;background:color-mix(in srgb,var(--spike-surface,#151a22) 94%,transparent);color:var(--spike-text,#fff);box-shadow:0 18px 55px rgba(0,0,0,.38);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:spikeNotificationToastIn .2s ease both}
+.spike-notification-toast-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:13px;background:color-mix(in srgb,var(--spike-accent,#8b5cf6) 16%,transparent);font-size:19px}
+.spike-notification-toast-body{display:grid;gap:4px;min-width:0;flex:1}
+.spike-notification-toast-title{font-size:12px;font-weight:850;line-height:1.3}
+.spike-notification-toast-preview{overflow:hidden;color:var(--spike-muted,#a6afbb);font-size:11px;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
+.spike-notification-toast-meta{display:flex;align-items:center;gap:8px;margin-top:2px}
+.spike-notification-toast-meta .notif-time,.spike-notification-toast-meta .notif-chip{font-size:9px}
+@keyframes spikeNotificationToastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:560px){.main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}.spike-bottom-nav small{font-size:8.5px}.spike-nav-icon{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.spike-notification-toast{animation:none}}
+
+/* The feed experience bundle has legacy grid rules; this later-loaded rule wins. */
+.spike-db-post-footer .spike-social-actions{display:flex!important;align-items:center;justify-content:space-between;grid-template-columns:none!important;gap:10px;width:100%;margin:0;padding:0;border:0}
+.spike-db-post-footer .spike-social-actions-primary,.spike-db-post-footer .spike-social-actions-secondary{display:flex;align-items:center;gap:clamp(3px,1.4vw,10px);min-width:0}
+.spike-db-post-footer .spike-social-actions .spike-social-button{display:inline-flex;align-items:center;justify-content:center;min-width:0;min-height:38px;padding:7px 8px;border:0;border-radius:10px;background:transparent;font-size:12px;white-space:nowrap}
+.spike-db-post-footer .spike-social-actions .spike-social-save{padding-inline:10px;border:1px solid var(--spike-line,rgba(255,255,255,.2));border-radius:11px}
+.spike-db-post-footer .spike-db-post-visibility{align-self:flex-start;min-height:24px;padding:4px 9px;font-size:10px}
+.spike-db-post-footer .spike-db-post-visibility-icon{font-size:12px}
+@media(max-width:420px){.spike-db-post-footer .spike-social-actions-primary,.spike-db-post-footer .spike-social-actions-secondary{gap:0}.spike-db-post-footer .spike-social-actions .spike-social-button{padding-inline:5px;font-size:11px}.spike-db-post-footer .spike-social-actions .spike-social-save{padding-inline:7px}}

@@ -1,0 +1,163 @@
+/* Final SPIKE DM visual layer: tools, shared library, recording and audio playback. */
+/* SPIKE signature Conversation Tools and shared-file library. */
+#conversationToolsShade { background:rgba(2,7,10,.76); -webkit-backdrop-filter:blur(18px) saturate(125%); backdrop-filter:blur(18px) saturate(125%); }
+.msg-tools-panel {
+  position:relative; width:min(540px,100%); max-height:min(88dvh,780px); padding:clamp(17px,4vw,24px);
+  border:1px solid rgba(132,190,169,.17); border-radius:27px;
+  background:radial-gradient(ellipse at 0% 0%,rgba(30,145,106,.13),transparent 48%),linear-gradient(155deg,rgba(12,22,20,.98),rgba(5,12,12,.99));
+  box-shadow:0 30px 100px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.055);
+}
+.msg-tools-panel .msg-sheet-head strong { font-size:19px; font-weight:800; letter-spacing:-.04em; }
+.msg-tools-panel .msg-sheet-head small { font-size:12px; letter-spacing:.005em; }
+.msg-tools-panel .msg-sheet-head button { display:grid; place-items:center; width:40px; height:40px; min-width:40px; border:1px solid rgba(255,255,255,.08); border-radius:14px; background:rgba(255,255,255,.055); color:#eaf4ef; font-size:21px; transition:background .18s ease,transform .18s ease; }
+.msg-tools-panel .msg-sheet-head button:active { transform:scale(.94); background:rgba(255,255,255,.1); }
+.msg-tools-tabs { gap:6px; padding:5px; border:1px solid rgba(255,255,255,.045); border-radius:17px; background:rgba(1,8,7,.58); }
+.msg-tools-tabs button { min-height:46px; border-radius:13px; font-size:13px; transition:background .2s ease,border-color .2s ease,color .2s ease; }
+.msg-tools-tabs button.active { color:#eafff5; border-color:rgba(72,205,151,.48); background:linear-gradient(135deg,rgba(25,112,82,.58),rgba(12,61,47,.58)); box-shadow:0 5px 18px rgba(22,158,106,.12),inset 0 1px 0 rgba(255,255,255,.06); }
+.msg-tools-search { min-height:54px; padding-inline:15px; border-radius:17px; border-color:rgba(147,183,169,.16); background:rgba(13,29,25,.76); }
+.msg-tools-search:focus-within { border-color:rgba(69,205,151,.7); box-shadow:0 0 0 4px rgba(34,181,125,.11); }
+.msg-tools-search input { color:#f0faf5; }
+.msg-tools-search input::placeholder { color:#789087; }
+.msg-tools-empty { padding:23px 14px; border-color:rgba(147,183,169,.17); border-radius:17px; background:rgba(7,17,15,.35); color:#9aafa6; }
+.msg-tools-result { border-color:rgba(147,183,169,.12); border-radius:16px; background:linear-gradient(135deg,rgba(19,37,31,.78),rgba(9,20,17,.72)); }
+.msg-tools-file-label > i { width:42px; height:42px; flex-basis:42px; border:1px solid rgba(68,196,143,.16); border-radius:14px; color:#72ddb0; background:rgba(27,133,92,.13); }
+.msg-tools-file-label strong { color:#e7f4ed; font-size:12px; letter-spacing:.01em; }
+.msg-tools-file a { padding:8px 11px; border:1px solid rgba(68,196,143,.2); border-radius:11px; color:#8ce6bd; background:rgba(25,125,86,.12); }
+.msg-files-filters { display:flex; gap:7px; margin:0 0 13px; padding:2px 0 5px; overflow-x:auto; scrollbar-width:none; }
+.msg-files-filters::-webkit-scrollbar { display:none; }
+.msg-files-filters button { flex:0 0 auto; min-height:34px; padding:0 13px; border:1px solid rgba(147,183,169,.12); border-radius:999px; color:#9bb0a7; background:rgba(12,26,22,.72); font:inherit; font-size:11px; font-weight:750; }
+.msg-files-filters button.active { border-color:rgba(72,205,151,.48); color:#eafff5; background:rgba(24,115,82,.35); }
+
+/* Custom SPIKE audio note player: native audio remains the playback engine. */
+.spike-audio-player { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:11px; width:min(340px,100%); min-width:220px; padding:11px 12px; border:1px solid rgba(35,157,112,.2); border-radius:17px; background:linear-gradient(135deg,rgba(9,35,27,.96),rgba(8,22,19,.98)); color:#eaf8f1; box-shadow:inset 0 1px 0 rgba(255,255,255,.045); }
+.spike-audio-player audio { display:none; }
+.spike-audio-play { display:grid; place-items:center; width:42px; height:42px; border:1px solid rgba(115,232,181,.22); border-radius:50%; color:#082016; background:linear-gradient(145deg,#9af0c8,#42c991); box-shadow:0 5px 16px rgba(48,199,137,.2); cursor:pointer; transition:transform .18s ease,filter .18s ease; }
+.spike-audio-play:active { transform:scale(.93); filter:brightness(.94); }
+.spike-audio-center { min-width:0; display:grid; gap:7px; }
+.spike-audio-wave { display:flex; align-items:center; justify-content:space-between; gap:2px; height:27px; overflow:hidden; cursor:pointer; touch-action:pan-y; outline-offset:3px; }
+.spike-audio-wave i { display:block; flex:1 1 2px; max-width:4px; height:var(--bar); min-height:4px; border-radius:5px; background:linear-gradient(to top,#287e5c,#75dcae); opacity:.43; transition:opacity .12s ease,background .12s ease; }
+.spike-audio-player.is-playing .spike-audio-wave i { animation:spike-audio-pulse .85s ease-in-out infinite alternate; animation-delay:calc(var(--index)*-23ms); }
+.spike-audio-wave:hover i { opacity:.78; }
+.spike-audio-meta { display:flex; justify-content:space-between; gap:8px; color:#8da99c; font-size:10px; font-variant-numeric:tabular-nums; }
+.spike-audio-speed { min-width:38px; padding:6px 5px; border:1px solid rgba(125,177,154,.16); border-radius:9px; color:#b6d7c7; background:rgba(255,255,255,.045); font:700 10px/1 inherit; cursor:pointer; }
+.spike-audio-player.is-error { border-color:rgba(248,113,113,.35); }
+@keyframes spike-audio-pulse { from { transform:scaleY(.72); opacity:.55; } to { transform:scaleY(1); opacity:.95; } }
+.msg-thread-app .bubble.mine .spike-audio-player { border-color:rgba(8,73,49,.2); background:linear-gradient(135deg,rgba(5,66,45,.16),rgba(7,45,34,.12)); color:#10251b; box-shadow:none; }
+.msg-thread-app .bubble.mine .spike-audio-meta { color:rgba(16,37,27,.65); }
+.msg-thread-app .bubble.mine .spike-audio-speed { color:#164c35; border-color:rgba(8,73,49,.18); background:rgba(255,255,255,.18); }
+.msg-thread-app .bubble.mine .spike-audio-wave i { background:linear-gradient(to top,#14794f,#0c5439); }
+
+/* Recording state is intentionally compact and uses the same audio identity. */
+.msg-recording:not([hidden]) { display:flex; align-items:center; gap:12px; padding:11px 13px; border:1px solid rgba(239,88,88,.18); border-radius:16px; background:linear-gradient(110deg,rgba(73,20,27,.32),rgba(31,20,24,.7)); color:#f7e9eb; }
+.msg-recording-live { display:flex; align-items:center; flex:1; min-width:0; gap:9px; }
+.msg-recording-live #voiceRecordingText { color:#f3dadd; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.msg-recording-dot { width:8px; height:8px; flex:0 0 8px; border-radius:50%; background:#fb6c78; box-shadow:0 0 0 4px rgba(251,108,120,.12); animation:spike-record-dot 1.15s ease-in-out infinite; }
+.msg-recording-wave { display:flex; align-items:center; gap:2px; height:24px; margin-left:auto; opacity:.8; }
+.msg-recording-wave i { width:2px; height:var(--bar); max-height:22px; border-radius:4px; background:#f27b87; animation:spike-record-wave .65s ease-in-out infinite alternate; animation-delay:calc(var(--bar)*-17ms); }
+.msg-recording button { flex:0 0 auto; padding:7px 10px; border:1px solid rgba(255,255,255,.1); border-radius:10px; color:#ffd9dd; background:rgba(255,255,255,.045); font-size:11px; font-weight:750; }
+@keyframes spike-record-dot { 50% { opacity:.42; box-shadow:0 0 0 7px rgba(251,108,120,.05); } }
+@keyframes spike-record-wave { from { transform:scaleY(.48); opacity:.55; } to { transform:scaleY(1); opacity:1; } }
+@media(max-width:420px) { .msg-tools-panel { border-radius:23px; } .spike-audio-player { grid-template-columns:38px minmax(0,1fr) auto; gap:8px; min-width:200px; padding:9px; } .spike-audio-play { width:38px; height:38px; } .msg-recording-wave { display:none; } }
+@media(prefers-reduced-motion:reduce) { .spike-audio-player *, .msg-recording * { animation:none!important; transition:none!important; } }
+.spike-audio-wave i.played { opacity:1; background:linear-gradient(to top,#47c88e,#b1f5d5); }
+.spike-audio-speed { font-family:inherit; font-size:10px; font-weight:700; line-height:1; }
+
+/* Search results are actionable navigation targets, not static previews. */
+.msg-tools-jump { display:grid; width:100%; gap:7px; padding:0; border:0; border-radius:12px; color:inherit; background:transparent; text-align:left; cursor:pointer; }
+.msg-tools-jump .msg-tools-result-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.msg-tools-jump p { margin:0; color:#d5e5dc; overflow-wrap:anywhere; }
+.msg-tools-jump time { color:#82988e; font-size:10px; }
+.msg-tools-jump-label { justify-self:start; color:#83dfb5; font-size:11px; font-weight:750; }
+.msg-tools-jump:focus-visible { outline:2px solid rgba(89,220,160,.8); outline-offset:4px; }
+.msg-tools-jump:hover .msg-tools-jump-label { color:#b5f3d4; }
+.msg-bubble-action, .msg-tools-panel button { -webkit-tap-highlight-color:transparent; }
+.bubble.msg-search-highlight { outline:2px solid rgba(74,214,151,.85); outline-offset:4px; box-shadow:0 0 0 7px rgba(54,190,130,.12); transition:outline-color .2s ease,box-shadow .2s ease; }
+
+/* Responsive DM finishing pass: prevent tool/audio controls from forcing horizontal overflow. */
+.msg-thread-app,
+.msg-thread-app .msg-thread-main,
+.msg-thread-app .msg-composer-wrap,
+.msg-tools-panel { min-width:0; }
+.msg-thread-app .msg-topbar > *,
+.msg-thread-app .msg-header-actions { min-width:0; }
+.msg-thread-app .msg-person { min-width:0; flex:1 1 auto; }
+.msg-thread-app .msg-person-text { min-width:0; }
+.msg-thread-app .msg-header-actions { gap:clamp(4px,1.4vw,7px); }
+.msg-thread-app .bubble { min-width:0; }
+.spike-audio-player { min-width:0; width:min(340px,100%); grid-template-columns:42px minmax(0,1fr) 40px; }
+.spike-audio-center { min-width:0; }
+.spike-audio-speed { min-width:36px; }
+.msg-recording { min-width:0; flex-wrap:wrap; }
+.msg-recording-live { min-width:0; }
+.msg-recording-live #voiceRecordingText { overflow:hidden; text-overflow:ellipsis; }
+.msg-tools-panel { overflow-x:hidden; }
+.msg-tools-results { min-width:0; }
+.msg-tools-result { overflow-wrap:anywhere; }
+.msg-files-filters { max-width:100%; overscroll-behavior-x:contain; }
+@media(max-width:360px) {
+  .msg-thread-app .msg-topbar { padding-inline:8px; gap:5px; }
+  .msg-thread-app .msg-back,.msg-thread-app .msg-icon { width:36px; height:38px; min-width:36px; min-height:38px; }
+  .msg-thread-app .msg-person { gap:6px; }
+  .msg-thread-app .msg-person .msg-avatar { width:34px; height:34px; flex-basis:34px; }
+  .msg-thread-app .msg-person-text strong { font-size:12px; }
+  .msg-thread-app .msg-person-text small { font-size:10px; }
+  .spike-audio-player { grid-template-columns:36px minmax(0,1fr) 34px; gap:7px; padding:8px; }
+  .spike-audio-play { width:36px; height:36px; }
+  .spike-audio-speed { min-width:32px; padding-inline:3px; }
+  .msg-recording:not([hidden]) { gap:7px; padding:9px; }
+  .msg-recording button { padding:7px 8px; }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .msg-tools-panel { max-height:calc(100dvh - 16px); }
+  .msg-tools-results { max-height:34dvh; }
+}
+
+/* Voice-note identity and recoverable playback states. */
+.spike-audio-message{display:grid;gap:7px;max-width:100%;min-width:0}.spike-audio-identity{display:flex;align-items:center;gap:7px;min-width:0;color:inherit;font-size:11px;font-weight:750}.spike-audio-identity .msg-avatar{width:25px;height:25px;flex:0 0 25px;border-radius:50%;overflow:hidden;font-size:9px}.spike-audio-identity .msg-avatar img{width:100%;height:100%;object-fit:cover}.spike-audio-identity strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spike-audio-retry{grid-column:2/-1;justify-self:start;padding:5px 9px;border:1px solid rgba(248,113,113,.3);border-radius:8px;color:#ffd4d4;background:rgba(127,29,29,.22);font:600 10px/1.2 inherit;cursor:pointer}.spike-audio-retry[hidden]{display:none}
+
+
+/* SPIKE compact mobile-native DM pass — content-sized, never clipped. */
+.msg-thread-app .msg-topbar { padding-top:calc(8px + env(safe-area-inset-top)); padding-bottom:8px; }
+.msg-thread-app .msg-back,
+.msg-thread-app .msg-header-actions .msg-icon { width:38px; height:38px; min-width:38px; min-height:38px; border-radius:12px; }
+.msg-thread-app .msg-thread { gap:8px; }
+.msg-thread-app .msg-message-row { min-height:0; height:auto; overflow:visible; }
+.msg-thread-app .bubble {
+  width:fit-content; max-width:72%; min-height:fit-content; height:auto; max-height:none;
+  padding:6px 12px; gap:4px; border-radius:16px 16px 16px 6px;
+  font-size:14px; line-height:1.375; overflow:visible;
+}
+.msg-thread-app .bubble.mine { max-width:72%; padding:6px 12px; }
+.msg-thread-app .bubble .msg-body { font-size:14px; line-height:1.375; white-space:pre-wrap; overflow-wrap:anywhere; }
+.msg-thread-app .msg-bubble-meta { display:flex; align-items:center; justify-content:flex-end; gap:5px; margin-top:1px; font-size:10px; line-height:1.2; white-space:nowrap; }
+.msg-thread-app .bubble time, .msg-thread-app .bubble .msg-seen { font-size:10px; }
+.msg-thread-app .msg-day { margin:7px 0; padding:2px 10px; font-size:11px; }
+.msg-thread-app .msg-composer-wrap { padding:8px 10px calc(8px + env(safe-area-inset-bottom)); }
+.msg-thread-app .msg-composer { gap:6px; }
+.msg-thread-app .msg-composer textarea { min-height:38px; padding:8px 11px; border-radius:14px; }
+.msg-thread-app .msg-composer .msg-icon { width:38px; height:38px; min-width:38px; min-height:38px; border-radius:12px; }
+.msg-thread-app .msg-composer .msg-primary { min-height:38px; padding:0 13px; border-radius:12px; }
+.spike-audio-message { display:block; width:100%; max-width:100%; min-width:0; }
+.spike-audio-player {
+  display:grid; grid-template-columns:32px minmax(0,1fr) 32px; align-items:center;
+  gap:8px; width:min(100%, 360px); min-width:0; max-width:72vw;
+  padding:8px 10px; border-radius:15px;
+}
+.spike-audio-play { width:32px; height:32px; min-width:32px; min-height:32px; }
+.spike-audio-center { gap:3px; }
+.spike-audio-wave { height:16px; gap:1px; }
+.spike-audio-wave i { max-width:3px; min-height:3px; }
+.spike-audio-wave i { height:clamp(3px, calc(var(--bar) * .55), 14px); }
+.spike-audio-meta { font-size:9px; line-height:1; }
+.spike-audio-speed { min-width:30px; padding:5px 3px; font-size:9px; }
+.msg-thread-app .bubble:has(.spike-audio-player) { max-width:72%; padding:6px 8px; }
+.msg-thread-app .bubble:has(.spike-audio-player) .msg-bubble-meta { font-size:10px; }
+.spike-audio-retry { grid-column:2/-1; }
+/* Android WebView guardrails: no scaling tricks or root font inflation. */
+/* No zoom or mobile root font-size scaling is applied. */
+@media(max-width:420px) {
+  .msg-thread-app .bubble, .msg-thread-app .bubble.mine { max-width:72%; padding:6px 12px; }
+  .msg-thread-app .msg-back, .msg-thread-app .msg-header-actions .msg-icon,
+  .msg-thread-app .msg-composer .msg-icon { width:36px; height:36px; min-width:36px; min-height:36px; }
+  .spike-audio-player { max-width:72vw; grid-template-columns:32px minmax(0,1fr) 30px; gap:6px; padding:7px 8px; }
+}

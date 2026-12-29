@@ -1,0 +1,28 @@
+/* SPIKE shared UI hardening. Keep page-specific UI rules authoritative. */
+html, body {
+  min-height: 100%;
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body { overflow-x: hidden; }
+button, a, input, select, textarea,
+[role="button"], [tabindex]:not([tabindex="-1"]) {
+  -webkit-tap-highlight-color: transparent !important;
+}
+button { touch-action: manipulation; }
+img { image-rendering: auto; }
+
+/* Selection restored for real text targets (also declared in ux-refinement) */
+input, textarea, [contenteditable],
+.post-body, .post-content, .message-body, .message-text,
+.caption, .caption-text, .comment-text, .bio, .selectable {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .001ms !important; }
+}

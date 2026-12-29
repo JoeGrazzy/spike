@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" translate="no"><head>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090f"><meta name="description" content="SPIKE direct conversation">
+<title>SPIKE — Conversation</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://veagqanfilmbchlvlpcc.supabase.co" crossorigin>
+<script src="js/supabase.min.js"></script>
+<script src="js/spike-platform-bootstrap.js?v=android-single-device-20261124"></script>
+<script src="js/spike-media-routing.js?v=dm-attachment-mime-20261228" defer></script>
+<script src="js/spike-theme-bootstrap.js"></script>
+<script src="js/theme.js" defer></script>
+<link rel="stylesheet" href="css/perf.css">
+<link rel="stylesheet" href="css/spike-identity.css">
+
+<link rel="stylesheet" href="css/spike-mobile-safe-area.css">
+<link rel="stylesheet" href="css/spike-messages.css">
+<link rel="stylesheet" href="css/spike-dm-polish.css?v=20261228-dm1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css">
+<script src="js/spike-identity.js"></script>
+<script src="js/spike-navigation.js"></script>
+  <link rel="stylesheet" href="css/spike-themes.css">
+  <link rel="stylesheet" href="css/spike-modern-finish.css">
+  <link rel="stylesheet" href="css/spike-conversation-refined.css?v=20261124">
+  <link rel="stylesheet" href="css/spike-conversation-beautiful.css?v=20261124-beautiful-force2">
+  <link rel="stylesheet" href="css/spike-dm-experience.css?v=20261229-compact-voice1">
+  <link rel="stylesheet" href="css/spike-dm-message-polish.css?v=20261229-dm-gesture1">
+  <link rel="stylesheet" href="css/spike-dm-message-meta-flow-fix.css?v=20261229-meta3">
+<link rel="stylesheet" href="css/spike-messages-identity-v4.css?v=20261229-identity-v4">
+</head>
+<body data-spike-page="message">
+<script src="js/spike-dialog.js?v=20261229-feedback-v7"></script>
+<div class="msg-app msg-thread-app">
+<header class="msg-topbar">
+  <a class="msg-back" href="messages.html" aria-label="Back to inbox"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+  <div class="msg-person" data-presence-user="" id="presenceHost">
+    <div class="msg-avatar" id="avatar" aria-hidden="true">S</div>
+    <div class="msg-person-text"><strong id="name">SPIKE member</strong><small id="sub">Direct message</small></div>
+  </div>
+  <div class="msg-header-actions">
+    <button class="msg-icon" id="refresh" type="button" aria-label="Refresh conversation" title="Refresh"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
+    <button class="msg-icon msg-tools-trigger" id="conversationToolsOpen" type="button" aria-label="Conversation tools" aria-haspopup="dialog" aria-controls="conversationToolsShade" title="Conversation tools"><i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i></button>
+  </div>
+</header>
+<!-- Spike Beautiful status layer is driven by JS + CSS classes -->
+
+<main class="msg-main msg-thread-main" id="scroll">
+  <div id="notice" class="msg-notice" role="status" hidden></div>
+  <div id="connectionState" class="msg-connection" role="status" aria-live="polite" hidden></div>
+  <button type="button" id="loadOlder" class="msg-load-older" hidden>Load older messages</button>
+  <div id="thread" class="msg-thread"></div>
+  <div id="typingIndicator" class="msg-typing" aria-live="polite" hidden></div>
+</main>
+
+<footer class="msg-composer-wrap">
+  <div id="replyPreview" class="msg-reply"><div><strong>Reply</strong><span id="replyText"></span></div><button type="button" id="cancelReply" aria-label="Cancel reply">×</button></div>
+  <div id="recordingTray" class="msg-recording" hidden><div class="msg-recording-live"><span class="msg-recording-dot" aria-hidden="true"></span><span id="voiceRecordingText">Recording voice note · 0:00</span><span class="msg-recording-wave" aria-hidden="true"><i style="--bar:8px"></i><i style="--bar:15px"></i><i style="--bar:10px"></i><i style="--bar:21px"></i><i style="--bar:13px"></i><i style="--bar:25px"></i><i style="--bar:11px"></i><i style="--bar:18px"></i><i style="--bar:8px"></i><i style="--bar:23px"></i><i style="--bar:14px"></i><i style="--bar:19px"></i><i style="--bar:9px"></i><i style="--bar:16px"></i><i style="--bar:24px"></i><i style="--bar:11px"></i><i style="--bar:18px"></i><i style="--bar:8px"></i><i style="--bar:21px"></i><i style="--bar:13px"></i><i style="--bar:17px"></i><i style="--bar:9px"></i><i style="--bar:22px"></i><i style="--bar:12px"></i></span></div><button type="button" id="voiceRecordingCancel">Discard</button></div>
+  <div id="mediaPreview" class="msg-media-preview"><div><span id="mediaPreviewName"></span><small id="mediaPreviewMeta"></small></div><button type="button" id="removeMedia" aria-label="Remove attachment">×</button></div>
+  <p id="status" class="msg-status" role="status" aria-live="polite"></p>
+  <form id="form" class="msg-composer" autocomplete="off">
+    <button type="button" id="mediaPlus" class="msg-icon" aria-label="Attach media" title="Attach media" disabled><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+    <button type="button" id="voiceNote" class="msg-icon" aria-label="Record voice note" title="Record voice note" disabled><i class="fa-solid fa-microphone" aria-hidden="true"></i></button>
+    <textarea id="body" rows="1" maxlength="2000" placeholder="Write a message" aria-label="Message" disabled></textarea>
+    <button id="send" class="msg-primary" type="submit" disabled>Send</button>
+    <input id="mediaInput" type="file" hidden>
+  </form>
+</footer>
+</div>
+
+<div class="msg-sheet-shade select-none" id="messageMenuShade">
+  <div class="msg-sheet select-none" role="dialog" aria-modal="true" aria-label="Message options">
+    <p class="msg-sheet-sub" id="menuSub"></p>
+    <button type="button" data-msg-action="reply"><i class="fa-solid fa-reply" aria-hidden="true"></i><span>Reply</span></button>
+    <button type="button" data-msg-action="copy"><i class="fa-regular fa-copy" aria-hidden="true"></i><span>Copy text</span></button>
+    <button type="button" data-msg-action="share"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i><span>Share</span></button>
+    <button type="button" data-msg-action="like"><i class="fa-regular fa-heart" aria-hidden="true"></i><span>React</span></button>
+    <button type="button" data-msg-action="report"><i class="fa-solid fa-flag" aria-hidden="true"></i><span>Report</span></button>
+    <button type="button" class="danger" id="messageMenuDelete" data-msg-action="delete"><i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Delete message</span></button>
+    <button type="button" data-msg-action="close"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Cancel</span></button>
+  </div>
+</div>
+
+<div class="msg-sheet-shade" id="mediaShade">
+  <div class="msg-sheet" role="dialog" aria-modal="true" aria-label="Attach media">
+    <div class="msg-sheet-head"><strong>Share privately</strong><button type="button" id="closeMediaSheet" aria-label="Close">×</button></div>
+    <button type="button" data-media-kind="image"><i class="fa-regular fa-image" aria-hidden="true"></i><span>Photo</span></button>
+    <button type="button" data-media-kind="video"><i class="fa-solid fa-film" aria-hidden="true"></i><span>Video (MP4)</span></button>
+    <button type="button" data-media-kind="audio"><i class="fa-solid fa-music" aria-hidden="true"></i><span>Audio file</span></button>
+    <button type="button" data-media-kind="pdf"><i class="fa-regular fa-file-pdf" aria-hidden="true"></i><span>PDF</span></button>
+    <button type="button" data-media-kind="archive"><i class="fa-solid fa-file-zipper" aria-hidden="true"></i><span>Archive (ZIP, RAR, 7Z)</span></button>
+    <button type="button" data-media-kind="any"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Any supported file</span></button>
+  </div>
+</div>
+
+
+<div class="msg-sheet-shade" id="conversationToolsShade" hidden>
+  <section class="msg-tools-panel" role="dialog" aria-modal="true" aria-labelledby="conversationToolsTitle">
+    <div class="msg-sheet-head"><div><strong id="conversationToolsTitle">Conversation tools</strong><small>Find and revisit content shared here.</small></div><button type="button" id="conversationToolsClose" aria-label="Close conversation tools">×</button></div>
+    <div class="msg-tools-tabs" role="tablist" aria-label="Conversation tools">
+      <button type="button" class="active" id="toolsSearchTab" role="tab" aria-selected="true" aria-controls="toolsSearchPanel"> <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search</button>
+      <button type="button" id="toolsFilesTab" role="tab" aria-selected="false" aria-controls="toolsFilesPanel"><i class="fa-regular fa-folder-open" aria-hidden="true"></i> Shared files</button>
+    </div>
+    <div id="toolsSearchPanel" role="tabpanel" aria-labelledby="toolsSearchTab">
+      <label class="msg-tools-label" for="conversationSearchInput">Search messages in this conversation</label>
+      <div class="msg-tools-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="conversationSearchInput" type="search" maxlength="120" placeholder="Search message text…" autocomplete="off"><button type="button" id="conversationSearchClear" aria-label="Clear search">×</button></div>
+      <p class="msg-tools-hint" id="conversationSearchHint" role="status">Searches messages you are allowed to access.</p>
+      <div class="msg-tools-results" id="conversationSearchResults" aria-live="polite"></div>
+    </div>
+    <div id="toolsFilesPanel" role="tabpanel" aria-labelledby="toolsFilesTab" hidden>
+      <p class="msg-tools-hint">Everything shared in this conversation, gathered in one place.</p>
+      <div class="msg-files-filters" role="group" aria-label="Filter shared files"><button type="button" class="active" data-file-filter="all" aria-pressed="true">All</button><button type="button" data-file-filter="image" aria-pressed="false">Photos</button><button type="button" data-file-filter="video" aria-pressed="false">Videos</button><button type="button" data-file-filter="audio" aria-pressed="false">Audio</button><button type="button" data-file-filter="document" aria-pressed="false">Documents</button></div>
+      <div class="msg-tools-results" id="conversationFilesResults" aria-live="polite"></div>
+    </div>
+  </section>
+</div>
+
+<script src="js/spike-messages.js?v=dm-interaction-audit-20261228" defer></script>
+<script type="module" src="js/spike-supabase-guard.js"></script>
+</body></html>

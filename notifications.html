@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://veagqanfilmbchlvlpcc.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+<link rel="dns-prefetch" href="//veagqanfilmbchlvlpcc.supabase.co">
+<script src="js/supabase.min.js"></script>
+<script src="js/spike-platform-bootstrap.js?v=android-single-device-20261124"></script>
+<meta name="google" content="notranslate">
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090f">
+<meta name="description" content="SPIKE notifications">
+<title>SPIKE — Notifications</title>
+<script src="js/spike-theme-bootstrap.js"></script>
+<script src="js/spike-navigation.js"></script>
+<link rel="stylesheet" href="css/perf.css">
+<link rel="stylesheet" href="css/ui-fix.css">
+<link rel="stylesheet" href="css/premium-back.css">
+<link rel="stylesheet" href="css/spike-adaptive-nav.css">
+
+
+
+<script src="js/spike-notification-sound.js" defer></script>
+
+<script src="js/spike-dialog.js?v=20261229-feedback-v7"></script>
+
+
+
+<link rel="stylesheet" href="css/spike-global-page-authority.css">
+
+<link rel="stylesheet" href="css/spike-unified.css">
+<link rel="stylesheet" href="css/spike-identity.css">
+<script src="js/spike-identity.js"></script>
+<link rel="stylesheet" href="css/spike-mobile-safe-area.css">
+<link rel="stylesheet" href="css/spike-beauty.css">
+<link rel="stylesheet" href="css/spike-android-fullscreen.css">
+<script src="js/spike-loader-core.js" defer></script>
+<link rel="stylesheet" href="css/spike-premium-loader.css">
+<link rel="stylesheet" href="css/spike-notifications-smart.css">
+<script src="js/spike-empty-state.js" defer></script>
+<script src="js/theme.js" defer></script>
+<link rel="stylesheet" href="css/spike-surface-controls.css">
+<link rel="stylesheet" href="css/spike-onboarding-help-placement.css">
+
+<style>
+/* ═══════════════════════════════════════════════════════════
+   SPIKE Notifications — Original experience
+   Built from scratch for SPIKE. Not a clone of any viral app.
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  --page-bg: var(--spike-bg);
+  --surface: var(--spike-surface);
+  --surface-2: var(--spike-surface-2);
+  --border: var(--spike-line);
+  --text: var(--spike-text);
+  --muted: var(--spike-muted);
+  --accent: var(--spike-accent);
+  --accent-2: var(--spike-accent-2);
+  --danger: var(--btn-danger, #ef4444);
+  --success: #22c55e;
+  --strip-radius: 18px;
+  --card-radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Sticky Header ─────────────────────────────────────── */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background: color-mix(in srgb, var(--spike-bg) 92%, transparent);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.header .brand {
+  min-width: 0;
+  flex: 1;
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand-title {
+  display: block;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.brand-subtitle {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.header-title {
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.header-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn,
+.smart-back {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 12px;
+  min-width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.icon-btn:active,
+.smart-back:active {
+  background: color-mix(in srgb, var(--spike-accent) 12%, var(--surface-2));
+}
+
+.smart-back {
+  padding: 0 12px;
+  display: flex;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+/* ── Main ──────────────────────────────────────────────── */
+.main {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 12px 12px 32px;
+  flex: 1;
+  min-width: 0;
+}
+
+
+.btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, var(--spike-accent), var(--spike-accent-2));
+  border-color: transparent;
+  color: #fff;
+}
+
+.btn.ghost {
+  background: transparent;
+}
+
+.btn.danger-soft {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 30%, var(--border));
+}
+
+/* ── Toolbar ───────────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.seg::-webkit-scrollbar { display: none; }
+
+.seg-btn {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 9px 13px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.seg-btn.active {
+  background: color-mix(in srgb, var(--spike-accent) 18%, var(--surface-2));
+  color: var(--text);
+}
+
+.search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.search-wrap span {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.search-wrap input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  min-width: 0;
+}
+
+.search-wrap input::placeholder {
+  color: var(--muted);
+}
+
+/* ── Time Sections ─────────────────────────────────────── */
+.time-section {
+  margin-bottom: 18px;
+}
+
+.time-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 4px 8px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.time-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  opacity: 0.7;
+}
+
+/* ── Notification Cards ────────────────────────────────── */
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notification {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  color: inherit;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  overflow: hidden;
+}
+
+.notification-open {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 14px 14px 14px 16px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notification-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.notification::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0.35;
+  border-radius: 3px 0 0 3px;
+}
+
+.notification.unread {
+  background: color-mix(in srgb, var(--spike-accent) 6%, var(--surface));
+  border-color: color-mix(in srgb, var(--spike-accent) 22%, var(--border));
+}
+
+.notification.unread::before {
+  opacity: 1;
+  width: 4px;
+}
+
+.notification.priority-high::before {
+  background: var(--accent-2);
+  opacity: 1;
+  width: 4px;
+}
+
+.notification.priority-social::before { background: #38bdf8; }
+.notification.priority-system::before { background: #a78bfa; }
+.notification.priority-danger::before { background: var(--danger); }
+.notification.priority-success::before { background: var(--success); }
+
+.notification:active {
+  transform: scale(0.99);
+}
+
+.notif-avatar {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  font-size: 20px;
+  overflow: hidden;
+  position: relative;
+}
+
+.notif-avatar img,
+.notif-avatar .spike-avatar,
+.notif-avatar .spike-generated-avatar,
+.notif-avatar [data-spike-identity="avatar"] {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  object-fit: cover !important;
+  border-radius: 14px !important;
+  display: block !important;
+}
+.notif-avatar img {
+  background: var(--surface-2);
+}
+
+.notif-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.notif-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.notif-preview {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notif-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.notif-time {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.notif-chip {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--spike-surface-2) 90%, transparent);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.notif-chip.smart {
+  background: color-mix(in srgb, var(--spike-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--spike-accent) 25%, var(--border));
+  color: var(--accent-2);
+}
+
+.notif-new {
+  flex-shrink: 0;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--spike-accent), var(--spike-accent-2));
+  color: #fff;
+  align-self: flex-start;
+}
+
+/* Inline actions for friend requests / invites */
+.notif-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 14px 14px 72px;
+}
+
+.notif-actions .btn {
+  min-height: 32px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+.notif-actions .btn.accept {
+  background: linear-gradient(135deg, var(--spike-accent), var(--spike-accent-2));
+  border-color: transparent;
+  color: #fff;
+}
+
+.notif-actions .btn.decline {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+/* ── Empty State ───────────────────────────────────────── */
+.empty {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--muted);
+}
+
+.empty .empty-icon {
+  font-size: 42px;
+  margin-bottom: 12px;
+  opacity: 0.7;
+}
+
+.empty strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.empty .muted {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.empty.error {
+  color: var(--danger);
+}
+
+/* ── Modal ─────────────────────────────────────────────── */
+.notif-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: rgba(3, 4, 12, 0.72);
+  -webkit-backdrop-filter: blur(12px) saturate(115%);
+  backdrop-filter: blur(12px) saturate(115%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 260ms cubic-bezier(.22,.8,.25,1), visibility 260ms;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.notif-modal[aria-hidden="false"] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.notif-modal-card {
+  width: min(480px, 100%);
+  max-height: min(82dvh, 760px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--spike-accent, #8b5cf6) 30%, var(--border));
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 0 28px 90px rgba(0,0,0,.58), 0 0 0 1px rgba(255,255,255,.035) inset;
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) scale(.965);
+  transform-origin: 50% 55%;
+  transition: transform 360ms cubic-bezier(.2, 1.35, .35, 1), opacity 220ms ease;
+  will-change: transform, opacity;
+}
+
+.notif-modal[aria-hidden="false"] .notif-modal-card {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Keep the overlay mounted while the card glides away and the backdrop fades. */
+.notif-modal.is-closing {
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+.notif-modal.is-closing .notif-modal-card {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(.975);
+  transition: transform 240ms cubic-bezier(.4, 0, 1, 1), opacity 200ms ease;
+}
+
+.notif-modal-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.notif-modal-icon {
+  font-size: 28px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  border-radius: 14px;
+}
+
+.notif-modal-title {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.notif-modal-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+.notif-modal-close {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.notif-modal-body {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.notif-modal-section {
+  margin-bottom: 12px;
+}
+
+.notif-modal-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.notif-modal-text {
+  color: var(--text);
+}
+.notif-modal-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.notif-modal-context { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; line-height: 1.5; }
+.notif-modal:focus { outline: none; }
+@media (max-width: 480px) { .notif-modal-card { padding: 17px; width: min(100%, 480px); max-height: 84dvh; } }
+@media (prefers-reduced-motion: reduce) { .notif-modal, .notif-modal-card { transition: none !important; transform: none !important; } }
+
+/* ── Bottom Nav — hardened SPIKE dock contract ─────────── */
+.bottom-nav { display: none !important; }
+
+/* Notifications dock: explicitly restore the complete visual contract used by SPIKE's Feed dock. */
+html body #spikeBottomNav.spike-bottom-nav{
+  box-sizing:border-box!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important;justify-items:stretch!important;gap:6px!important;
+  position:fixed!important;left:12px!important;right:12px!important;bottom:max(8px,env(safe-area-inset-bottom))!important;transform:none!important;
+  width:auto!important;max-width:760px!important;margin:0 auto!important;min-height:0!important;padding:8px!important;
+  border:1px solid color-mix(in srgb,var(--spike-accent) 24%,var(--spike-line))!important;border-radius:25px!important;
+  background:color-mix(in srgb,var(--spike-bg) 96%,transparent)!important;color:var(--spike-text)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.32),0 0 0 1px rgba(255,255,255,.025) inset!important;
+  backdrop-filter:blur(18px) saturate(140%)!important;-webkit-backdrop-filter:blur(18px) saturate(140%)!important;
+  z-index:90000!important;
+}
+html body #spikeBottomNav.spike-bottom-nav>a,
+html body #spikeBottomNav.spike-bottom-nav>button{
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+  min-width:0!important;width:100%!important;min-height:52px!important;margin:0!important;padding:7px 3px!important;
+  border:1px solid transparent!important;border-radius:17px!important;background:transparent!important;color:var(--spike-muted)!important;
+  font:inherit!important;line-height:1!important;text-decoration:none!important;white-space:normal!important;cursor:pointer!important;
+}
+html body #spikeBottomNav.spike-bottom-nav>a>span,
+html body #spikeBottomNav.spike-bottom-nav>button>span{display:block!important;font-size:20px!important;line-height:1!important}
+html body #spikeBottomNav.spike-bottom-nav>a>small,
+html body #spikeBottomNav.spike-bottom-nav>button>small{display:block!important;font-size:10px!important;font-weight:800!important;line-height:1.1!important;white-space:nowrap!important}
+html body #spikeBottomNav.spike-bottom-nav>[aria-current="page"],
+html body #spikeBottomNav.spike-bottom-nav>.active{
+  background:color-mix(in srgb,var(--spike-accent) 20%,var(--spike-surface-2))!important;
+  border-color:color-mix(in srgb,var(--spike-accent) 38%,var(--spike-line))!important;
+  color:var(--spike-accent-2)!important;
+}
+html body #spikeBottomNav.spike-bottom-nav>a:focus-visible,
+html body #spikeBottomNav.spike-bottom-nav>button:focus-visible{outline:2px solid var(--spike-accent-2)!important;outline-offset:2px!important}
+@media(max-width:560px){
+  html body #spikeBottomNav.spike-bottom-nav{left:10px!important;right:10px!important;bottom:max(6px,env(safe-area-inset-bottom))!important;padding:6px!important;border-radius:20px!important}
+  html body #spikeBottomNav.spike-bottom-nav>a,
+  html body #spikeBottomNav.spike-bottom-nav>button{min-height:48px!important;border-radius:14px!important}
+  html body #spikeBottomNav.spike-bottom-nav>a>small,
+  html body #spikeBottomNav.spike-bottom-nav>button>small{font-size:9px!important}
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom));}
+}
+@media(prefers-reduced-motion:reduce){
+  html body #spikeBottomNav.spike-bottom-nav,
+  html body #spikeBottomNav.spike-bottom-nav>*{transition:none!important}
+}
+
+/* Full-screen loading presentation is owned by css/spike-premium-loader.css. */
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(100px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(20px);
+  z-index: 90;
+  max-width: min(360px, 90vw);
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification,
+  .notif-modal,
+  .notif-modal-card,
+  .spinner {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.notif-modal-action:empty{display:none}.notif-modal-action{padding:0 20px 20px}.notif-modal-action button{border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(135deg,var(--spike-action-bg,#7c3aed),var(--spike-accent-2,#a21caf));color:var(--spike-text,#fff);font-weight:850;cursor:pointer}
+</style>
+
+    <link rel="stylesheet" href="css/spike-future-engine.css">
+<link rel="stylesheet" href="./css/spike-sci-fi-technology.css">
+<link rel="stylesheet" href="css/spike-mobile-compact-authority.css">
+<link rel="stylesheet" href="css/spike-compact-premium.css">
+  <link rel="stylesheet" href="css/spike-select-experience.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css">
+  <link rel="stylesheet" href="css/spike-themes.css">
+  <link rel="stylesheet" href="css/spike-modern-finish.css">
+<link rel="stylesheet" href="css/spike-platform-polish-v2.css">
+<link rel="stylesheet" href="css/spike-ui-consistency.css">
+<link rel="stylesheet" href="css/spike-notifications-header-fix.css">
+<link rel="stylesheet" href="css/spike-notifications-mobile-refactor.css">
+</head>
+<body data-spike-page="notifications" data-spike-notification-page>
+<div class="app">
+  <header class="header notifications-header">
+    <button class="smart-back" id="spikeSmartBack" type="button" data-spike-premium-back="1" data-back-fallback="feed.html" aria-label="Go back">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6M9 12h11"/></svg>
+    </button>
+    <h1 class="header-title">Notifications</h1>
+    <div class="header-actions" aria-label="Notification actions">
+      <button class="icon-btn" id="refreshBtn" type="button" aria-label="Refresh notifications" title="Refresh">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+      </button>
+      <button class="header-mark-read" id="markAll" type="button" disabled aria-label="Mark all notifications as read"><span class="mark-read-full">Mark all read</span><span class="mark-read-compact">Read</span></button>
+      <button class="icon-btn" id="moreActionsBtn" type="button" aria-label="More notification actions" aria-haspopup="true" aria-expanded="false">•••</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <p class="sr-only" id="statusSub" role="status" aria-live="polite">Activity from people on SPIKE</p>
+
+    <!-- Hidden bulk actions (revealed via more menu) -->
+    <div id="bulkPanel" hidden style="display:none; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+      <button class="btn" id="clearAll" type="button">Clear all</button>
+      <button class="btn danger-soft" id="deleteRead" type="button">Delete read</button>
+    </div>
+
+    <!-- Filters + Search -->
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Filter notifications">
+        <button class="seg-btn active" id="tabAll" type="button" aria-pressed="true" data-filter="all">All <span class="filter-count" data-filter-count="all">0</span></button>
+        <button class="seg-btn" id="tabUnread" type="button" aria-pressed="false" data-filter="unread">Unread <span class="filter-count" data-filter-count="unread">0</span></button>
+        <button class="seg-btn" id="tabMentions" type="button" aria-pressed="false" data-filter="mentions">Mentions <span class="filter-count" data-filter-count="mentions">0</span></button>
+        <button class="seg-btn" id="tabSocial" type="button" aria-pressed="false" data-filter="social">Social <span class="filter-count" data-filter-count="social">0</span></button>
+        <button class="seg-btn" id="tabImportant" type="button" aria-pressed="false" data-filter="important">Important <span class="filter-count" data-filter-count="important">0</span></button>
+      </div>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <input id="notificationSearch" type="search" autocomplete="off" placeholder="Search notifications…" aria-label="Search notifications">
+        <button class="search-clear" id="clearNotificationSearch" type="button" aria-label="Clear search" title="Clear search" hidden>×</button>
+      </div>
+    </div>
+
+    <!-- List -->
+    <section class="list" id="notificationList" aria-label="Your notifications" aria-live="polite" aria-relevant="additions text">
+      <div class="empty">
+        <div class="empty-icon">🔔</div>
+        <strong>Loading notifications…</strong>
+        <div class="muted">Pulling the latest activity from SPIKE</div>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Main navigation" class="spike-bottom-nav" id="spikeBottomNav" style="grid-template-columns:repeat(5,minmax(0,1fr))!important">
+    <a data-spike-nav="home" href="feed.html"><i class="fa-solid fa-house spike-nav-icon" aria-hidden="true"></i><small>Home</small></a>
+    <button data-spike-nav="discover" type="button"><i class="fa-solid fa-compass spike-nav-icon" aria-hidden="true"></i><small>Discover</small></button>
+    <a data-spike-nav="rooms" href="rooms.html"><i class="fa-solid fa-users spike-nav-icon" aria-hidden="true"></i><small>Rooms</small></a>
+    <a data-spike-nav="messages" href="messages.html"><i class="fa-solid fa-comments spike-nav-icon" aria-hidden="true"></i><small>Messages</small></a>
+    <a data-spike-nav="profile" href="profile.html"><i class="fa-solid fa-user spike-nav-icon" aria-hidden="true"></i><small>MeYou</small></a>
+  </nav>
+</div>
+
+<!-- Detail modal -->
+<div class="spike-notification-toast-host" id="spikeNotificationToastHost" aria-live="polite" aria-atomic="true"></div>
+<div class="notif-modal" id="notificationModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="notificationModalTitle" aria-describedby="notificationModalBody" tabindex="-1">
+  <div class="notif-modal-card">
+    <div class="notif-modal-head">
+      <span class="notif-modal-icon" id="notificationModalIcon">🔔</span>
+      <div>
+        <div class="notif-modal-title" id="notificationModalTitle">Notification</div>
+        <div class="notif-modal-meta" id="notificationModalMeta"></div>
+      </div>
+      <button class="notif-modal-close" id="notificationModalClose" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="notif-modal-body" id="notificationModalBody"></div><div class="notif-modal-context" id="notificationModalContext" hidden></div><div class="notif-modal-action" id="notificationModalAction"></div>
+  </div>
+</div>
+
+<div class="loader spike-profile-loader" id="loader" data-loader-context="notifications" role="status" aria-live="polite" aria-atomic="true" aria-label="Loading SPIKE notifications">
+  <div class="spike-profile-loader-card">
+    <div class="spike-loader-brand" aria-label="SPIKE"><span class="spike-loader-monogram">S</span><span class="spike-loader-wordmark">SPIKE</span></div>
+    <div class="spike-profile-orbit" aria-hidden="true"><span class="spike-profile-orbit-ring"></span><span class="spike-profile-orbit-core">S</span><i></i></div>
+    <div class="spike-profile-loader-copy"><span class="spike-profile-eyebrow">YOUR ACTIVITY. IN REAL TIME.</span><strong class="spike-profile-loader-title" id="notificationsLoaderTitle">Loading notifications</strong><span class="spike-profile-loader-subtitle" id="notificationsLoaderSubtitle">Securely syncing your SPIKE activity</span></div>
+    <div class="spike-profile-progress" aria-hidden="true"><span></span></div>
+    <div class="spike-profile-loader-foot"><span class="spike-profile-live-dot"></span><span id="notificationsLoaderStage">CONNECTING TO SPIKE</span></div>
+    <button class="spike-profile-retry" id="notificationsLoaderRetry" type="button" hidden>Retry loading</button>
+  </div>
+</div>
+
+
+<script src="js/premium-back.js" defer></script>
+
+<script src="js/spike-adaptive-nav.js" defer></script>
+<script src="js/ui-fix.js" defer></script>
+
+
+
+<script src="js/spike-surface-controls.js" defer></script>
+
+<script src="js/spike-feedback-center.js" defer></script>
+    <script src="js/spike-future-engine.js" defer></script>
+  <script src="js/spike-select-experience.js" defer></script>
+<script src="js/spike-display-formatters.js" defer></script>
+<script src="js/spike-notifications.js" defer></script>
+<script type="module" src="js/spike-supabase-guard.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+/* SPIKE unified Connections hub navigation. Keeps legacy page URLs as valid destinations. */
+.spike-connections-hub{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  max-width:100%;
+  margin:12px 0 16px;
+  padding:3px 0 8px;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.spike-connections-hub::-webkit-scrollbar{display:none}
+.spike-connections-hub a{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  min-height:40px;
+  padding:0 15px;
+  border:1px solid var(--spike-line,rgba(255,255,255,.13));
+  border-radius:13px;
+  background:var(--spike-surface,rgba(255,255,255,.045));
+  color:var(--spike-text,#f5f7ff);
+  font:700 12px/1.2 var(--spike-font,Inter,system-ui,sans-serif);
+  text-decoration:none;
+  white-space:nowrap;
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease;
+}
+.spike-connections-hub a.is-active,
+.spike-connections-hub a[aria-current="page"]{
+  border-color:var(--spike-primary,#8b5cf6);
+  background:color-mix(in srgb,var(--spike-primary,#8b5cf6) 17%,var(--spike-surface,#111522));
+  color:var(--spike-text,#fff);
+}
+.spike-connections-hub a:focus-visible{outline:2px solid var(--spike-primary,#a78bfa);outline-offset:3px}
+.spike-connections-hub a[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.spike-connections-hub a{transition:none}}

@@ -1,0 +1,66 @@
+/* SPIKE platform polish v2 — additive visual refinements for core surfaces.
+   No route, schema, auth, or interaction behaviour is changed by this layer. */
+:root{
+  --spike-polish-line:color-mix(in srgb,var(--spike-line,var(--spike-border,rgba(255,255,255,.13))) 82%,var(--spike-accent,#8b5cf6) 18%);
+  --spike-polish-shadow:0 14px 36px rgba(0,0,0,.14);
+  --spike-polish-radius:20px;
+}
+
+/* Feed cards and social controls */
+.spike-db-post{
+  border-color:var(--spike-polish-line);
+  border-radius:var(--spike-polish-radius);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),var(--spike-polish-shadow);
+  transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.spike-db-post-head{min-height:44px;gap:11px}
+.spike-db-post-avatar{width:44px;height:44px;flex:0 0 44px;border:1px solid var(--spike-polish-line);box-shadow:0 3px 12px rgba(0,0,0,.16)}
+.spike-db-post-identity>strong{font-size:13px;letter-spacing:-.01em}
+.spike-db-post-identity small{line-height:1.4}
+.spike-db-post-body{margin:14px 0;font-size:14px;line-height:1.7;letter-spacing:.002em}
+.spike-db-post-media{grid-template-columns:minmax(0,1fr);overflow:hidden;border-radius:15px}
+.spike-db-post-media img,.spike-db-post-media video{max-height:min(620px,72vh);border-radius:13px}
+.spike-db-post-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid var(--spike-polish-line)}
+.spike-social-actions{gap:7px;margin-top:0;padding-top:0;border-top:0}
+.spike-social-button{min-height:40px;padding:8px 12px;border-color:var(--spike-polish-line);border-radius:12px;font-size:12px;font-weight:650;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease}
+.spike-social-button:hover{background:color-mix(in srgb,var(--spike-accent,#8b5cf6) 9%,transparent);border-color:color-mix(in srgb,var(--spike-accent,#8b5cf6) 35%,var(--spike-polish-line))}
+.spike-social-button.is-active{background:color-mix(in srgb,var(--spike-accent,#8b5cf6) 13%,transparent)}
+.spike-social-comments{margin-top:10px;padding:12px;border:1px solid var(--spike-polish-line);border-radius:15px;background:color-mix(in srgb,var(--spike-surface,#151522) 88%,transparent)}
+.spike-social-comment{padding:11px 2px;border-bottom-color:var(--spike-polish-line)}
+.spike-social-comment p{font-size:13px;line-height:1.55}
+.spike-social-comment-form{align-items:stretch;gap:8px}
+.spike-social-comment-form textarea{min-height:42px;border-color:var(--spike-polish-line);border-radius:13px;background:var(--spike-surface-2,rgba(0,0,0,.12));font-size:13px}
+.spike-social-comment-form button{min-width:82px;min-height:42px;border-radius:13px;font-size:12px}
+
+/* Notifications: distinct unread state, calmer density and touch-friendly actions */
+.notification{border-color:var(--spike-polish-line);border-radius:17px;box-shadow:0 8px 24px rgba(0,0,0,.09)}
+.notification-open{min-height:68px;align-items:center;padding:13px 14px 13px 16px}
+.notification.unread{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--spike-accent,#8b5cf6) 10%,transparent),0 9px 26px rgba(0,0,0,.11)}
+.notif-avatar{border:1px solid var(--spike-polish-line)}
+
+/* Inbox and conversation list */
+.msg-item{border:1px solid var(--spike-polish-line);border-radius:16px;background:color-mix(in srgb,var(--msg-surface,rgba(255,255,255,.035)) 94%,var(--spike-accent,#8b5cf6) 6%);box-shadow:0 7px 20px rgba(0,0,0,.08);transition:border-color .16s ease,background .16s ease,transform .16s ease}
+.msg-item.unread{border-color:color-mix(in srgb,var(--spike-accent,#8b5cf6) 36%,var(--spike-polish-line));background:color-mix(in srgb,var(--msg-surface,rgba(255,255,255,.035)) 88%,var(--spike-accent,#8b5cf6) 12%)}
+.msg-item:active{transform:scale(.99)}
+.msg-item-title{font-weight:750;letter-spacing:-.01em}
+.msg-preview{line-height:1.45}
+.msg-search{border-color:var(--spike-polish-line);border-radius:14px}
+.msg-chip{min-height:38px}
+
+/* Profile command centre and feature surfaces */
+.profile-command-action,.profile-feature-card{border-color:var(--spike-polish-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 10px 26px rgba(0,0,0,.1);transition:border-color .16s ease,transform .16s ease,background .16s ease}
+.profile-command-action:active,.profile-feature-card:active{transform:scale(.99)}
+.profile-command-action:focus-visible,.profile-feature-card:focus-visible{outline:2px solid var(--spike-focus-color,#8b5cf6);outline-offset:3px}
+
+/* Consistent keyboard and touch affordances */
+.spike-social-button:focus-visible,.notification-open:focus-visible,.msg-item:focus-visible{outline:2px solid var(--spike-focus-color,#8b5cf6);outline-offset:3px}
+@media(max-width:600px){
+  .spike-db-post{padding:13px;border-radius:17px}
+  .spike-db-post-body{font-size:13.5px;line-height:1.65}
+  .spike-social-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spike-social-button{justify-content:center;min-height:42px}
+  .spike-social-comment-form{flex-direction:column}
+  .spike-social-comment-form button{align-self:flex-end}
+  .notification-open{gap:10px;padding:12px}
+}
+@media(prefers-reduced-motion:reduce){.spike-db-post,.spike-social-button,.msg-item,.profile-command-action,.profile-feature-card{transition:none}}

@@ -1,0 +1,322 @@
+/* =========================================================
+   SPIKE CONVERSATION — BEAUTIFUL LAYER (FORCE VISIBLE)
+   High-specificity overrides so the Spike Beautiful system
+   always wins over base + refined styles.
+   ========================================================= */
+
+:root {
+  --spk-success: #34d399;
+  --spk-success-soft: rgba(52, 211, 153, 0.22);
+  --spk-warning: #f6c453;
+  --spk-warning-soft: rgba(246, 196, 83, 0.18);
+  --spk-danger: #ff5d78;
+  --spk-danger-soft: rgba(255, 93, 120, 0.18);
+  --spk-info: #a78bfa;
+  --spk-cyan: #24c8e8;
+  --spk-purple: #9b7bff;
+  --spk-pink: #ec3fba;
+}
+
+/* ========== CENTERED SMART STATUS (very visible) ========== */
+.msg-thread-app .msg-connection,
+.msg-thread-app .msg-notice:not([hidden]),
+.msg-thread-app .spk-status {
+  align-self: center !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 9px !important;
+  max-width: min(94%, 380px) !important;
+  margin: 10px auto !important;
+  padding: 9px 18px !important;
+  border-radius: 999px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.015em !important;
+  line-height: 1.3 !important;
+  text-align: center !important;
+  backdrop-filter: blur(16px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  animation: spk-status-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+@keyframes spk-status-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.92); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msg-thread-app .msg-connection,
+  .msg-thread-app .msg-notice:not([hidden]) {
+    animation: none !important;
+  }
+}
+
+/* Live connected — strong green glass + pulse */
+.msg-thread-app .msg-connection[data-state="connected"] {
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.22), rgba(36, 200, 232, 0.12)) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(52, 211, 153, 0.42) !important;
+}
+
+.msg-thread-app .msg-connection[data-state="connected"]::before {
+  content: "" !important;
+  display: block !important;
+  width: 9px !important;
+  height: 9px !important;
+  border-radius: 50% !important;
+  background: #34d399 !important;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6);
+  animation: spk-pulse 1.7s ease-out infinite !important;
+  flex-shrink: 0 !important;
+}
+
+@keyframes spk-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+  70%  { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+/* Error connection */
+.msg-thread-app .msg-connection[data-state="error"] {
+  background: linear-gradient(135deg, rgba(255, 93, 120, 0.2), rgba(255, 93, 120, 0.08)) !important;
+  color: #fda4af !important;
+  border-color: rgba(255, 93, 120, 0.4) !important;
+}
+
+.msg-thread-app .msg-connection[data-state="error"]::before {
+  content: "!" !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 93, 120, 0.35) !important;
+  color: #fda4af !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  flex-shrink: 0 !important;
+}
+
+/* Notice variants */
+.msg-thread-app .msg-notice.success {
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.2), rgba(36, 200, 232, 0.1)) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(52, 211, 153, 0.4) !important;
+}
+.msg-thread-app .msg-notice.error {
+  background: linear-gradient(135deg, rgba(255, 93, 120, 0.2), rgba(255, 93, 120, 0.08)) !important;
+  color: #fda4af !important;
+  border-color: rgba(255, 93, 120, 0.4) !important;
+}
+.msg-thread-app .msg-notice.warning {
+  background: linear-gradient(135deg, rgba(246, 196, 83, 0.2), rgba(246, 196, 83, 0.08)) !important;
+  color: #fcd34d !important;
+  border-color: rgba(246, 196, 83, 0.4) !important;
+}
+.msg-thread-app .msg-notice.info,
+.msg-thread-app .msg-notice.cautious {
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.18), rgba(124, 156, 255, 0.1)) !important;
+  color: #c4b5fd !important;
+  border-color: rgba(167, 139, 250, 0.35) !important;
+}
+
+/* ========== DELETED MESSAGE — Spike original icon ========== */
+.msg-thread-app .bubble .msg-deleted {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 2px 0 3px !important;
+  font-size: 13px !important;
+  font-style: italic !important;
+  font-weight: 550 !important;
+  color: #94a3b8 !important;
+  opacity: 0.95 !important;
+  letter-spacing: 0.01em !important;
+}
+
+.msg-thread-app .bubble.mine .msg-deleted {
+  color: rgba(16, 21, 29, 0.75) !important;
+}
+
+.msg-thread-app .bubble .msg-deleted .spk-del-icon {
+  flex: 0 0 auto !important;
+  width: 15px !important;
+  height: 15px !important;
+  opacity: 0.85 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+}
+
+.msg-thread-app .bubble .msg-deleted .spk-del-icon svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+}
+
+/* Quote of deleted message */
+.msg-thread-app .msg-quote.msg-quote-deleted {
+  font-style: italic !important;
+  opacity: 0.85 !important;
+}
+
+/* ========== SHEET BUTTONS — force icons visible + Spike colors ========== */
+.msg-sheet button[data-msg-action],
+.msg-sheet button[data-media-kind] {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  text-align: left !important;
+  padding: 14px 16px !important;
+  border-radius: 14px !important;
+  font-weight: 600 !important;
+  transition: background 0.15s ease, transform 0.12s ease !important;
+}
+
+.msg-sheet button[data-msg-action] > i,
+.msg-sheet button[data-media-kind] > i {
+  display: inline-grid !important;
+  place-items: center !important;
+  width: 22px !important;
+  min-width: 22px !important;
+  height: 22px !important;
+  flex: 0 0 22px !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.msg-sheet button[data-msg-action] > span,
+.msg-sheet button[data-media-kind] > span {
+  flex: 1 !important;
+  min-width: 0 !important;
+}
+
+/* Semantic Spike colors — high visibility */
+.msg-sheet button[data-msg-action="reply"] > i { color: #a78bfa !important; }
+.msg-sheet button[data-msg-action="copy"] > i { color: #94a3b8 !important; }
+.msg-sheet button[data-msg-action="share"] > i { color: #24c8e8 !important; }
+.msg-sheet button[data-msg-action="like"] > i { color: #ec3fba !important; }
+.msg-sheet button[data-msg-action="report"] > i { color: #f6c453 !important; }
+.msg-sheet button[data-msg-action="delete"] > i,
+.msg-sheet button.danger > i { color: #ff5d78 !important; }
+.msg-sheet button[data-msg-action="close"] > i { color: #94a3b8 !important; }
+
+.msg-sheet button[data-media-kind="image"] > i { color: #34d399 !important; }
+.msg-sheet button[data-media-kind="video"] > i { color: #78b8f4 !important; }
+.msg-sheet button[data-media-kind="audio"] > i { color: #e879f9 !important; }
+.msg-sheet button[data-media-kind="pdf"] > i { color: #f87171 !important; }
+.msg-sheet button[data-media-kind="archive"] > i { color: #fbbf24 !important; }
+.msg-sheet button[data-media-kind="any"] > i { color: #a5b4fc !important; }
+
+/* Fallback: if Font Awesome glyph fails, still show a colored mark */
+.msg-sheet button[data-msg-action] > i:empty::before,
+.msg-sheet button[data-media-kind] > i:empty::before {
+  content: "●";
+  font-size: 10px;
+}
+
+/* ========== HEADER ACTION ICONS ========== */
+.msg-thread-app #refresh i { color: #a78bfa !important; }
+
+.msg-thread-app .msg-back,
+.msg-thread-app .msg-icon {
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.msg-thread-app .msg-back:not(:disabled):active,
+.msg-thread-app .msg-icon:not(:disabled):active {
+  transform: scale(0.93) !important;
+}
+
+.msg-thread-app .msg-icon:not(:disabled):hover {
+  border-color: rgba(167, 139, 250, 0.4) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Composer icons */
+.msg-thread-app #mediaPlus i { color: #a78bfa !important; }
+.msg-thread-app #voiceNote i { color: #e879f9 !important; }
+.msg-thread-app #voiceNote.recording {
+  background: rgba(239, 68, 68, 0.25) !important;
+  border-color: rgba(239, 68, 68, 0.5) !important;
+}
+.msg-thread-app #voiceNote.recording i { color: #fda4af !important; }
+
+/* ========== DAY SEPARATORS ========== */
+.msg-thread-app .msg-day {
+  align-self: center !important;
+  margin: 14px 0 10px !important;
+  padding: 6px 15px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.02em !important;
+  color: #94a3b8 !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14) !important;
+}
+
+/* ========== LOAD OLDER / STATUS LINE ========== */
+.msg-thread-app .msg-load-older {
+  align-self: center !important;
+  margin: 8px auto !important;
+  padding: 9px 18px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #aab7c3 !important;
+}
+
+.msg-thread-app .msg-status {
+  text-align: center !important;
+  font-weight: 600 !important;
+}
+.msg-thread-app .msg-status.error { color: #fda4af !important; }
+.msg-thread-app .msg-status.success { color: #6ee7b7 !important; }
+.msg-thread-app .msg-status.warning { color: #fcd34d !important; }
+
+/* ========== REPLY / RECORDING / MEDIA TRAYS ========== */
+.msg-thread-app .msg-reply,
+.msg-thread-app .msg-media-preview {
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.14), rgba(124, 156, 255, 0.07)) !important;
+  border: 1px solid rgba(167, 139, 250, 0.22) !important;
+}
+
+.msg-thread-app .msg-recording:not([hidden]) {
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, rgba(255, 93, 120, 0.16), rgba(255, 93, 120, 0.06)) !important;
+  border: 1px solid rgba(255, 93, 120, 0.28) !important;
+  color: #fda4af !important;
+}
+
+/* Online presence glow */
+.msg-thread-app .msg-person[data-presence-state="online"] .msg-avatar {
+  box-shadow: 0 0 0 2.5px rgba(52, 211, 153, 0.6) !important;
+}
+.msg-thread-app .msg-person[data-presence-state="online"] #sub {
+  color: #6ee7b7 !important;
+}
+
+/* Empty state */
+.msg-thread-app .msg-empty {
+  border-radius: 16px !important;
+  padding: 22px 16px !important;
+  text-align: center !important;
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px dashed rgba(255, 255, 255, 0.1) !important;
+}
+.msg-thread-app .msg-empty.error {
+  color: #fda4af !important;
+  border-color: rgba(255, 93, 120, 0.28) !important;
+  background: rgba(255, 93, 120, 0.07) !important;
+}

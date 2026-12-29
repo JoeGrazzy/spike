@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'css/spike-entry-signature.css'), 'utf8');
+test('signature entry is a rebuilt centered viewport layout without an internal scroll panel', () => {
+  assert.match(html, /spike-entry-signature\.css/);
+  assert.match(html, /<main class="entry-shell"/);
+  assert.match(html, /<section class="access-panel"/);
+  assert.doesNotMatch(html, /class="brand-panel"|class="signal-art"|class="feature-preview"/);
+  assert.match(css, /\.entry-shell\{[^}]*height:100svh/);
+  assert.match(css, /\.access-panel\{[^}]*grid-template-rows:auto minmax\(0,1fr\) auto/);
+  assert.match(css, /\.access-card\{[^}]*overflow:hidden/);
+  assert.doesNotMatch(css, /\.access-card\{[^}]*overflow:auto/);
+  for (const id of ['loginForm','registerForm','loginTab','registerTab','forgotBtn','googleLoginBtn','githubLoginBtn','successModal']) assert.match(html, new RegExp(`id="${id}"`));
+  assert.match(html, /href="\/password_reset\.html"/);
+  assert.match(fs.readFileSync(path.join(root, 'js/spike-auth.js'), 'utf8'), /recovery_password\.html/);
+});

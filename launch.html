@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070812">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>SPIKE — Secure startup</title>
+  <style>
+    /* Critical first-paint fallback: the launcher remains readable if its CSS asset fails. */
+    html,body{width:100%;min-height:100%;margin:0;background:#070811;color:#f8f7ff}
+    body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+    .launch{box-sizing:border-box;display:grid;min-height:100vh;min-height:100dvh;place-items:center;padding:20px;background:#070811}
+    .launch-center{box-sizing:border-box;width:min(90vw,430px);padding:28px 22px;text-align:center;border:1px solid #514778;border-radius:24px;background:#111326;color:#f8f7ff}
+    .launch-brand{font-size:28px;font-weight:900;letter-spacing:.2em}.launch-brand span{color:#62e5d0}
+    .launch-tagline,.launch-stage,.launch-footer{font-size:10px;letter-spacing:.12em;color:#aaa5ce}
+    #launchMessage{font-size:14px;line-height:1.5;color:#d7d4ec}
+    .launch-error{color:#ffb7bd!important;overflow-wrap:anywhere}
+    .launch-continue{display:inline-block;margin-top:16px;padding:12px 20px;border:1px solid #8975d8;border-radius:999px;color:#fff;text-decoration:none}
+    [hidden]{display:none!important}
+    @media(max-height:420px){.launch{place-items:start center}.launch-center{margin:8px auto;padding:16px}}
+  </style>
+  <link rel="stylesheet" href="/css/spike-session-launch.css?v=20261229-loader-v3">
+  <script>
+    (function () {
+      var finished = false;
+      function fallback(message) {
+        if (finished) return;
+        finished = true;
+        var status = document.getElementById('launchMessage');
+        var stage = document.getElementById('launchStage');
+        var error = document.getElementById('launchError');
+        var link = document.getElementById('launchContinue');
+        if (status) status.textContent = 'SPIKE could not finish starting. You can continue safely to sign in.';
+        if (stage) stage.textContent = 'STARTUP NEEDS ATTENTION';
+        if (error) { error.hidden = false; error.textContent = message || 'The startup script did not finish loading. Check your connection and try again.'; }
+        if (link) { link.hidden = false; link.href = '/index.html?show_login=1'; link.textContent = 'Continue to sign in'; }
+        var shell = document.querySelector('.launch');
+        if (shell) shell.setAttribute('aria-busy', 'false');
+      }
+      window.__SPIKE_LAUNCH_FALLBACK__ = fallback;
+      window.addEventListener('error', function (event) {
+        if (event && event.target && event.target !== window) {
+          var resource = event.target.src || event.target.href || event.target.tagName;
+          fallback('A startup resource failed to load: ' + resource);
+        }
+      }, true);
+      window.addEventListener('error', function (event) {
+        if (event && event.message) fallback('Startup JavaScript error: ' + event.message);
+      });
+      window.addEventListener('unhandledrejection', function (event) {
+        var reason = event && event.reason;
+        fallback('Startup promise failed: ' + (reason && (reason.message || reason) || 'Unknown error'));
+      });
+      window.setTimeout(function () {
+        if (!window.__SPIKE_LAUNCH_STARTED__) fallback('The SPIKE startup script did not execute. Reload the page or continue to sign in.');
+      }, 10000);
+    })();
+  </script>
+  <script defer src="/js/spike-dialog.js?v=20261229-feedback-v7"></script>
+  <script defer src="/js/supabase.min.js"></script>
+  <script defer src="/js/spike-session-launch.js?v=20261229-loader-v2"></script>
+</head>
+<body>
+  <main class="launch" aria-live="polite" aria-busy="true">
+    <div class="launch-orbit orbit-one" aria-hidden="true"></div>
+    <div class="launch-orbit orbit-two" aria-hidden="true"></div>
+    <div class="launch-grid" aria-hidden="true"></div>
+    <section class="launch-center">
+      <div class="launch-symbol" aria-hidden="true"><span class="launch-symbol-ring"></span><span class="launch-symbol-core">S</span></div>
+      <div class="launch-brand">SPIKE<span>.</span></div>
+      <div class="launch-tagline">YOUR PEOPLE. YOUR MOMENTS.</div>
+      <div class="launch-track" aria-hidden="true"><i></i></div>
+      <p id="launchMessage">Reconnecting you to your SPIKE world…</p>
+      <div class="launch-stage" id="launchStage">SECURE SESSION CHECK</div>
+      <p id="launchError" class="launch-error" hidden></p>
+      <a id="launchContinue" class="launch-continue" href="/index.html?show_login=1" hidden>Continue to sign in</a>
+      <noscript><p class="launch-error">JavaScript is required to securely open SPIKE.</p><a class="launch-continue" href="/index.html?show_login=1">Continue to sign in</a></noscript>
+    </section>
+    <div class="launch-footer">A MORE CONNECTED WORLD</div>
+  </main>
+</body>
+</html>
