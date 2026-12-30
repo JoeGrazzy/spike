@@ -112,27 +112,6 @@
   function closeList(){const o=$('socialListOverlay');o?.classList.remove('open');o?.setAttribute('aria-hidden','true');document.body.style.overflow='';}
   async function copy(text){if(!text)throw new Error('Nothing to copy.');if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);else{const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();document.execCommand('copy');t.remove();}}
   async function share(url,title){if(navigator.share)await navigator.share({title,url});else{await copy(url);notify('Link copied.','success');}}
-  function spidShareText(){
-    const id=state.profile?.spike_id ? String(state.profile.spike_id).replace(/^SP-/i,'SPK-') : '';
-    const url=location.origin+profileUrl(state.user?.id);
-    return `${nameOf(state.profile)} on SPIKE${id?` · ${id}`:''}\n${url}`;
-  }
-  function openSpidShare(){
-    const overlay=$('spidShareOverlay'); if(!overlay)return;
-    overlay.classList.add('open'); overlay.setAttribute('aria-hidden','false');
-    document.body.style.overflow='hidden'; $('spidShareClose')?.focus();
-  }
-  function closeSpidShare(){
-    const overlay=$('spidShareOverlay'); overlay?.classList.remove('open');
-    overlay?.setAttribute('aria-hidden','true'); document.body.style.overflow='';
-    $('shareSpid')?.focus();
-  }
-  async function shareSpidExternally(){
-    const text=spidShareText(), url=location.origin+profileUrl(state.user.id);
-    if(navigator.share){await navigator.share({title:`${nameOf(state.profile)} on SPIKE`,text,url});return;}
-    await copy(text); notify('SPIKE ID and profile link copied.','success');
-  }
-
   function openMenu(){const o=$('menuOverlay');o?.classList.add('open');o?.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
   function closeMenu(){const o=$('menuOverlay');o?.classList.remove('open');o?.setAttribute('aria-hidden','true');document.body.style.overflow='';}
   async function openQr(){const overlay=$('qrOverlay'),box=$('qrCodeBox');if(!overlay||!box)return;try{await loadProfileLibrary('qrcode');box.replaceChildren();const value=location.origin+profileUrl(state.user.id)+'&connect=1';const qr=window.qrcode(0,'M');qr.addData(value);qr.make();const svgMarkup=qr.createSvgTag(5,2);const parsed=new DOMParser().parseFromString(svgMarkup,'image/svg+xml');const svg=parsed.documentElement;if(!svg||svg.nodeName.toLowerCase()!=='svg'||parsed.querySelector('parsererror')) throw new Error('QR code could not be rendered.');box.append(document.importNode(svg,true));overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');}catch(error){notify(error.message||'Could not create your QR code.','error');}}
@@ -144,21 +123,20 @@
 
   function parseSpikeUserIdFromPayload(raw) {
     const text = String(raw || '').trim();
-    if (!text || text.length > 2048) return null;
-    // Never treat an arbitrary third-party URL containing a UUID as a SPIKE QR.
-    // Accept only profile links hosted on this exact origin and known profile paths.
+    if (!text) return null;
+    let match = text.match(/[?&](?:uid|user_id)=([0-9a-f-]{36})/i);
+    if (match) return match[1].toLowerCase();
+    match = text.match(/\/(?:profile\.html|u\/|user\/)[^?\s]*[?&](?:uid|user_id)=([0-9a-f-]{36})/i);
+    if (match) return match[1].toLowerCase();
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(text)) {
+      return text.toLowerCase();
+    }
     try {
       const url = new URL(text, location.origin);
-      if (url.origin !== location.origin || url.username || url.password) return null;
-      const path = url.pathname.replace(/\/+$/, '').toLowerCase();
-      const allowedPath = path === '/profile.html' || path === '/u' || path.startsWith('/u/') || path === '/user' || path.startsWith('/user/');
-      if (!allowedPath) return null;
       const id = url.searchParams.get('uid') || url.searchParams.get('user_id');
-      if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return null;
-      return id.toLowerCase();
-    } catch (_) {
-      return null;
-    }
+      if (id && /^[0-9a-f-]{36}$/i.test(id)) return id.toLowerCase();
+    } catch (_) {}
+    return null;
   }
 
   function stopScanner() {
@@ -342,9 +320,6 @@
     if (!file || !String(file.type || '').startsWith('image/')) {
       throw new Error('Choose an image containing a SPIKE QR code.');
     }
-    if (file.size > 12 * 1024 * 1024) {
-      throw new Error('That image is larger than 12 MB. Choose a smaller QR screenshot or photo.');
-    }
 
     let source = null;
     let width = 0;
@@ -445,25 +420,23 @@
       overlay.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
 
-      const scanCanvas = document.createElement('canvas');
-      const scanContext = scanCanvas.getContext('2d', { willReadFrequently: true });
-      let lastScanAt = 0;
-      const tick = (timestamp = 0) => {
+      const tick = () => {
         if (scannerHandled || !overlay.classList.contains('open')) return;
         try {
           const vw = video.videoWidth;
           const vh = video.videoHeight;
-          if (vw && vh && timestamp - lastScanAt >= 100) {
-            lastScanAt = timestamp;
+          if (vw && vh) {
             // Downscale for speed on phones
             const maxSide = 640;
             const scale = Math.min(1, maxSide / Math.max(vw, vh));
             const w = Math.max(1, Math.round(vw * scale));
             const h = Math.max(1, Math.round(vh * scale));
-            scanCanvas.width = w;
-            scanCanvas.height = h;
-            scanContext.drawImage(video, 0, 0, w, h);
-            const result = decodeQrFromImageData(scanContext.getImageData(0, 0, w, h).data, w, h);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(video, 0, 0, w, h);
+            const result = decodeQrFromImageData(ctx.getImageData(0, 0, w, h).data, w, h);
             if (result?.data) {
               scannerHandled = true;
               stopScanner();
@@ -513,7 +486,7 @@
     $('connectCancel')?.addEventListener('click',closeConnectPreview);
     $('connectPreview')?.addEventListener('click',e=>{if(e.target===$('connectPreview'))closeConnectPreview();});
     $('scannerClose')?.addEventListener('click',()=>stopScanner());
-    $('findPeopleAction')?.addEventListener('click',()=>location.href='friends.html');$('copySpid')?.addEventListener('click',()=>copy(state.profile?.spike_id ? String(state.profile.spike_id).replace(/^SP-/i, 'SPK-') : '').then(()=>notify('SPK ID copied.','success')).catch(e=>notify(e.message,'error')));$('shareSpid')?.addEventListener('click',openSpidShare);$('spidShareClose')?.addEventListener('click',closeSpidShare);$('spidShareOverlay')?.addEventListener('click',e=>{if(e.target===$('spidShareOverlay')||e.target.closest('[data-spid-share-close]'))closeSpidShare();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('spidShareOverlay')?.classList.contains('open'))closeSpidShare();});$('spidShareSystem')?.addEventListener('click',()=>shareSpidExternally().catch(e=>{if(e.name!=='AbortError')notify(e.message||'Could not share your SPIKE ID.','error');}));$('spidShareWhatsApp')?.addEventListener('click',()=>{const url='https://wa.me/?text='+encodeURIComponent(spidShareText());window.open(url,'_blank','noopener,noreferrer');});$('spidShareCopy')?.addEventListener('click',()=>copy(spidShareText()).then(()=>notify('SPIKE ID and profile link copied.','success')).catch(e=>notify(e.message||'Could not copy the share text.','error')));
+    $('findPeopleAction')?.addEventListener('click',()=>location.href='friends.html');$('copySpid')?.addEventListener('click',()=>copy(state.profile?.spike_id ? String(state.profile.spike_id).replace(/^SP-/i, 'SPK-') : '').then(()=>notify('SPK ID copied.','success')).catch(e=>notify(e.message,'error')));$('shareSpid')?.addEventListener('click',()=>share(location.origin+profileUrl(state.user.id),`Connect with ${nameOf(state.profile)} on SPIKE`).catch(e=>{if(e.name!=='AbortError')notify(e.message,'error');}));
     document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));showTab('media');
     const stats=$('profileStats');if(stats){let hold=null;try{state.hiddenCounts=localStorage.getItem(`spike-profile-counts-hidden:${state.user.id}`)==='1';}catch(_){}const paintCounts=()=>{stats.querySelectorAll('.stat-action').forEach(b=>{b.classList.toggle('is-count-hidden',state.hiddenCounts);b.setAttribute('aria-label',`${b.dataset.stat} ${state.hiddenCounts?'count hidden':'count visible'}; tap to open, hold to ${state.hiddenCounts?'show':'hide'} counts`);const n=b.querySelector('b');if(n)n.classList.toggle('stat-count-hidden',state.hiddenCounts);});};paintCounts();stats.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-stat]');if(!b)return;state.suppressStatClick=false;hold=setTimeout(()=>{state.hiddenCounts=!state.hiddenCounts;state.suppressStatClick=true;try{localStorage.setItem(`spike-profile-counts-hidden:${state.user.id}`,state.hiddenCounts?'1':'0');}catch(_){}paintCounts();},520);});const cancel=()=>{if(hold){clearTimeout(hold);hold=null;}};['pointerup','pointercancel','pointerleave'].forEach(type=>stats.addEventListener(type,cancel));stats.addEventListener('click',e=>{const b=e.target.closest('[data-stat]');if(!b)return;if(state.suppressStatClick){e.preventDefault();state.suppressStatClick=false;return;}const kind=b.dataset.stat;if(kind==='posts')showTab('posts');else if(kind==='followers'||kind==='following')openList(kind);});}
     $('socialListSearch')?.addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();$('socialListItems')?.querySelectorAll('[data-social-search]').forEach(row=>{row.hidden=!!q&&!row.dataset.socialSearch.includes(q);});});

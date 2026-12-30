@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  <link rel="preconnect" href="https://veagqanfilmbchlvlpcc.supabase.co"><link rel="dns-prefetch" href="//veagqanfilmbchlvlpcc.supabase.co">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080b13"><meta name="description" content="Create and scan SPIKE QR codes, share media and manage secure transfers.">
+  <title>SPIKE — Share & QR Centre</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="js/supabase.min.js"></script>
+  <script src="js/spike-platform-bootstrap.js"></script>
+  <script src="js/spike-theme-bootstrap.js"></script>
+  <script src="js/spike-navigation.js"></script>
+  <link rel="stylesheet" href="css/spike-unified.css"><link rel="stylesheet" href="css/spike-mobile-safe-area.css">
+  <link rel="stylesheet" href="css/spike-beauty.css"><link rel="stylesheet" href="css/spike-android-fullscreen.css">
+  <link rel="stylesheet" href="css/spike-themes.css"><link rel="stylesheet" href="css/spike-modern-finish.css">
+  <link rel="stylesheet" href="css/spike-share-centre.css">
+</head>
+<body data-spike-page="share-centre">
+  <script src="js/spike-dialog.js?v=20261229-feedback-v7"></script>
+  <header class="sc-header"><a class="sc-brand" href="feed.html"><img src="assets/icon/icon.svg" alt="" width="38" height="38"><span><b>SPIKE</b><small>SHARE & QR CENTRE</small></span></a><a class="sc-back" href="feed.html">← Feed</a></header>
+  <main class="sc-main">
+    <section class="sc-hero"><div><span class="sc-eyebrow">ONE HUB · EVERY SHARE</span><h1>Share anything.<br><em>Connect everywhere.</em></h1><p>Create QR codes, scan content and manage what you share across SPIKE.</p></div><div class="sc-hero-mark" aria-hidden="true">⌁</div></section>
+    <nav class="sc-tabs" aria-label="Share Centre sections" role="tablist">
+      <button class="active" role="tab" aria-selected="true" data-tab="studio">▦ <span>QR Studio</span></button>
+      <button role="tab" aria-selected="false" data-tab="scanner">⌗ <span>Scanner</span></button>
+      <button role="tab" aria-selected="false" data-tab="messages">✉ <span>Messages</span></button>
+      <button role="tab" aria-selected="false" data-tab="media">▧ <span>Media & Music</span></button>
+      <button role="tab" aria-selected="false" data-tab="files">▤ <span>Files & Links</span></button>
+      <button role="tab" aria-selected="false" data-tab="manage">◷ <span>Manage</span></button>
+    </nav>
+    <section class="sc-panel active" id="panel-studio" role="tabpanel">
+      <div class="sc-section-head"><div><span class="sc-eyebrow">CREATE A CODE</span><h2>QR Studio</h2><p>Choose what your QR code should open.</p></div><span class="sc-section-icon">▦</span></div>
+      <div class="sc-type-grid" id="qrTypes">
+        <button class="sc-type active" data-kind="link"><b>↗</b><strong>Website / Link</strong><small>Open a safe web link</small></button>
+        <button class="sc-type" data-kind="profile"><b>◎</b><strong>My SPIKE profile</strong><small>Share your profile</small></button>
+        <button class="sc-type" data-kind="friend"><b>♧</b><strong>Connect with me</strong><small>Send a friend request</small></button>
+        <button class="sc-type" data-kind="text"><b>✎</b><strong>Text</strong><small>Share a short note</small></button>
+        <button class="sc-type" data-kind="media"><b>♫</b><strong>Media / Music</strong><small>Share a media link</small></button>
+        <button class="sc-type" data-kind="multi"><b>▦</b><strong>Collection</strong><small>Bundle multiple links</small></button>
+      </div>
+      <div class="sc-builder"><div class="sc-fields"><label id="payloadLabel" for="qrPayload">Website or SPIKE link</label><input id="qrPayload" type="url" inputmode="url" maxlength="2000" placeholder="https://example.com"><label for="qrTitle">Label <small>(optional)</small></label><input id="qrTitle" maxlength="90" placeholder="What are you sharing?"><div class="sc-field-note" id="qrHint">Only http and https links are accepted. Check the destination before sharing.</div><button class="sc-primary" id="generateQr" type="button">Generate QR code <span>→</span></button></div><div class="sc-qr-result"><div class="sc-qr-placeholder" id="qrOutput"><span>▦</span><b>Your QR appears here</b><small>Choose a type and generate a code.</small></div><div class="sc-qr-actions" id="qrActions" hidden><button id="downloadQr" type="button">↓ Save QR</button><button id="shareQr" type="button">↗ Share</button></div></div></div>
+    </section>
+    <section class="sc-panel" id="panel-scanner" role="tabpanel" hidden>
+      <div class="sc-section-head"><div><span class="sc-eyebrow">SCAN & IDENTIFY</span><h2>Universal Scanner</h2><p>Scan SPIKE codes and standard QR links. Review before opening.</p></div><span class="sc-section-icon">⌗</span></div>
+      <div class="sc-scan-card"><div class="sc-camera-box" id="cameraBox"><video id="scanVideo" playsinline muted aria-label="QR scanner camera"></video><div class="sc-scan-placeholder" id="scanPlaceholder"><span>⌗</span><b>Camera scanner</b><small>Camera access starts only when you choose Start scanner.</small></div><div class="sc-scan-frame" aria-hidden="true"></div></div><div class="sc-scan-actions"><button class="sc-primary" id="startScan" type="button">Start scanner</button><button class="sc-secondary" id="stopScan" type="button" disabled>Stop</button><label class="sc-secondary sc-upload">Scan an image<input id="scanImage" type="file" accept="image/*"></label></div><p class="sc-status" id="scanStatus" aria-live="polite">Camera access requires HTTPS and your permission. You can also scan a saved QR image.</p></div>
+      <div class="sc-result-card" id="scanResult" hidden><span class="sc-eyebrow">SCAN RESULT</span><h3 id="scanResultTitle">QR detected</h3><p id="scanResultValue"></p><div class="sc-result-actions"><button class="sc-primary" id="openScanResult" type="button">Continue</button><button class="sc-secondary" id="copyScanResult" type="button">Copy</button><button class="sc-secondary" id="dismissScanResult" type="button">Dismiss</button></div></div>
+    </section>
+    <section class="sc-panel" id="panel-messages" role="tabpanel" hidden>
+      <div class="sc-section-head"><div><span class="sc-eyebrow">PRIVATE CONVERSATIONS</span><h2>Messages & Backup</h2><p>Prepare safe conversation sharing and encrypted transfers.</p></div><span class="sc-section-icon">✉</span></div>
+      <div class="sc-feature-grid"><article class="sc-feature"><span>▣</span><h3>Encrypted DM backup</h3><p>Back up conversations, attachments and voice notes using an encrypted archive and a separate recovery secret.</p><button class="sc-secondary" type="button" data-backup-info>Backup requirements</button></article><article class="sc-feature"><span>⇧</span><h3>Share selected messages</h3><p>Choose individual messages or a conversation export, then review exactly what will be shared.</p><button class="sc-secondary" type="button" data-backup-info>Sharing requirements</button></article></div>
+      <div class="sc-security-note"><b>🔒 Private by default</b><p>QR codes must never contain message contents, backup files, passwords or encryption keys. A real backup requires a protected server transfer, recipient authorisation and a tested restore process. These transfer services are not yet connected in this release, so no fake backup or download action is offered.</p></div>
+    </section>
+    <section class="sc-panel" id="panel-media" role="tabpanel" hidden>
+      <div class="sc-section-head"><div><span class="sc-eyebrow">PHOTOS · VIDEO · AUDIO</span><h2>Media & Music</h2><p>Share content through a link you control.</p></div><span class="sc-section-icon">♫</span></div>
+      <div class="sc-feature-grid"><article class="sc-feature"><span>▧</span><h3>Pictures & albums</h3><p>Create a QR for an existing SPIKE post, album or media page.</p><button class="sc-secondary" data-use-kind="media" type="button">Create media QR</button></article><article class="sc-feature"><span>♫</span><h3>Music & playlists</h3><p>Share an authorised audio file, playlist or streaming link.</p><button class="sc-secondary" data-use-kind="media" type="button">Create music QR</button></article><article class="sc-feature"><span>▶</span><h3>Videos & voice notes</h3><p>Share a hosted video or voice-note link with the intended audience.</p><button class="sc-secondary" data-use-kind="media" type="button">Create video QR</button></article></div>
+      <div class="sc-inline-note">Select “Create” to generate a QR for a link. This page does not upload media or copy protected music; media hosting and access permissions must be handled by the relevant SPIKE service.</div>
+    </section>
+    <section class="sc-panel" id="panel-files" role="tabpanel" hidden>
+      <div class="sc-section-head"><div><span class="sc-eyebrow">DOCUMENTS & DESTINATIONS</span><h2>Files & Links</h2><p>Turn a trusted destination into a shareable QR code.</p></div><span class="sc-section-icon">▤</span></div>
+      <div class="sc-feature-grid"><article class="sc-feature"><span>▤</span><h3>Documents</h3><p>Share a file using a protected file URL supplied by SPIKE or your storage provider.</p><button class="sc-secondary" data-use-kind="link" type="button">Create file QR</button></article><article class="sc-feature"><span>⌁</span><h3>Posts & rooms</h3><p>Share a public SPIKE post, room or invitation link.</p><button class="sc-secondary" data-use-kind="link" type="button">Create link QR</button></article></div>
+      <div class="sc-security-note"><b>Link safety</b><p>SPIKE only generates QR codes for HTTP(S) destinations. Always preview the destination before opening it. Private content still needs server-side access checks; an unguessable URL alone is not authorisation.</p></div>
+    </section>
+    <section class="sc-panel" id="panel-manage" role="tabpanel" hidden>
+      <div class="sc-section-head"><div><span class="sc-eyebrow">YOUR SHARING ACTIVITY</span><h2>Sharing Management</h2><p>Review QR codes generated on this device.</p></div><span class="sc-section-icon">◷</span></div>
+      <div class="sc-manage-summary"><div><b id="historyCount">0</b><small>QR codes created here</small></div><button class="sc-secondary" id="clearHistory" type="button">Clear local history</button></div><div class="sc-history" id="shareHistory"><div class="sc-empty">No QR codes created on this device yet.</div></div>
+      <div class="sc-security-note"><b>What this history means</b><p>This is local device history only. It does not create, expire or revoke server-side share links. Link expiry, recipient restrictions, download permissions and revocation require a secure share API and are not represented as active until that service is implemented.</p></div>
+    </section>
+    <footer class="sc-footer"><span>SPIKE · CONNECT · PASS · DISCOVER</span><a href="help.html">Help & support</a></footer>
+  </main>
+  <div class="sc-toast" id="scToast" role="status" aria-live="polite"></div>
+  <script src="js/spike-share-centre.js" defer></script><script src="js/premium-back.js" defer></script><script src="js/spike-surface-controls.js" defer></script><script src="js/spike-feedback-center.js" defer></script><script type="module" src="js/spike-supabase-guard.js"></script>
+</body></html>
