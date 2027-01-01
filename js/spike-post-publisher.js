@@ -22,6 +22,29 @@
   };
   const safeName = value => String(value || 'media').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^\.+/, '').slice(-100) || 'media';
   const mediaType = file => file.type.startsWith('image/') ? 'image' : file.type.startsWith('video/') ? 'video' : 'audio';
+  const retryableUploadError = error => {
+    const status = Number(error?.statusCode || error?.status || 0);
+    return status === 408 || status === 425 || status === 429 || status >= 500
+      || /network|fetch|timeout|temporarily unavailable|connection reset|offline/i.test(String(error?.message || ''));
+  };
+  const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
+  async function uploadMediaObject(storage, path, file) {
+    let lastError;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const { data, error } = await storage.upload(path, file, {
+        contentType: file.type,
+        cacheControl: '3600',
+        // Reusing the same unique object path makes a retry safe if the first
+        // request reached Storage but its response was lost on a mobile link.
+        upsert: attempt > 0
+      });
+      if (!error) return data;
+      lastError = error;
+      if (attempt === 2 || !retryableUploadError(error)) throw error;
+      await wait(500 * (attempt + 1));
+    }
+    throw lastError;
+  }
 
   function validate({ body = '', files = [], visibility = 'public' } = {}) {
     if (!['public', 'followers', 'private'].includes(visibility)) throw new Error('Choose a valid post visibility.');
@@ -70,12 +93,7 @@
       for (let index = 0; index < input.files.length; index += 1) {
         const file = input.files[index];
         const path = `${user.id}/${postId}/${uuid()}-${safeName(file.name)}`;
-        const { data, error } = await db.storage.from(BUCKET).upload(path, file, {
-          contentType: file.type,
-          cacheControl: '3600',
-          upsert: false
-        });
-        if (error) throw error;
+        const data = await uploadMediaObject(db.storage.from(BUCKET), path, file);
         uploaded.push({
           post_id: postId,
           owner_id: user.id,

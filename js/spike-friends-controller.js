@@ -598,9 +598,13 @@
       state.poll=setInterval(async()=>{if(document.hidden||!navigator.onLine||state.disposed)return;try{await loadPresence();render();}catch(error){console.info('[SPIKE FRIENDS PRESENCE]',error?.message||error);}},60000);
     }
     const refreshIfStale = () => { if (!document.hidden && navigator.onLine && Date.now() - state.lastLoadedAt > 45000) void refresh(); };
+    const refreshOnReconnect = () => { if (!state.disposed && navigator.onLine) void refresh({ force: true }); };
+    const refreshAfterRestore = event => { if (event.persisted) refreshIfStale(); };
     window.addEventListener('focus', refreshIfStale);
+    window.addEventListener('online', refreshOnReconnect);
+    window.addEventListener('pageshow', refreshAfterRestore);
     document.addEventListener('visibilitychange', refreshIfStale);
-    window.addEventListener('pagehide',event=>{if(event.persisted)return;state.disposed=true;if(state.poll)clearInterval(state.poll);if(state.searchTimer)clearTimeout(state.searchTimer);if(state.presenceHandler)window.removeEventListener('spike:presence-update',state.presenceHandler);window.removeEventListener('focus',refreshIfStale);document.removeEventListener('visibilitychange',refreshIfStale);});
+    window.addEventListener('pagehide',event=>{if(event.persisted)return;state.disposed=true;if(state.poll)clearInterval(state.poll);if(state.searchTimer)clearTimeout(state.searchTimer);if(state.presenceHandler)window.removeEventListener('spike:presence-update',state.presenceHandler);window.removeEventListener('focus',refreshIfStale);window.removeEventListener('online',refreshOnReconnect);window.removeEventListener('pageshow',refreshAfterRestore);document.removeEventListener('visibilitychange',refreshIfStale);});
   }
 
   window.addEventListener('error', event => {

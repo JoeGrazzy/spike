@@ -7,7 +7,8 @@ const notifications = await readFile(new URL('../js/spike-notifications.js', imp
 
 test('Feed keeps infinite-scroll and realtime services alive when restored from BFCache', () => {
   assert.match(feed, /pagehide',event=>\{if\(!event\.persisted\)observer\.disconnect\(\);\}/);
-  assert.match(feed, /pagehide',event=>\{if\(!event\.persisted&&db\(\)\)db\(\)\.removeChannel\(channel\);\}/);
+  assert.match(feed, /window\.addEventListener\('pagehide',event=>\{[\s\S]*?if\(event\.persisted\)return;[\s\S]*?removeRealtimeChannel\(\)/);
+  assert.match(feed, /window\.addEventListener\('pageshow',handlePageShow\)/);
   assert.doesNotMatch(feed, /pagehide',[^\n]*once:true/);
 });
 

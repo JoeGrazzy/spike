@@ -50,7 +50,9 @@ test('composer has one audience selector and one publish action, with no duplica
 
 test('publisher remains the single Supabase post and private media persistence owner', () => {
   assert.match(publisher, /from\('posts'\)\.insert/);
-  assert.match(publisher, /storage\.from\(BUCKET\)\.upload/);
+  assert.match(publisher, /storage\.from\(BUCKET\)/);
+  assert.match(publisher, /storage\.upload\(path, file/);
+  assert.match(publisher, /async function uploadMediaObject/);
   assert.match(publisher, /from\('post_media'\)\.insert/);
   assert.match(publisher, /Best-effort rollback/);
   assert.equal((publisher.match(/async function publishPost/g) || []).length, 1);

@@ -50,3 +50,13 @@ test('recent searches are local, bounded and clearable; results are created with
 test('Explore search uses the sanitized query consistently for post and profile matching', () => {
   assert.match(features, /fetchPosts\(\{ search: safeTerm\.replace\(\/\^#\/, ''\), limit: 40 \}\)/);
 });
+
+test('Universal Search retries a network-failed query once connectivity returns while the search dialog remains open', () => {
+  assert.match(search, /retryOnReconnect: ''/);
+  assert.match(search, /const isNetworkFailure = error => navigator\.onLine === false/);
+  assert.match(search, /if \(isNetworkFailure\(error\)\) state\.retryOnReconnect = term/);
+  assert.match(search, /window\.addEventListener\('online', \(\) => \{/);
+  assert.match(search, /if \(!state\.retryOnReconnect \|\| !overlay\.classList\.contains\('open'\)\) return/);
+  assert.match(search, /void search\(term\)/);
+  assert.match(search, /state\.retryOnReconnect = ''/);
+});

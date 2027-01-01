@@ -71,3 +71,32 @@ Three local-only historical versions remain absent from the live history: `20261
 ## Verification boundary
 
 Supabase migration application and catalog checks above were live. Frontend source tests and static project validation are separate checks. A live authenticated browser session is still needed to verify owner MFA challenges and the Admin moderation workflow end-to-end.
+
+## 1 January 2027 — live history and advisor recheck
+
+The connected project `Spikemediachat` was re-read using the Supabase project tools on 1 January 2027. The project is `ACTIVE_HEALTHY`.
+
+- Live migration history: **109 versions**.
+- Current archive: **106 SQL migration files**.
+- Matching versions: **103**.
+- Live-only versions: **6** — `20261228192432`, `20261228192640`, `20261228192718`, `20261228222102`, `20261228222848`, `20261229154201`.
+- Local-only versions: **3** — `20261124110000`, `20261228120000`, `20261228160000`.
+
+The six live-only migrations still have no original SQL source in this archive. The three local-only historical migrations remain absent from the live ledger. No reconciliation mutation was made: marking a version applied, deleting a local migration, or synthesizing replacement SQL without source review could conceal schema drift or change production state. Recover the original six SQL files and inspect the three local-only files against the live catalog before any migration-history repair or `db push`.
+
+The live Supabase issue check completed for security, performance and health categories. It reported **no critical-severity issues**. Warning-level findings include leaked-password protection disabled (left unchanged per the existing explicit decision) and 51 authenticated-executable `SECURITY DEFINER` functions. The latter warning requires per-function authorization review; it is not safe to blanket-revoke `EXECUTE`, because legitimate authenticated RPC workflows depend on some of these functions. The previous catalog review and centralized owner/MFA checks remain the relevant controls; re-audit any newly introduced function before changing grants.
+
+**Verification boundary:** this is a live migration-ledger and advisor snapshot, not a full live schema diff, authenticated end-to-end browser test, or production release approval.
+
+### Additional read-only catalog check — local-only migration safety
+
+A read-only catalog query compared the effects implied by the local-only migrations with the current live schema:
+
+- `notifications_type_check` already contains the same supported notification-type allowlist as local-only `20261124110000`.
+- The live `public.spike_call_sessions` table is absent.
+- The three remaining functions whose names contain `call` are actually `private.spike_friends_presence_for_caller`, `private.spike_messaging_presence_for_caller`, and `private.spike_touch_presence_for_caller`.
+- The live catalog reports **0** `SECURITY DEFINER` functions in `public`/`private` without the expected pinned `pg_temp`-last search path.
+
+**Important migration hazard:** local-only `20261228120000_spike_remove_calling_permanently.sql` uses `p.proname ilike '%call%'` when dropping functions. That pattern also matches the substring `call` inside `caller`, so it would match the three legitimate presence functions listed above. This local migration must **not** be applied as written. The live schema already lacks the call-session table and has only the three caller-presence functions under that broad name filter; do not infer that dropping them is safe. Recover and compare the original live `20261228192718_remove_calling_backend_safely` SQL before deciding whether the local historical file should be quarantined, superseded, or repaired in a separately reviewed migration. Do not edit migration history or mark versions applied as a shortcut.
+
+This catalog check is read-only and does not prove every effect of the six missing remote migrations. It narrows the specific risk above and leaves the migration-history mismatch open.

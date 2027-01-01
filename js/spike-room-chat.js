@@ -5,7 +5,7 @@
   window.__SPIKE_ROOM_CHAT_V2__ = 'starting';
   const $ = (id) => document.getElementById(id);
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const state = { client:null, room:null, user:null, profile:new Map(), messages:[], reactions:[], members:[], reply:null, channel:null, poll:null, memberPoll:null, metaPoll:null, channelCleanup:null, sending:false, stopped:false, roomLeft:false, refreshing:false, lastError:'', realtimeConnected:false, messageSignature:'' };
+  const state = { client:null, room:null, user:null, profile:new Map(), messages:[], reactions:[], members:[], reply:null, channel:null, poll:null, memberPoll:null, metaPoll:null, channelCleanup:null, channelRetryTimer:null, channelRetryAttempt:0, sending:false, stopped:false, roomLeft:false, refreshing:false, lastError:'', realtimeConnected:false, messageSignature:'' };
   const REACTIONS = ['👍','❤️','😂','🔥','👏'];
   function status(message, error=false) { const node=$('chatConnectionState'); if(node) node.textContent=message; if(error){console.warn('[SPIKE Room Chat]',message);window.spikePremiumToast?.(message,'error',6500);} }
   function timeout(promise, ms, label) { let timer; return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' timed out.')),ms)})]).finally(()=>clearTimeout(timer)); }
@@ -117,19 +117,41 @@
       if(state.room.status==='ended'){ $('chatMessageInput').disabled=true; $('chatSendButton').disabled=true; status('This room has ended. You can still review the conversation.'); }
     }catch(e){console.info('[SPIKE Room Chat] Room status refresh:',e.message);}
   }
+  function schedulePresenceReconnect() {
+    if(state.stopped||state.roomLeft||document.hidden||!navigator.onLine||state.channelRetryTimer)return;
+    const delay=Math.min(30000,1000*Math.pow(2,state.channelRetryAttempt++));
+    state.channelRetryTimer=setTimeout(()=>{state.channelRetryTimer=null;void replacePresenceChannel();},delay);
+  }
+  async function replacePresenceChannel() {
+    if(state.stopped||state.roomLeft||document.hidden||!navigator.onLine||(state.channel&&state.realtimeConnected))return;
+    const previous=state.channel;state.channel=null;state.realtimeConnected=false;
+    if(previous&&state.client?.removeChannel){try{await state.client.removeChannel(previous);}catch(e){console.info('[SPIKE Room Chat] Previous channel cleanup:',e?.message||e);}}
+    if(!state.stopped&&!state.roomLeft&&navigator.onLine&&!document.hidden)connectPresence();
+  }
   function connectPresence() {
-    if(typeof state.client.channel!=='function')return;
+    if(state.stopped||state.roomLeft||document.hidden||!navigator.onLine||typeof state.client.channel!=='function'||state.channel)return;
     try{
       state.client.realtime?.setAuth?.().catch?.(e=>console.info('[SPIKE Room Chat] Realtime auth refresh:',e.message));
       // Reuse the existing room topic whose Realtime RLS policies require active membership.
-      state.channel=state.client.channel('spike-room:'+state.room.id,{config:{private:true,presence:{key:state.user.id},broadcast:{ack:true}}});
-      state.channel.on('broadcast',{event:'room_message'},()=>void refreshAll(true));
-      state.channel.on('broadcast',{event:'room_message_update'},()=>void refreshAll(false));
-      state.channel.on('broadcast',{event:'room_reaction'},()=>void refreshAll(false,true));
-      state.channel.on('broadcast',{event:'room_gift'},event=>{const gift=event?.payload||{};if(gift.sender_id===state.user.id)return;const message=`${gift.gift_icon||'🎁'} ${gift.sender_name||'A member'} sent ${gift.gift_name||'a gift'} to ${gift.receiver_name||'a room member'}.`;if(typeof window.spikePremiumToast==='function')window.spikePremiumToast(message,'success');});
-      state.channel.on('presence',{event:'sync'},()=>{const count=Object.keys(state.channel.presenceState()||{}).length;const node=$('chatConnectionState');if(node)node.textContent='Live updates connected · '+count+' online';});
-      state.channel.subscribe(async result=>{if(result==='SUBSCRIBED'){state.realtimeConnected=true;try{await state.channel.track({user_id:state.user.id,display_name:profileName(state.user.id),joined_at:new Date().toISOString()});status('Live chat connected.');}catch(e){console.info('[SPIKE Room Chat] Presence tracking unavailable:',e.message);}}else if(result==='CHANNEL_ERROR'||result==='TIMED_OUT'||result==='CLOSED'){state.realtimeConnected=false;console.info('[SPIKE Room Chat] Realtime unavailable; automatic refresh remains active.');status('Live updates reconnecting · automatic refresh is active');}});
-    }catch(e){console.info('[SPIKE Room Chat] Realtime unavailable:',e.message);}
+      const channel=state.client.channel('spike-room:'+state.room.id,{config:{private:true,presence:{key:state.user.id},broadcast:{ack:true}}});
+      state.channel=channel;
+      channel.on('broadcast',{event:'room_message'},()=>void refreshAll(true));
+      channel.on('broadcast',{event:'room_message_update'},()=>void refreshAll(false));
+      channel.on('broadcast',{event:'room_reaction'},()=>void refreshAll(false,true));
+      channel.on('broadcast',{event:'room_gift'},event=>{const gift=event?.payload||{};if(gift.sender_id===state.user.id)return;const message=`${gift.gift_icon||'🎁'} ${gift.sender_name||'A member'} sent ${gift.gift_name||'a gift'} to ${gift.receiver_name||'a room member'}.`;if(typeof window.spikePremiumToast==='function')window.spikePremiumToast(message,'success');});
+      channel.on('presence',{event:'sync'},()=>{if(state.channel!==channel)return;const count=Object.keys(channel.presenceState()||{}).length;const node=$('chatConnectionState');if(node)node.textContent='Live updates connected · '+count+' online';});
+      channel.subscribe(async result=>{
+        if(state.channel!==channel||state.stopped)return;
+        if(result==='SUBSCRIBED'){
+          state.realtimeConnected=true;state.channelRetryAttempt=0;
+          if(state.channelRetryTimer){clearTimeout(state.channelRetryTimer);state.channelRetryTimer=null;}
+          try{await channel.track({user_id:state.user.id,display_name:profileName(state.user.id),joined_at:new Date().toISOString()});status('Live chat connected.');}
+          catch(e){console.info('[SPIKE Room Chat] Presence tracking unavailable:',e.message);}
+        }else if(result==='CHANNEL_ERROR'||result==='TIMED_OUT'||result==='CLOSED'){
+          state.realtimeConnected=false;console.info('[SPIKE Room Chat] Realtime unavailable; scheduling bounded reconnect.');status('Live updates reconnecting · automatic refresh is active');schedulePresenceReconnect();
+        }
+      });
+    }catch(e){console.info('[SPIKE Room Chat] Realtime unavailable:',e.message);schedulePresenceReconnect();}
   }
   function broadcastGift(payload){if(!state.channel||!state.room?.id)return Promise.resolve(false);return state.channel.send({type:'broadcast',event:'room_gift',payload:{...payload,room_id:state.room.id}})}
   function stopSafetyPolling(){
@@ -148,6 +170,8 @@
     state.stopped=true;
     if(permanent)state.roomLeft=true;
     stopSafetyPolling();
+    if(state.channelRetryTimer)clearTimeout(state.channelRetryTimer);
+    state.channelRetryTimer=null;
     const channel=state.channel;
     state.channel=null;
     state.realtimeConnected=false;
@@ -174,8 +198,8 @@
     $('chatRefreshButton')?.addEventListener('click',()=>void refreshAll(true));
     $('membersRefreshButton')?.addEventListener('click',refreshMemberList);
     $('chatMessageList')?.addEventListener('click',e=>{const reply=e.target.closest('[data-reply]');if(reply){setReply(reply.dataset.reply);return;}const reaction=e.target.closest('[data-reaction]');if(reaction)void react(reaction.dataset.message,reaction.dataset.reaction);});
-    window.addEventListener('online',()=>{if(state.stopped)return;startSafetyPolling();void refreshAll(true);void refreshMemberList();void refreshRoomMeta();});
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSafetyPolling();return;}if(!state.stopped){startSafetyPolling();void refreshAll(true);void refreshMemberList();void refreshRoomMeta();}});
+    window.addEventListener('online',()=>{if(state.stopped)return;startSafetyPolling();void replacePresenceChannel();void refreshAll(true);void refreshMemberList();void refreshRoomMeta();});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSafetyPolling();return;}if(!state.stopped){startSafetyPolling();void replacePresenceChannel();void refreshAll(true);void refreshMemberList();void refreshRoomMeta();}});
     window.addEventListener('pagehide',()=>cleanup(false));
     window.addEventListener('pageshow',event=>{if(event.persisted)resumeAfterPageRestore();});
   }

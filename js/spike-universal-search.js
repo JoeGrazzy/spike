@@ -14,11 +14,12 @@
   if (!overlay || !modal || !input || !body || !form) return;
 
   const RECENT_KEY = 'spike-search-recent-v1';
-  const state = { query: '', tab: 'all', people: [], posts: [], topics: [], sequence: 0, timer: 0, busy: false, hasMorePosts: false, previousFocus: null };
+  const state = { query: '', tab: 'all', people: [], posts: [], topics: [], sequence: 0, timer: 0, busy: false, hasMorePosts: false, previousFocus: null, retryOnReconnect: '' };
   const db = () => window.SPIKE_SUPABASE || window.db;
   const node = (tag, cls, value) => { const item = document.createElement(tag); if (cls) item.className = cls; if (value !== undefined) item.textContent = value; return item; };
   const normalize = (value) => String(value || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
   const queryTerm = (value) => normalize(value).replace(/^#/, '').replace(/[\\%_]/g, ' ').replace(/\s+/g, ' ').trim();
+  const isNetworkFailure = error => navigator.onLine === false || /network|fetch|timeout|connection|offline|temporarily unavailable/i.test(String(error?.message || '')) || [408, 425, 429].includes(Number(error?.status || error?.statusCode || 0)) || Number(error?.status || error?.statusCode || 0) >= 500;
   const readRecent = () => { try { const value = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(value) ? value.filter(x => typeof x === 'string').slice(0, 6) : []; } catch (_) { return []; } };
   const saveRecent = (term) => { if (!term) return; try { const next = [term, ...readRecent().filter(x => x.toLowerCase() !== term.toLowerCase())].slice(0, 6); localStorage.setItem(RECENT_KEY, JSON.stringify(next)); } catch (_) {} };
 
@@ -45,6 +46,7 @@
     document.body.classList.remove('spike-search-open');
     if (state.timer) window.clearTimeout(state.timer);
     state.sequence++;
+    state.retryOnReconnect = '';
     setBusy(false);
     if (state.previousFocus?.isConnected) state.previousFocus.focus({ preventScroll: true });
   }
@@ -127,7 +129,7 @@
     if (needle.length < 2) { body.replaceChildren(node('div', 'spike-ai-empty', 'Enter at least 2 characters to search SPIKE.')); return; }
     if (!db()) { body.replaceChildren(node('div', 'spike-ai-empty', 'SPIKE search is not ready. Please refresh and try again.')); return; }
     if (state.timer) window.clearTimeout(state.timer);
-    state.query = term; saveRecent(term); const request = ++state.sequence; setBusy(true);
+    state.query = term; state.retryOnReconnect = ''; saveRecent(term); const request = ++state.sequence; setBusy(true);
     body.replaceChildren(node('div', 'spike-ai-empty', `Searching SPIKE for “${term}”…`));
     try {
       const pattern = `%${needle}%`;
@@ -159,6 +161,7 @@
       state.people = people; state.posts = hydrated; state.topics = topics; render();
     } catch (error) {
       if (request !== state.sequence) return;
+      if (isNetworkFailure(error)) state.retryOnReconnect = term;
       body.replaceChildren();
       const message = node('div', 'spike-ai-empty', error?.message || 'Search could not be completed. Check your connection and try again.'); body.append(message);
       const retry = node('button', 'spike-search-retry', 'Try again'); retry.type = 'button'; retry.addEventListener('click', () => void search(term)); body.append(retry);
@@ -191,13 +194,20 @@
     } finally { if (request === state.sequence) setBusy(false); }
   }
 
+  window.addEventListener('online', () => {
+    if (!state.retryOnReconnect || !overlay.classList.contains('open')) return;
+    const term = state.retryOnReconnect;
+    state.retryOnReconnect = '';
+    void search(term);
+  });
+
   $('feedHeaderSearch')?.addEventListener('click', open);
   closeButton.addEventListener('click', close);
   overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
   form.addEventListener('submit', event => { event.preventDefault(); void search(input.value); });
   input.addEventListener('input', () => {
     if (state.timer) window.clearTimeout(state.timer);
-    state.sequence++; setBusy(false);
+    state.sequence++; setBusy(false); state.retryOnReconnect = '';
     const value = normalize(input.value);
     if (!value) { state.query = ''; state.people = []; state.posts = []; state.topics = []; state.hasMorePosts = false; renderRecent(); return; }
     if (value.length >= 2) { body.replaceChildren(node('div', 'spike-ai-empty', 'Searching as you type…')); state.timer = window.setTimeout(() => void search(value), 520); }

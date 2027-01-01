@@ -22,3 +22,14 @@ test('Room chat restores realtime and safety refresh after BFCache without reviv
   assert.match(source, /const channel=state\.channel;\s*state\.channel=null/);
   assert.match(source, /if\(state\.channelCleanup\)await state\.channelCleanup/);
 });
+
+test('Room chat replaces failed realtime channels with one bounded exponential reconnect owner', () => {
+  assert.match(source, /function schedulePresenceReconnect\(\)/);
+  assert.match(source, /Math\.min\(30000,1000\*Math\.pow\(2,state\.channelRetryAttempt\+\+\)\)/);
+  assert.match(source, /async function replacePresenceChannel\(\)/);
+  assert.match(source, /if\(state\.channel!==channel\|\|state\.stopped\)return/);
+  assert.match(source, /state\.channelRetryAttempt=0/);
+  assert.match(source, /schedulePresenceReconnect\(\)/);
+  assert.match(source, /void replacePresenceChannel\(\)/);
+  assert.match(source, /if\(state\.channelRetryTimer\)clearTimeout\(state\.channelRetryTimer\)/);
+});

@@ -12,6 +12,8 @@
   let state = 'checking';
   let retryTimer = 0;
   let fallbackTimer = 0;
+  let lastVerifiedAt = 0;
+  const STATUS_MAX_AGE_MS = 30000;
   let notice = document.getElementById('feedAdminEntryNotice');
 
   if (!notice) {
@@ -71,6 +73,8 @@
   async function verify(session) {
     const run = ++version;
     window.clearTimeout(retryTimer);
+    window.clearTimeout(fallbackTimer);
+    fallbackTimer = 0;
     if (!client?.auth) {
       setState('unavailable');
       announce('SPIKE could not start the secure access check. Reload Feed or tap the shield to retry.');
@@ -98,6 +102,7 @@
       if (run !== version) return;
       if (result.error) throw result.error;
       const profile = result.data;
+      lastVerifiedAt = Date.now();
       setState(profile?.role === 'admin' && profile?.account_status === 'active' ? 'active' : 'no-access');
     } catch (error) {
       if (run !== version) return;
@@ -130,6 +135,7 @@
       if (event === 'SIGNED_OUT') {
         ++version;
         window.clearTimeout(retryTimer);
+        lastVerifiedAt = 0;
         setState('signedout');
       } else if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
         verify(session || null);
@@ -141,10 +147,13 @@
   fallbackTimer = window.setTimeout(() => {
     if (state === 'checking') verify();
   }, 5000);
-  window.addEventListener('focus', () => { if (state !== 'active' && state !== 'no-access') verify(); });
-  window.addEventListener('online', () => verify());
+  const refreshIfStale = () => {
+    if (state !== 'checking' && Date.now() - lastVerifiedAt >= STATUS_MAX_AGE_MS) verify();
+  };
+  window.addEventListener('focus', refreshIfStale);
+  window.addEventListener('online', () => { if (state !== 'checking') verify(); });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state !== 'active' && state !== 'no-access') verify();
+    if (document.visibilityState === 'visible') refreshIfStale();
   });
   setState('checking');
 })();

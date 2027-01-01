@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const db=()=>window.SPIKE_SUPABASE||window.db, $=id=>document.getElementById(id);
-  let user=null, mode='forYou', loading=false, reloadQueued=false, feedOffset=0, feedHasMore=true;
+  let user=null, mode='forYou', loading=false, reloadQueued=false, feedOffset=0, feedHasMore=true, paginationPaused=false, lastFeedSuccessAt=0, realtimeChannel=null, realtimeRetryTimer=0, realtimeRefreshTimer=0, realtimeRetryAttempt=0, pageDisposed=false;
   const feedPrefs=()=>{try{return JSON.parse(localStorage.getItem('spike-settings-local-v1')||'{}')}catch(_){return {}}};
   const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
   const iconSvg=name=>{const paths={image:['M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z','M4 15.5 9 11l4 4 2.5-2.5L20 17','M15.5 8.5h.01'],camera:['M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z','M12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z'],folder:['M3 7.5A1.5 1.5 0 0 1 4.5 6h5l2 2h8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z'],globe:['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z','M3 12h18','M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z'],users:['M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20','M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z','M16 4.5a3.5 3.5 0 0 1 0 6.8','M17 15h1.5a3.5 3.5 0 0 1 3.5 3.5V20'],lock:['M5 10h14v10H5z','M8 10V7a4 4 0 1 1 8 0v3','M12 14v2']};const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');(paths[name]||paths.image).forEach(d=>{const el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('d',d);svg.append(el)});return svg;};
@@ -41,9 +41,9 @@
     window.SPIKE_SOCIAL_ACTIONS?.attach(card,post,user?.id);return card;
   }
   async function loadFeed(reset=true){
-    const host=$('posts');if(!host)return;if(loading){reloadQueued=true;return;}if(reset){feedOffset=0;feedHasMore=true;host.replaceChildren();}else if(!feedHasMore)return;loading=true;host.setAttribute('aria-busy','true');
+    const host=$('posts');if(!host||pageDisposed)return;if(loading){if(reset)reloadQueued=true;return;}if(reset){feedOffset=0;feedHasMore=true;paginationPaused=false;host.querySelectorAll('[data-feed-error]').forEach(x=>x.remove());host.replaceChildren();}else if(!feedHasMore||paginationPaused)return;loading=true;host.setAttribute('aria-busy','true');
     try{
-      let query=db().from('posts').select('id,author_id,body,visibility,comments_enabled,status,created_at').eq('status','published').order('created_at',{ascending:false}).range(feedOffset,feedOffset+19); // Fast first paint: fetch 20 posts per page instead of 60.
+      let query=db().from('posts').select('id,author_id,body,visibility,comments_enabled,status,created_at').eq('status','published').order('created_at',{ascending:false}).order('id',{ascending:false}).range(feedOffset,feedOffset+19); // Fast first paint: fetch 20 posts per page instead of 60.
       let followingIds=null;
       const prefs=feedPrefs();
       if(mode==='following'||prefs.feedFollowingOnly===true){
@@ -51,7 +51,7 @@
         followingIds=(data||[]).map(x=>x.following_id);followingIds.push(user.id);query=query.in('author_id',followingIds);
       }
       const {data:posts,error}=await withTimeout(query,12000,'The posts service did not respond within 12 seconds. Check your mobile connection and try again.');if(error)throw error;
-      const fetched=posts||[];feedOffset+=fetched.length;feedHasMore=fetched.length===20;
+      const fetched=posts||[];feedOffset+=fetched.length;feedHasMore=fetched.length===20;lastFeedSuccessAt=Date.now();
       const muted=String(prefs.feedMutedKeywords||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
       const hiddenPosts=new Set((prefs.feedHiddenPosts||[]).map(String));
       const mutedUsers=new Set((prefs.feedMutedUsers||[]).map(String));
@@ -86,9 +86,73 @@
       const byPost={};signed.forEach(item=>(byPost[item.post_id]??=[]).push(item));
       rows.forEach(post=>host.append(renderPost(post,people[post.author_id]||{},byPost[post.id]||[])));
       status(`Feed connected · ${feedOffset} posts loaded`);
-    }catch(err){console.error('[SPIKE feed]',err);const panel=node('div','spike-db-feed-empty');panel.append(node('p','',err.message||'Feed could not be loaded.'));const retry=node('button','spike-native-compose-open','Retry feed');retry.type='button';retry.addEventListener('click',()=>loadFeed(true));panel.append(retry);if(reset)host.replaceChildren(panel);else host.append(panel);status('Feed connection issue',true);}
+    }catch(err){console.error('[SPIKE feed]',err);const panel=node('div','spike-db-feed-empty');panel.dataset.feedError='true';panel.append(node('p','',err.message||'Feed could not be loaded.'));const retry=node('button','spike-native-compose-open',reset?'Retry feed':'Retry loading more');retry.type='button';retry.addEventListener('click',()=>{if(!reset)paginationPaused=false;panel.remove();loadFeed(reset);});panel.append(retry);if(reset)host.replaceChildren(panel);else{paginationPaused=true;host.append(panel);}status(navigator.onLine?'Feed connection issue':'You are offline',true);}
     finally{loading=false;host.setAttribute('aria-busy','false');if(reloadQueued){reloadQueued=false;queueMicrotask(()=>loadFeed(true));}}
   }
+  function queueRealtimeRefresh(){
+    if(document.hidden||!navigator.onLine||pageDisposed)return;
+    window.clearTimeout(realtimeRefreshTimer);
+    realtimeRefreshTimer=window.setTimeout(()=>{realtimeRefreshTimer=0;loadFeed(true);},350);
+  }
+  function scheduleRealtimeRecovery(){
+    if(pageDisposed||!navigator.onLine||realtimeRetryTimer)return;
+    const delay=Math.min(30000,1000*Math.pow(2,Math.min(realtimeRetryAttempt++,5)));
+    realtimeRetryTimer=window.setTimeout(()=>{realtimeRetryTimer=0;replaceRealtimeChannel();},delay);
+  }
+  function removeRealtimeChannel(){
+    const previous=realtimeChannel;realtimeChannel=null;
+    if(previous&&db()){try{db().removeChannel(previous);}catch(error){console.warn('[SPIKE feed] Realtime cleanup failed.',error);}}
+  }
+  function startRealtime(){
+    if(pageDisposed||!navigator.onLine||!db()||realtimeChannel)return;
+    const channel=db().channel('spike-feed-posts').on('postgres_changes',{event:'INSERT',schema:'public',table:'posts'},queueRealtimeRefresh);
+    realtimeChannel=channel;
+    channel.subscribe((state,error)=>{
+      if(realtimeChannel!==channel||pageDisposed)return;
+      if(state==='SUBSCRIBED'){
+        const recovered=realtimeRetryAttempt>0;realtimeRetryAttempt=0;
+        window.clearTimeout(realtimeRetryTimer);realtimeRetryTimer=0;
+        if(!document.hidden)status('Feed connected');
+        if(recovered)queueRealtimeRefresh();
+      }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
+        status('Live updates reconnecting…',true);
+        if(state==='CLOSED'||state==='CHANNEL_ERROR'||state==='TIMED_OUT')scheduleRealtimeRecovery();
+      }
+      if(error)console.warn('[SPIKE feed] Realtime status:',state,error);
+    });
+  }
+  async function replaceRealtimeChannel(){
+    if(pageDisposed||!navigator.onLine)return;
+    window.clearTimeout(realtimeRetryTimer);realtimeRetryTimer=0;
+    const previous=realtimeChannel;realtimeChannel=null;
+    if(previous&&db()){try{await db().removeChannel(previous);}catch(error){console.warn('[SPIKE feed] Realtime replacement cleanup failed.',error);}}
+    startRealtime();
+  }
+  function recoverRealtimeIfNeeded(){
+    if(pageDisposed||!navigator.onLine)return;
+    if(!realtimeChannel){startRealtime();return;}
+    if(realtimeChannel.state==='closed'||realtimeChannel.state==='errored')replaceRealtimeChannel();
+  }
+  function handleOnline(){
+    if(pageDisposed)return;
+    status('Connection restored · refreshing Feed');
+    recoverRealtimeIfNeeded();loadFeed(true);
+  }
+  function handleVisibility(){
+    if(document.hidden||pageDisposed||!navigator.onLine)return;
+    if(Date.now()-lastFeedSuccessAt>45000)loadFeed(true);
+  }
+  function handlePageShow(){
+    if(pageDisposed)return;
+    if(navigator.onLine){recoverRealtimeIfNeeded();loadFeed(true);}
+  }
+  window.addEventListener('pagehide',event=>{
+    if(event.persisted)return;
+    pageDisposed=true;window.clearTimeout(realtimeRetryTimer);window.clearTimeout(realtimeRefreshTimer);
+    realtimeRetryTimer=0;realtimeRefreshTimer=0;removeRealtimeChannel();
+    window.removeEventListener('online',handleOnline);document.removeEventListener('visibilitychange',handleVisibility);
+    window.removeEventListener('pageshow',handlePageShow);
+  });
   window.SPIKE_FEED = Object.freeze({ refresh: loadFeed, getUser: () => user });
   async function boot(){
     try{
@@ -107,15 +171,20 @@
       window.SPIKE_FEED_COMPOSER.mount(user);
       await withTimeout(loadFeed(),24000,'The Feed did not finish its first load within 24 seconds. The posts service may be unreachable; retry when the connection is stable.');
       $('filters')?.addEventListener('click',e=>{const button=e.target.closest('[data-filter]');if(!button)return;mode=button.dataset.filter==='following'?'following':'forYou';$('filters').querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===button));loadFeed(true);});
-      const sentinel=$('infiniteScrollSentinel');if(sentinel&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)&&feedHasMore&&!loading)loadFeed(false);},{rootMargin:'500px 0px'});observer.observe(sentinel);window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
-      const channel=db().channel('spike-feed-posts').on('postgres_changes',{event:'INSERT',schema:'public',table:'posts'},()=>{if(!document.hidden)loadFeed();}).subscribe();
-      window.addEventListener('pagehide',event=>{if(!event.persisted&&db())db().removeChannel(channel);});
+      const sentinel=$('infiniteScrollSentinel');if(sentinel&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)&&feedHasMore&&!paginationPaused&&!loading&&navigator.onLine)loadFeed(false);},{rootMargin:'500px 0px'});observer.observe(sentinel);window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
+      startRealtime();
+      window.addEventListener('online',handleOnline);
+      window.addEventListener('offline',()=>status('You are offline. Feed will reconnect automatically.',true));
+      document.addEventListener('visibilitychange',handleVisibility);
+      window.addEventListener('pageshow',handlePageShow);
+      window.dispatchEvent(new CustomEvent('spike:feed-ready',{detail:{source:'feed-boot'}}));
     }catch(error){
       if(error?.name==='AuthSessionMissingError'||/auth session missing|session.*not found|no authenticated user/i.test(String(error?.message||''))){
         location.replace('/?signed_out=1');
         return;
       }
       console.error('[SPIKE feed boot]',error);
+      window.dispatchEvent(new CustomEvent('spike:feed-failed',{detail:{source:'feed-boot'}}));
       status(error?.message||'SPIKE could not finish loading. Please refresh.',true);
       const host=$('posts');if(host&&!host.childNodes.length)host.append(node('div','spike-db-feed-empty',error?.message||'SPIKE could not finish loading.'));
     }finally{

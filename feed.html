@@ -125,16 +125,32 @@
 (()=>{
   const getLoader=()=>document.getElementById('spike-feed-loader');
   const failedAssets=new Set();
-  // Capture failed local scripts/styles so a startup timeout reports the first
-  // actionable asset instead of leaving a full-screen overlay over the app.
+  const requiredAssets=[
+    'js/supabase.min.js','js/spike-platform-bootstrap.js',
+    'js/spike-post-publisher.js','js/spike-feed-composer-core.js',
+    'js/spike-feed-composer-media.js','js/spike-feed-composer-view.js',
+    'js/spike-feed-composer.js','js/spike-loader-core.js',
+    'js/spike-feed-loader.js','js/spike-feed-supabase.js'
+  ];
+  let finished=false;
+  let timer=null;
+  const isRequired=url=>requiredAssets.some(path=>String(url).split('?')[0].endsWith(path));
+  const clearWatchdog=()=>{if(timer!==null){window.clearTimeout(timer);timer=null;}};
+  const finish=()=>{finished=true;clearWatchdog();};
+  window.addEventListener('spike:feed-ready',finish,{once:true});
+  window.addEventListener('spike:feed-failed',finish,{once:true});
+  // Only startup-critical scripts can trigger an asset failure. Optional UI,
+  // analytics and enhancement failures must not turn a usable Feed into an error.
   window.addEventListener('error',event=>{
     const target=event.target;
-    if(target&&target!==window&&(target.tagName==='SCRIPT'||target.tagName==='LINK')){
-      const url=target.src||target.href;
-      if(url)failedAssets.add(url);
+    if(target&&target!==window&&target.tagName==='SCRIPT'){
+      const url=target.src||'';
+      if(url&&isRequired(url))failedAssets.add(url);
     }
   },true);
-  const showFailure=(reason)=>{
+  const showFailure=reason=>{
+    if(finished)return;
+    finish();
     const loader=getLoader();
     const status=document.getElementById('onlineStatus');
     const detail=failedAssets.size?`Could not load ${[...failedAssets][0].split('/').pop()}. Check your connection and reload.`:'A startup service did not respond. Check your connection and reload.';
@@ -154,9 +170,12 @@
     console.error('[SPIKE feed watchdog] Startup has not completed:',reason,{failedAssets:[...failedAssets]});
   };
   window.SPIKE_FAIL_FEED_WATCHDOG=showFailure;
-  window.setTimeout(()=>{
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(failedAssets.size)showFailure('A required Feed startup script failed to load.');
+  },{once:true});
+  timer=window.setTimeout(()=>{
     const loader=getLoader();
-    if(loader&&!loader.classList.contains('is-hidden')){
+    if(!finished&&loader&&!loader.classList.contains('is-hidden')){
       showFailure('Feed startup did not signal completion within 27 seconds.');
     }
   },27000);

@@ -40,6 +40,8 @@
   let lifecycleRefreshPromise = null;
   let lastLifecycleRefreshAt = 0;
   let inboxHasSubscribed = false;
+  let threadHasSubscribed = false;
+  let threadReconcilePromise = null;
   let conversationSearchTimer = 0;
   let conversationToolsPreviousFocus = null;
   let conversationFilesLoaded = false;
@@ -1268,17 +1270,33 @@
     $('presenceHost').dataset.presenceState = state?.online ? 'online' : 'offline';
   }
 
+  function reconcileThreadAfterReconnect() {
+    if (threadReconcilePromise) return threadReconcilePromise;
+    threadReconcilePromise = (async () => {
+      await loadMessages();
+      await markRead();
+      await refreshReadReceipt();
+    })().catch(error => {
+      console.warn('[SPIKE messages] thread reconnect reconciliation failed', error);
+      say('Connection restored, but this conversation could not fully refresh. Try again.', 'warning');
+    }).finally(() => { threadReconcilePromise = null; });
+    return threadReconcilePromise;
+  }
+
   function setConnectionState(status, error) {
     const node = $('connectionState');
     if (!node) return;
     if (status === 'SUBSCRIBED') {
+      const recovered = threadHasSubscribed;
+      threadHasSubscribed = true;
       node.hidden = true;
       node.textContent = '';
       node.dataset.state = 'connected';
       node.dataset.state = 'connected';
       node.className = 'msg-connection';
       renderReadReceipt();
-      refreshReadReceipt();
+      if (recovered) reconcileThreadAfterReconnect();
+      else refreshReadReceipt();
       return;
     }
     if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
@@ -1299,6 +1317,7 @@
   }
 
   function subscribeThread() {
+    threadHasSubscribed = false;
     // Database changes use their own channel. Postgres Changes delivery is
     // authorized by RLS on messages, reactions and conversation_members.
     // Do not require realtime.messages private-topic authorization for these
@@ -1661,9 +1680,7 @@
     lastLifecycleRefreshAt = now;
     lifecycleRefreshPromise = (async () => {
       if (document.body.dataset.spikePage === 'message' && conversationId) {
-        await loadMessages();
-        await markRead();
-        await refreshReadReceipt();
+        await reconcileThreadAfterReconnect();
         await refreshThreadPresence();
       } else if (document.body.dataset.spikePage === 'messages') {
         await loadInbox();

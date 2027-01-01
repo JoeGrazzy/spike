@@ -19,3 +19,18 @@ test('Backend migration drift is documented with exact remote-only and local-onl
   assert.match(report, /server-side URL scheme\/length validation|non-HTTPS schemes/);
   assert.match(report, /Leaked-password protection remains disabled \*\*by explicit user instruction\*\*/);
 });
+
+const unsafeLocalCallingMigration = await readFile(new URL('../supabase/migrations/20261228120000_spike_remove_calling_permanently.sql', import.meta.url), 'utf8');
+
+test('Unreconciled local calling migration is explicitly blocked because its wildcard also matches caller presence functions', () => {
+  assert.match(unsafeLocalCallingMigration, /p\.proname ilike '%call%'/);
+  const productionPresenceFunctions = [
+    'spike_friends_presence_for_caller',
+    'spike_messaging_presence_for_caller',
+    'spike_touch_presence_for_caller',
+  ];
+  // PostgreSQL ILIKE '%call%' matches the substring inside 'caller'.
+  assert.deepEqual(productionPresenceFunctions.filter(name => name.toLowerCase().includes('call')), productionPresenceFunctions);
+  assert.match(report, /would match the three legitimate presence functions/);
+  assert.match(report, /must \*\*not\*\* be applied as written/);
+});
