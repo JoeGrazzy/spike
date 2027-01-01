@@ -1,0 +1,118 @@
+/* SPIKE Feed header/layout correction — isolated from feed cards and dock. */
+body[data-spike-page="feed"] > header.header {
+  position: sticky !important;
+  top: 0 !important;
+  inset-block-start: 0 !important;
+  margin: 0 !important;
+  margin-block-start: 0 !important;
+  padding-block: 0 !important;
+  padding-top: 0 !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 68px !important;
+  height: 68px !important;
+  max-height: 68px !important;
+  display: flex !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 7px !important;
+  overflow: visible !important;
+  isolation: isolate !important;
+}
+body[data-spike-page="feed"] > header.header > .brand {
+  display: flex !important;
+  flex: 0 1 auto !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+  min-width: 0 !important;
+  gap: 6px !important;
+  overflow: visible !important;
+}
+body[data-spike-page="feed"] > header.header .brand-logo-wrap,
+body[data-spike-page="feed"] > header.header .brand-logo {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  flex: 0 0 38px !important;
+}
+body[data-spike-page="feed"] > header.header .brand-lockup { min-width: 0 !important; }
+body[data-spike-page="feed"] > header.header .brand-title {
+  font-size: clamp(16px, 4.6vw, 20px) !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+body[data-spike-page="feed"] > header.header .brand-subtitle { display: none !important; }
+body[data-spike-page="feed"] > header.header .feed-header-divider {
+  flex: 0 0 1px !important;
+  height: 23px !important;
+  margin-inline: 1px !important;
+}
+body[data-spike-page="feed"] > header.header .feed-header-title {
+  flex: 0 0 auto !important;
+  font-size: clamp(12px, 3.4vw, 15px) !important;
+  white-space: nowrap !important;
+}
+body[data-spike-page="feed"] > header.header .header-actions.spike-header-actions {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: clamp(2px, 1vw, 5px) !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+body[data-spike-page="feed"] > header.header .header-actions.spike-header-actions > :is(button, a) {
+  display: inline-grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  overflow: visible !important;
+  box-shadow: none !important;
+  filter: none !important;
+  border-radius: 10px !important;
+}
+body[data-spike-page="feed"] > header.header #menuBtn {
+  color: #fff !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  flex-shrink: 0 !important;
+  background: var(--spike-surface-2, rgba(255,255,255,.09)) !important;
+}
+body[data-spike-page="feed"] > header.header .header-actions :is(svg, i) {
+  max-width: 20px !important;
+  max-height: 20px !important;
+  overflow: visible !important;
+  filter: none !important;
+}
+/* The mobile browser safe-area is deliberately not added above the header. */
+@media (max-width: 600px) {
+  html body[data-spike-page="feed"] { padding-top: 68px !important; }
+  body[data-spike-page="feed"] > header.header {
+    padding-inline: max(6px, env(safe-area-inset-left, 0px)) max(6px, env(safe-area-inset-right, 0px)) !important;
+  }
+  body[data-spike-page="feed"] .main { padding-top: 4px !important; }
+  body[data-spike-page="feed"] .feed-status { margin: 2px 2px 4px !important; padding-bottom: 2px !important; }
+  body[data-spike-page="feed"] #filters { margin: 0 0 7px !important; padding: 3px !important; }
+  body[data-spike-page="feed"] #feedV2Hub { margin-top: 0 !important; }
+}
+@media (max-width: 370px) {
+  body[data-spike-page="feed"] > header.header { gap: 4px !important; }
+  body[data-spike-page="feed"] > header.header .brand { gap: 4px !important; }
+  body[data-spike-page="feed"] > header.header .brand-logo-wrap,
+  body[data-spike-page="feed"] > header.header .brand-logo { width: 34px !important; height: 34px !important; min-width: 34px !important; flex-basis: 34px !important; }
+  body[data-spike-page="feed"] > header.header .brand-title { font-size: 16px !important; }
+  body[data-spike-page="feed"] > header.header .header-actions.spike-header-actions { gap: 1px !important; }
+  body[data-spike-page="feed"] > header.header .header-actions.spike-header-actions > :is(button, a) { flex-basis: 31px !important; width: 31px !important; min-width: 31px !important; }
+}

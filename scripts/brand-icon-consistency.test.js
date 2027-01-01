@@ -14,14 +14,14 @@ test('master SPIKE icon defines the approved three-colour launcher gradient and 
 
 test('PWA, browser, touch and social assets all use the shared icon family', () => {
   const manifest = JSON.parse(read('manifest.webmanifest'));
-  assert.ok(manifest.icons.some((i) => i.src.endsWith('icon-192.png')));
-  assert.ok(manifest.icons.some((i) => i.src.endsWith('icon-512.png') && i.purpose === 'maskable'));
+  assert.ok(manifest.icons.some((i) => i.src.split('?')[0].endsWith('icon-192.png')));
+  assert.ok(manifest.icons.some((i) => i.src.split('?')[0].endsWith('icon-512.png') && i.purpose === 'maskable'));
   for (const p of ['assets/icon/icon-192.png','assets/icon/icon-512.png','assets/icon/apple-touch-icon.png','assets/icon/spike-social-preview.png','favicon.ico']) assert.ok(fs.existsSync(new URL(`../${p}`, import.meta.url)), p);
 });
 
 test('Feed loader and legacy Rooms marks use the shared master icon instead of letter monograms', () => {
   const feed = read('feed.html');
-  assert.match(feed, /spike-loader-monogram[^>]*><img src="\/assets\/icon\/icon\.svg"/);
+  assert.match(feed, /spike-loader-monogram[^>]*><img src="\/assets\/icon\/icon\.svg(?:\?[^"]*)?"/);
   assert.doesNotMatch(feed, /spike-loader-monogram">S</);
-  for (const p of ['rooms.html','room.html']) assert.match(read(p), /brand-mark[^>]*><img src="\/assets\/icon\/icon\.svg"/);
+  for (const p of ['rooms.html','room.html']) assert.match(read(p), /brand-mark[^>]*><img src="\/assets\/icon\/icon\.svg(?:\?[^"]*)?"/);
 });
