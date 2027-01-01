@@ -1,0 +1,50 @@
+/* SPIKE Design Authority v1
+   One theme-aware visual contract for registered primary headers.
+   Presentation only: feature layouts, routes, controls, permissions and behavior remain local. */
+:root {
+  --spike-design-header-glass: color-mix(in srgb, var(--spike-glass, var(--spike-surface, #10121c)) 92%, transparent);
+  --spike-design-header-border: var(--spike-line, rgba(198,210,255,.11));
+  --spike-design-header-shadow: 0 8px 28px rgba(0,0,0,.10);
+  --spike-design-control-focus: var(--spike-focus, var(--spike-accent-2, #b4a7ff));
+}
+
+/* All registered primary headers share the same surface language, regardless of page. */
+body [data-spike-primary-header="true"] {
+  color: var(--spike-text, inherit);
+  background: var(--spike-design-header-glass);
+  border-color: var(--spike-design-header-border);
+  box-shadow: var(--spike-design-header-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+body [data-spike-primary-header="true"] :where(h1,h2,.header-title,.feed-header-title) {
+  color: var(--spike-text, inherit);
+  text-wrap: balance;
+}
+body [data-spike-primary-header="true"] :where(button,a[role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+body [data-spike-primary-header="true"] :where(button:focus-visible,a:focus-visible) {
+  outline: 2px solid var(--spike-design-control-focus);
+  outline-offset: 3px;
+}
+
+/* Light theme gets a clean paper-glass header instead of a dark translucent layer. */
+html[data-spike-style="2"] body [data-spike-primary-header="true"] {
+  box-shadow: 0 8px 26px rgba(17,24,39,.055);
+}
+
+@media (max-width: 600px) {
+  body [data-spike-primary-header="true"] {
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+    backdrop-filter: blur(14px) saturate(1.15);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body [data-spike-primary-header="true"] {
+    background: var(--spike-surface, #10121c);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
