@@ -121,8 +121,8 @@ Deno.serve(async (request: Request) => {
     const notification = {
       title: String(record.title || "SPIKE notification").slice(0, 120),
       body: String(record.body || "You have new activity on SPIKE.").slice(0, 220),
-      icon: "/assets/icon/icon-192.png",
-      badge: "/assets/icon/icon-192.png",
+      icon: "/assets/icon/icon-192.png?v=20270101-brand-v1",
+      badge: "/assets/icon/icon-192.png?v=20270101-brand-v1",
       tag: `spike-${String(record.id)}`,
       data: { url: destination, notificationId: String(record.id) },
     };

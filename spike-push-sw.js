@@ -15,8 +15,8 @@ self.addEventListener('push', event => {
     const title = String(payload.title || 'SPIKE').slice(0, 120);
     await self.registration.showNotification(title, {
       body: String(payload.body || 'You have new activity on SPIKE.').slice(0, 220),
-      icon: payload.icon || '/assets/icon/icon-192.png',
-      badge: payload.badge || '/assets/icon/icon-192.png',
+      icon: payload.icon || '/assets/icon/icon-192.png?v=20270101-brand-v1',
+      badge: payload.badge || '/assets/icon/icon-192.png?v=20270101-brand-v1',
       tag: String(payload.tag || 'spike-activity'),
       data: payload.data || { url: '/notifications.html' },
       renotify: false,
