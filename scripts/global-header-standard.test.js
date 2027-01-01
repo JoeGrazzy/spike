@@ -9,7 +9,7 @@ test('every SPIKE HTML page loads the shared global header standard', () => {
   assert.equal(pages.length, 30, 'the page inventory changed; review coverage');
   for (const page of pages) {
     const html = readFileSync(new URL(`../${page}`, import.meta.url), 'utf8');
-    assert.match(html, /css\/spike-global-header-standard\.css\?v=20270101-header-v2/, `${page} is missing the shared header stylesheet`);
+    assert.match(html, /css\/spike-global-header-standard\.css\?v=20270101-header-v3/, `${page} is missing the shared header stylesheet`);
   }
 });
 
