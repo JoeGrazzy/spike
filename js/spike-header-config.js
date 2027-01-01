@@ -22,6 +22,10 @@
     "selector": "header.hc-header",
     "label": "Help"
   },
+  "whats-new.html": {
+    "selector": "header.hc-header",
+    "label": "What’s New"
+  },
   "index.html": {
     "selector": "header.access-topbar",
     "label": "Welcome"
