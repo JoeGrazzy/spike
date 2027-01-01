@@ -1,0 +1,35 @@
+/* SPIKE Admin Operations Centre — single layout authority. Feature/workflow styles remain in their existing modules. */
+body[data-spike-page="admin"]{--ops-accent:#28c995;--ops-ink:#111827}
+.admin-shell.wallet-shell{width:min(1480px,calc(100% - 36px));padding:14px 0 36px}
+.admin-ops-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0 18px;padding:20px 22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,color-mix(in srgb,var(--surface) 92%,#28c995 8%),var(--surface));box-shadow:0 12px 34px rgba(0,0,0,.07)}
+.admin-ops-eyebrow{display:block;margin-bottom:7px;color:var(--ops-accent);font-size:9px;font-weight:950;letter-spacing:.16em}
+.admin-ops-heading h1{margin:0;color:var(--text);font-size:clamp(22px,3vw,30px);font-weight:950;letter-spacing:-.055em;line-height:1.08}
+.admin-ops-heading p{margin:7px 0 0;color:var(--muted);font-size:12px}
+.admin-mobile-menu{display:none;align-items:center;gap:8px;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--text);font:inherit;font-size:11px;font-weight:850}
+.admin-ops-layout{display:grid;grid-template-columns:218px minmax(0,1fr);gap:18px;align-items:start}
+.admin-ops-nav{position:sticky;top:12px;display:flex;flex-direction:column;gap:5px;margin:0;padding:12px;border:1px solid var(--line);border-radius:17px;background:var(--surface);box-shadow:0 8px 28px rgba(0,0,0,.045)}
+.admin-nav-caption{padding:4px 9px 9px;color:var(--muted);font-size:8px;font-weight:950;letter-spacing:.15em}
+.admin-ops-nav .admin-tab{display:flex;justify-content:flex-start;gap:10px;width:100%;min-height:44px;padding:8px 10px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--muted);font-size:11px;font-weight:800;text-align:left}
+.admin-ops-nav .admin-tab:focus-visible,.admin-mobile-menu:focus-visible{outline:2px solid var(--ops-accent);outline-offset:3px}
+.admin-ops-nav .admin-tab:hover{background:var(--surface2);color:var(--text)}
+.admin-ops-nav .admin-tab.is-active{border-color:color-mix(in srgb,var(--ops-accent) 32%,var(--line));background:color-mix(in srgb,var(--ops-accent) 11%,var(--surface));color:var(--text);box-shadow:inset 3px 0 0 var(--ops-accent)}
+.admin-ops-nav .admin-tab-icon{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:8px;background:var(--surface2);font-size:15px}
+.admin-ops-nav .admin-tab.is-active .admin-tab-icon{background:color-mix(in srgb,var(--ops-accent) 17%,var(--surface2));color:var(--ops-accent)}
+.admin-nav-arrow{margin-left:auto;font-size:20px;opacity:.45}
+.admin-nav-foot{display:flex;align-items:center;gap:8px;margin-top:10px;padding:12px 8px 3px;border-top:1px solid var(--line);color:var(--muted);font-size:9px;font-weight:750}
+.admin-nav-status-dot{width:7px;height:7px;border-radius:50%;background:#28c995;box-shadow:0 0 0 4px rgba(40,201,149,.12)}
+.admin-ops-content{min-width:0}
+.admin-ops-context{display:flex;align-items:center;gap:10px;min-height:39px;margin:0 0 12px;padding:0 3px;color:var(--muted);font-size:9px}
+.admin-ops-context>span:first-child{font-size:8px;font-weight:900;letter-spacing:.12em}
+.admin-ops-context strong{padding-left:10px;border-left:1px solid var(--line);color:var(--text);font-size:12px}
+.admin-ops-context-note{margin-left:auto}
+.admin-ops-content .admin-view{min-width:0}
+.admin-ops-content .admin-hero{border-radius:15px}
+.admin-ops-content .admin-section-head{margin-top:17px}
+.admin-ops-content .admin-controls{margin-top:18px;padding:12px 2px 0;border-top:1px solid var(--line)}
+.admin-ops-content .admin-view[hidden]{display:none!important}
+.admin-ops-content .admin-view{animation:opsEnter .18s ease-out}
+@keyframes opsEnter{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:900px){.admin-ops-layout{grid-template-columns:190px minmax(0,1fr);gap:12px}.admin-shell.wallet-shell{width:calc(100% - 24px)}}
+@media(max-width:700px){.admin-shell.wallet-shell{width:calc(100% - 20px);padding-top:8px}.admin-ops-heading{margin:12px 0;padding:15px;border-radius:15px}.admin-ops-heading p{max-width:38ch;font-size:10px;line-height:1.45}.admin-mobile-menu{display:inline-flex;flex:0 0 auto}.admin-ops-layout{display:block}.admin-ops-nav{position:fixed;z-index:1000;top:calc(env(safe-area-inset-top,0px) + 74px);left:10px;right:10px;display:none;max-height:calc(100dvh - 100px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.28)}.admin-ops-nav.is-open{display:flex}.admin-ops-nav .admin-tab{min-height:46px;font-size:12px}.admin-ops-context{min-height:34px;margin-bottom:8px}.admin-ops-context-note{display:none}.admin-ops-content .admin-controls{align-items:flex-start}.admin-ops-content .admin-footer-actions{align-items:flex-end}}
+@media(prefers-reduced-motion:reduce){.admin-ops-content .admin-view{animation:none!important}}
