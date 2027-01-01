@@ -10,6 +10,16 @@ import { supabase } from './spike-supabase-client.js';
 
   let checkVersion = 0;
   let accessState = 'checking';
+  let retryTimer = 0;
+
+  // Never leave the shield grey indefinitely when the network/auth client stalls.
+  function withTimeout(promise, label, ms = 10000) {
+    let timer;
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => { timer = window.setTimeout(() => reject(new Error(`${label} timed out`)), ms); })
+    ]).finally(() => window.clearTimeout(timer));
+  }
   let notice = document.getElementById('feedAdminEntryNotice');
   if (!notice) {
     notice = document.createElement('span');
@@ -50,7 +60,7 @@ import { supabase } from './spike-supabase-client.js';
     const version = ++checkVersion;
     setState('checking');
     try {
-      const { data, error } = await supabase.auth.getSession();
+      const { data, error } = await withTimeout(supabase.auth.getSession(), 'Session check');
       if (version !== checkVersion) return;
       if (error) throw error;
       const user = data?.session?.user;
@@ -62,18 +72,20 @@ import { supabase } from './spike-supabase-client.js';
         setState('no-access');
         return;
       }
-      const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('role,account_status')
-        .eq('id', user.id)
-        .maybeSingle();
+      const { data: profile, error: profileError } = await withTimeout(
+        supabase.from('profiles').select('role,account_status').eq('id', user.id).maybeSingle(),
+        'Owner profile check'
+      );
       if (version !== checkVersion) return;
       if (profileError) throw profileError;
       setState(profile?.role === 'admin' && profile?.account_status === 'active' ? 'active' : 'no-access');
     } catch (error) {
       if (version !== checkVersion) return;
       setState('unavailable');
+      announce('Admin status could not be verified. Tap the shield to retry; access remains protected.');
       console.warn('[SPIKE Admin Shield] Access verification failed.', error);
+      window.clearTimeout(retryTimer);
+      retryTimer = window.setTimeout(() => { if (document.visibilityState === 'visible') refreshAdminEntry(); }, 15000);
     }
   }
 
@@ -86,7 +98,8 @@ import { supabase } from './spike-supabase-client.js';
     } else if (accessState === 'signedout') {
       announce('Sign in to SPIKE to check your account access.');
     } else if (accessState === 'unavailable') {
-      announce('Admin access could not be verified. Please check your connection and try again.');
+      window.clearTimeout(retryTimer);
+      announce('Retrying the secure Admin access check…');
       refreshAdminEntry();
     }
   });
@@ -94,6 +107,7 @@ import { supabase } from './spike-supabase-client.js';
   supabase.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_OUT') {
       ++checkVersion;
+      window.clearTimeout(retryTimer);
       setState('signedout');
       return;
     }
@@ -102,7 +116,7 @@ import { supabase } from './spike-supabase-client.js';
     window.setTimeout(refreshAdminEntry, 0);
   });
 
-  window.addEventListener('focus', refreshAdminEntry);
+  window.addEventListener('focus', () => { window.clearTimeout(retryTimer); refreshAdminEntry(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') refreshAdminEntry();
   });
