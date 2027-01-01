@@ -1,7 +1,8 @@
+import { readSpikePage } from './spike-page-source.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const html = readFileSync(new URL('../feed.html', import.meta.url), 'utf8');
+const html = readSpikePage('feed.html');
 const menu = readFileSync(new URL('../js/spike-header-menu.js', import.meta.url), 'utf8');
 const search = readFileSync(new URL('../js/spike-universal-search.js', import.meta.url), 'utf8');
 test('hamburger menu removes duplicate search and broken safety/close-friends entries', () => {

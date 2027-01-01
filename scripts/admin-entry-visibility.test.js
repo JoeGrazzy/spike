@@ -1,10 +1,11 @@
+import { readSpikePage } from './spike-page-source.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
-const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const read = (file) => file.endsWith('.html') ? readSpikePage(file) : fs.readFileSync(path.join(root, file), 'utf8');
 
 test('Admin Tools entry exists only in the Feed header', () => {
   const htmlFiles = fs.readdirSync(root).filter((name) => name.endsWith('.html'));

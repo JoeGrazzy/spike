@@ -1,0 +1,78 @@
+/* SPIKE Header System v2 — the single shared source for primary-header geometry. */
+:root {
+  --spike-header-height: 76px;
+  --spike-header-feed-height: 68px;
+  --spike-header-safe-left: env(safe-area-inset-left, 0px);
+  --spike-header-safe-right: env(safe-area-inset-right, 0px);
+  --spike-header-control-size: 40px;
+  --spike-header-layer: 10090;
+}
+
+body [data-spike-primary-header="true"] {
+  position: sticky !important;
+  inset-block-start: 0 !important;
+  top: 0 !important;
+  z-index: var(--spike-header-layer) !important;
+  box-sizing: border-box !important;
+  margin-block-start: 0 !important;
+  transform: none !important;
+  align-items: center !important;
+  padding-inline-start: max(10px, var(--spike-header-safe-left)) !important;
+  padding-inline-end: max(10px, var(--spike-header-safe-right)) !important;
+  isolation: isolate;
+}
+
+/* Feed keeps its verified fixed 68px geometry and matching content offset. */
+body[data-spike-page="feed"] > [data-spike-primary-header="true"] {
+  position: fixed !important;
+  inset-block-start: 0 !important;
+  top: 0 !important;
+  height: var(--spike-header-feed-height) !important;
+  min-height: var(--spike-header-feed-height) !important;
+  max-height: var(--spike-header-feed-height) !important;
+  padding-inline-start: max(6px, var(--spike-header-safe-left)) !important;
+  padding-inline-end: max(6px, var(--spike-header-safe-right)) !important;
+}
+
+body [data-spike-primary-header="true"] :where(button, a[role="button"]) {
+  box-sizing: border-box;
+  min-block-size: var(--spike-header-control-size);
+}
+
+/* Existing feed compact-brand and action treatment, now owned centrally. */
+@media (max-width: 600px) {
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] { overflow: visible !important; }
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] > .brand { gap: 6px !important; }
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] .brand-logo-wrap,
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] .brand-logo {
+    width: 38px !important; height: 38px !important; min-width: 38px !important; min-height: 38px !important;
+    max-height: 38px !important; flex: 0 0 38px !important;
+  }
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] .brand-title {
+    font-size: clamp(16px, 4.6vw, 20px) !important; line-height: 1 !important; white-space: nowrap !important;
+  }
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] .brand-subtitle { display: none !important; }
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] .feed-header-divider { height: 23px !important; }
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] .feed-header-title {
+    font-size: clamp(12px, 3.4vw, 15px) !important; white-space: nowrap !important;
+  }
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] .header-actions { gap: 4px !important; }
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] .header-actions > :is(a,button) {
+    width: 34px !important; min-width: 34px !important; height: 36px !important; min-height: 36px !important;
+    flex: 0 0 34px !important; box-sizing: border-box !important;
+  }
+}
+@media (max-width: 370px) {
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] { gap: 4px !important; }
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] .brand { gap: 4px !important; }
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] .brand-logo-wrap,
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] .brand-logo {
+    width: 34px !important; height: 34px !important; min-width: 34px !important; flex-basis: 34px !important;
+  }
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] .brand-title { font-size: 16px !important; }
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] .header-actions { gap: 1px !important; }
+  body[data-spike-page="feed"] > [data-spike-primary-header="true"] .header-actions > :is(a,button) { width: 31px !important; min-width: 31px !important; flex-basis: 31px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body [data-spike-primary-header="true"] { scroll-behavior: auto !important; transition: none !important; }
+}

@@ -1,14 +1,16 @@
+import { readSpikePage } from './spike-page-source.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 const root = process.cwd();
-const html = fs.readFileSync(path.join(root, 'feed.html'), 'utf8');
+const html = readSpikePage('feed.html');
 const css = fs.readFileSync(path.join(root, 'css/spike-feed-header-layout-fix.css'), 'utf8');
 test('Feed header layout override is loaded after existing header authorities', () => {
   const link = '<link rel="stylesheet" href="/css/spike-feed-header-layout-fix.css?v=20270101-feed-header-v3">';
   assert.ok(html.includes(link));
-  assert.ok(html.indexOf(link) > html.indexOf('spike-global-header-standard.css'));
+  assert.ok(html.indexOf(link) > html.indexOf('spike-header-system.css'));
+  assert.doesNotMatch(html, /spike-feed-mobile-header\.css/, 'legacy 58px mobile header override must not load');
 });
 test('Feed header stays flush, single-row, unclipped and keeps all existing controls', () => {
   assert.match(css, /position:\s*fixed\s*!important/);

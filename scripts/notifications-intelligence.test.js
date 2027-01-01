@@ -1,7 +1,8 @@
+import { readSpikePage } from './spike-page-source.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const read = path => path.endsWith('.html') ? readSpikePage(path) : readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const html = read('notifications.html');
 const js = read('js/spike-notifications.js');
 const css = read('css/spike-notifications-mobile-refactor.css');

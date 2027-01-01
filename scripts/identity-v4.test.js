@@ -1,8 +1,9 @@
+import { readSpikePage } from './spike-page-source.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
+const read = (name) => name.endsWith('.html') ? readSpikePage(name) : readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
 
 test('Profile Identity v4 loads after the existing profile runtime skin and preserves core interaction hooks', () => {
   const html = read('profile.html');

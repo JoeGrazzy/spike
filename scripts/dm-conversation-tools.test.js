@@ -1,3 +1,4 @@
+import { readSpikePage } from './spike-page-source.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -5,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const html = fs.readFileSync(path.join(root, 'message.html'), 'utf8');
+const html = readSpikePage('message.html');
 const js = fs.readFileSync(path.join(root, 'js/spike-messages.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/spike-dm-polish.css'), 'utf8') + fs.readFileSync(path.join(root, 'css/spike-dm-experience.css'), 'utf8');
 

@@ -768,8 +768,7 @@ html body #spikeBottomNav.spike-bottom-nav>button:focus-visible{outline:2px soli
 <link rel="stylesheet" href="css/spike-ui-consistency.css">
 <link rel="stylesheet" href="css/spike-notifications-header-fix.css">
 <link rel="stylesheet" href="css/spike-notifications-mobile-refactor.css">
-<link rel="stylesheet" href="css/spike-global-header-standard.css?v=20270101-header-v3">
-
+<link rel="stylesheet" href="css/spike-header-system.css?v=20270101-header-system-v2">
 <link rel="icon" type="image/svg+xml" href="/assets/icon/icon.svg?v=20270101-brand-v1?v=20270101-brand-v1">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon/icon-192.png?v=20270101-brand-v1">
 <link rel="shortcut icon" href="/favicon.ico?v=20270101-brand-v1">
@@ -779,22 +778,14 @@ html body #spikeBottomNav.spike-bottom-nav>button:focus-visible{outline:2px soli
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="/assets/icon/spike-social-preview.png?v=20270101-brand-v1">
+
+<script src="js/spike-header-config.js?v=20270101-header-system-v2" defer></script>
+<script src="js/spike-header.js?v=20270101-header-system-v2" defer></script>
+<script src="js/spike-header-templates.js?v=20270101-header-system-v2"></script>
 </head>
 <body data-spike-page="notifications" data-spike-notification-page>
 <div class="app">
-  <header class="header notifications-header">
-    <button class="smart-back" id="spikeSmartBack" type="button" data-spike-premium-back="1" data-back-fallback="feed.html" aria-label="Go back">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6M9 12h11"/></svg>
-    </button>
-    <h1 class="header-title">Notifications</h1>
-    <div class="header-actions" aria-label="Notification actions">
-      <button class="icon-btn" id="refreshBtn" type="button" aria-label="Refresh notifications" title="Refresh">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
-      </button>
-      <button class="header-mark-read" id="markAll" type="button" disabled aria-label="Mark all notifications as read"><span class="mark-read-full">Mark all read</span><span class="mark-read-compact">Read</span></button>
-      <button class="icon-btn" id="moreActionsBtn" type="button" aria-label="More notification actions" aria-haspopup="true" aria-expanded="false">•••</button>
-    </div>
-  </header>
+  <spike-header data-spike-template="notifications.html"></spike-header>
 
   <main class="main">
     <p class="sr-only" id="statusSub" role="status" aria-live="polite">Activity from people on SPIKE</p>

@@ -1,8 +1,9 @@
+import { readSpikePage } from './spike-page-source.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const html = fs.readFileSync('admin.html', 'utf8');
+const html = readSpikePage('admin.html');
 const controller = fs.readFileSync('js/spike-admin-controller.js', 'utf8');
 const css = fs.readFileSync('css/spike-admin-hybrid.css', 'utf8');
 

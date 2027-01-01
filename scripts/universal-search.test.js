@@ -1,8 +1,9 @@
+import { readSpikePage } from './spike-page-source.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const html = readFileSync(new URL('../feed.html', import.meta.url), 'utf8');
+const html = readSpikePage('feed.html');
 const search = readFileSync(new URL('../js/spike-universal-search.js', import.meta.url), 'utf8');
 const features = readFileSync(new URL('../js/spike-feed-features.js', import.meta.url), 'utf8');
 

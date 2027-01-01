@@ -1,9 +1,10 @@
+import { readSpikePage } from './spike-page-source.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const read = (p) => p.endsWith('.html') ? readSpikePage(p) : fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 test('master SPIKE icon defines the approved three-colour launcher gradient and white bolt', () => {
   const svg = read('assets/icon/icon.svg');
