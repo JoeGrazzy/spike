@@ -1,26 +1,19 @@
-/* Smart Admin Shield. Visible only in the Feed header; authorization is always
-   verified against the signed-in identity and the active Supabase profile. */
-import { supabase } from './spike-supabase-client.js';
-
+/* Smart Admin Shield — classic-script runtime for Android WebViews and browsers.
+   The shield is a visual status only; admin.html and database policies remain
+   the independent authorization boundary. */
 (() => {
   'use strict';
   const OWNER_EMAIL = 'eletexjoeytex@gmail.com';
   const button = document.getElementById('feedAdminEntry');
   if (!button) return;
 
-  let checkVersion = 0;
-  let accessState = 'checking';
+  const client = window.SPIKE_SUPABASE;
+  let version = 0;
+  let state = 'checking';
   let retryTimer = 0;
-
-  // Never leave the shield grey indefinitely when the network/auth client stalls.
-  function withTimeout(promise, label, ms = 10000) {
-    let timer;
-    return Promise.race([
-      promise,
-      new Promise((_, reject) => { timer = window.setTimeout(() => reject(new Error(`${label} timed out`)), ms); })
-    ]).finally(() => window.clearTimeout(timer));
-  }
+  let fallbackTimer = 0;
   let notice = document.getElementById('feedAdminEntryNotice');
+
   if (!notice) {
     notice = document.createElement('span');
     notice.id = 'feedAdminEntryNotice';
@@ -31,96 +24,127 @@ import { supabase } from './spike-supabase-client.js';
     button.insertAdjacentElement('afterend', notice);
   }
 
-  const states = {
-    checking: { label: 'Checking administrator access', title: 'Checking Admin access…' },
-    active: { label: 'Admin access active', title: 'Admin Tools — verified owner access' },
-    'no-access': { label: 'No administrator access', title: 'Admin Tools — you do not have administrator access' },
-    unavailable: { label: 'Admin access could not be verified', title: 'Admin Tools — access check unavailable' },
-    signedout: { label: 'Sign in to check Admin access', title: 'Admin Tools — sign in required' }
+  const labels = {
+    checking: ['Checking administrator access', 'Checking Admin access…'],
+    active: ['Admin access active', 'Admin Tools — verified owner access'],
+    'no-access': ['No administrator access', 'Admin Tools — you do not have administrator access'],
+    unavailable: ['Admin access could not be verified', 'Admin Tools — verification unavailable; tap to retry'],
+    signedout: ['Sign in to check Admin access', 'Admin Tools — sign in required']
   };
 
   function setState(next) {
-    accessState = next;
-    const details = states[next] || states.unavailable;
+    state = next;
+    const [label, title] = labels[next] || labels.unavailable;
     button.dataset.adminAccess = next;
-    button.setAttribute('aria-label', details.label);
-    button.title = details.title;
+    button.setAttribute('aria-label', label);
+    button.title = title;
     button.disabled = next === 'checking';
     button.setAttribute('aria-disabled', String(button.disabled));
+    // Inline values make the status survive late-loaded theme/header styles.
+    const colors = {
+      active: ['#36d477', 'rgba(34,197,94,.14)', 'rgba(54,212,119,.48)'],
+      'no-access': ['#ff626b', 'rgba(239,68,68,.14)', 'rgba(255,98,107,.48)'],
+      checking: ['#a1a1aa', 'rgba(148,163,184,.12)', 'rgba(148,163,184,.28)'],
+      signedout: ['#a1a1aa', 'rgba(148,163,184,.12)', 'rgba(148,163,184,.28)'],
+      unavailable: ['#fbbf24', 'rgba(245,158,11,.13)', 'rgba(245,158,11,.4)']
+    }[next] || ['#fbbf24', 'rgba(245,158,11,.13)', 'rgba(245,158,11,.4)'];
+    button.style.setProperty('color', colors[0], 'important');
+    button.style.setProperty('background-color', colors[1], 'important');
+    button.style.setProperty('border-color', colors[2], 'important');
   }
 
   function announce(message) {
     notice.textContent = message;
     notice.hidden = false;
     window.clearTimeout(announce.timer);
-    announce.timer = window.setTimeout(() => { notice.hidden = true; }, 4200);
+    announce.timer = window.setTimeout(() => { notice.hidden = true; }, 5000);
   }
 
-  async function refreshAdminEntry() {
-    const version = ++checkVersion;
+  function timeout(promise, ms, label) {
+    let timer;
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => { timer = window.setTimeout(() => reject(new Error(label + ' timed out')), ms); })
+    ]).finally(() => window.clearTimeout(timer));
+  }
+
+  async function verify(session) {
+    const run = ++version;
+    window.clearTimeout(retryTimer);
+    if (!client?.auth) {
+      setState('unavailable');
+      announce('SPIKE could not start the secure access check. Reload Feed or tap the shield to retry.');
+      return;
+    }
     setState('checking');
     try {
-      const { data, error } = await withTimeout(supabase.auth.getSession(), 'Session check');
-      if (version !== checkVersion) return;
-      if (error) throw error;
-      const user = data?.session?.user;
-      if (!user) {
-        setState('signedout');
-        return;
+      let activeSession = session;
+      if (activeSession === undefined) {
+        const result = await timeout(client.auth.getSession(), 8000, 'Session check');
+        if (result.error) throw result.error;
+        activeSession = result.data?.session || null;
       }
+      if (run !== version) return;
+      const user = activeSession?.user;
+      if (!user) { setState('signedout'); return; }
       if (String(user.email || '').trim().toLowerCase() !== OWNER_EMAIL) {
         setState('no-access');
         return;
       }
-      const { data: profile, error: profileError } = await withTimeout(
-        supabase.from('profiles').select('role,account_status').eq('id', user.id).maybeSingle(),
-        'Owner profile check'
+      const result = await timeout(
+        client.from('profiles').select('role,account_status').eq('id', user.id).maybeSingle(),
+        8000, 'Owner profile check'
       );
-      if (version !== checkVersion) return;
-      if (profileError) throw profileError;
+      if (run !== version) return;
+      if (result.error) throw result.error;
+      const profile = result.data;
       setState(profile?.role === 'admin' && profile?.account_status === 'active' ? 'active' : 'no-access');
     } catch (error) {
-      if (version !== checkVersion) return;
+      if (run !== version) return;
       setState('unavailable');
-      announce('Admin status could not be verified. Tap the shield to retry; access remains protected.');
-      console.warn('[SPIKE Admin Shield] Access verification failed.', error);
-      window.clearTimeout(retryTimer);
-      retryTimer = window.setTimeout(() => { if (document.visibilityState === 'visible') refreshAdminEntry(); }, 15000);
+      announce('Admin access verification failed. Tap the shield to retry. Admin access remains protected.');
+      console.warn('[SPIKE Admin Shield] Verification failed:', error);
+      retryTimer = window.setTimeout(() => {
+        if (document.visibilityState === 'visible' && navigator.onLine) verify();
+      }, 12000);
     }
   }
 
   button.addEventListener('click', () => {
-    if (accessState === 'active') {
-      // admin.html and database policies independently enforce authorization.
-      window.location.assign('admin.html');
-    } else if (accessState === 'no-access') {
-      announce('You do not have administrator access. This area is reserved for the authorized SPIKE owner.');
-    } else if (accessState === 'signedout') {
-      announce('Sign in to SPIKE to check your account access.');
-    } else if (accessState === 'unavailable') {
-      window.clearTimeout(retryTimer);
-      announce('Retrying the secure Admin access check…');
-      refreshAdminEntry();
-    }
+    if (state === 'active') window.location.assign('admin.html');
+    else if (state === 'no-access') announce('Administrator tools are reserved for the authorized SPIKE owner.');
+    else if (state === 'signedout') announce('Sign in to SPIKE to check administrator access.');
+    else { announce('Retrying the secure Admin access check…'); verify(); }
   });
 
-  supabase.auth.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT') {
-      ++checkVersion;
-      window.clearTimeout(retryTimer);
-      setState('signedout');
-      return;
-    }
-    // Defer profile lookup out of the auth callback to avoid holding the
-    // Supabase auth lock while issuing another Supabase request.
-    window.setTimeout(refreshAdminEntry, 0);
+  if (!client?.auth?.onAuthStateChange) {
+    setState('unavailable');
+    announce('SPIKE authentication is not ready. Reload Feed to retry the Admin check.');
+    return;
+  }
+
+  // Use Supabase's INITIAL_SESSION event first; defer all profile I/O until
+  // outside the auth callback so the auth lock is never held by this lookup.
+  client.auth.onAuthStateChange((event, session) => {
+    window.setTimeout(() => {
+      if (event === 'SIGNED_OUT') {
+        ++version;
+        window.clearTimeout(retryTimer);
+        setState('signedout');
+      } else if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+        verify(session || null);
+      }
+    }, 0);
   });
 
-  window.addEventListener('focus', () => { window.clearTimeout(retryTimer); refreshAdminEntry(); });
+  // Fallback for clients that fail to emit INITIAL_SESSION (e.g. old WebViews).
+  fallbackTimer = window.setTimeout(() => {
+    if (state === 'checking') verify();
+  }, 5000);
+  window.addEventListener('focus', () => { if (state !== 'active' && state !== 'no-access') verify(); });
+  window.addEventListener('online', () => verify());
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') refreshAdminEntry();
+    if (document.visibilityState === 'visible' && state !== 'active' && state !== 'no-access') verify();
   });
-
   setState('checking');
-  refreshAdminEntry();
 })();
