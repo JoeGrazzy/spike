@@ -36,3 +36,11 @@ test('Feed keeps its single active composer and supported discovery surfaces', (
   assert.match(features, /setupNearby\(\)/);
   assert.match(features, /loadTopPicks\(\)/);
 });
+
+ test('Feed styles do not retain suppression rules for retired markup or the removed safety panel', () => {
+  const css = readFileSync(new URL('../css/feed-experience-bundle.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /data-v2-panel="safety"/);
+  assert.doesNotMatch(css, /spike-permanent-feature-removal-v23/);
+  assert.doesNotMatch(css, /#storiesRow|#storyComposer|\.story-viewer|#postComposer|\.feed-compose/);
+  assert.match(css, /\.feed-v2-panel\[data-v2-panel="forYou"\]/);
+});
