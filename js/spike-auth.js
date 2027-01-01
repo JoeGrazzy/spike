@@ -229,12 +229,13 @@
       }
       busy(button, true, 'Signing in…');
       try {
-        const { error } = await withTimeout(
+        const { data, error } = await withTimeout(
           supabase.auth.signInWithPassword({ email, password }),
           15000,
           'Sign-in is taking too long. Check your internet connection and try again.'
         );
         if (error) throw error;
+        window.SPIKE_ACCOUNT_MANAGER?.rememberSession(data?.session);
         await redirectToApp();
       } catch (error) {
         setStatus(friendlyError(error), 'error');
@@ -305,6 +306,7 @@
         if (!data.session || !data.user) {
           throw new Error('SPIKE could not start your session. Email confirmation is still enabled in the Supabase project. Disable Confirm email in Authentication → Sign In / Providers → Email, save, then try again.');
         }
+        window.SPIKE_ACCOUNT_MANAGER?.rememberSession(data.session);
         await showWelcome(data.user);
       } catch (error) {
         setStatus(friendlyError(error), 'error');
@@ -346,7 +348,7 @@
         callback.searchParams.set('auth_callback', '1');
         callback.searchParams.set('next', postAuthDestination());
         const { error } = await withTimeout(
-          supabase.auth.signInWithOAuth({ provider, options: { redirectTo: callback.toString() } }),
+          supabase.auth.signInWithOAuth({ provider, options: { redirectTo: callback.toString(), queryParams: new URLSearchParams(location.search).get('manage_accounts') === '1' ? { prompt: 'select_account' } : undefined } }),
           20000,
           `Could not start ${provider === 'google' ? 'Google' : 'GitHub'} sign-in. Check your connection and try again.`
         );
@@ -364,7 +366,7 @@
     /* ── Initial Session Check ──────────────────────────────────────────── */
     const searchParams = new URLSearchParams(location.search);
     const signedOutLanding = searchParams.get('signed_out') === '1';
-    const explicitLoginLanding = searchParams.get('show_login') === '1';
+    const explicitLoginLanding = searchParams.get('show_login') === '1' || searchParams.get('manage_accounts') === '1';
     if (searchParams.get('password_reset') === 'success') {
       setStatus('Your password was updated. Sign in with your new password.', 'success');
     }
@@ -382,7 +384,8 @@
       withTimeout(supabase.auth.getSession(), 15000, 'Session check timed out. Please try signing in again.')
         .then(({ data, error }) => {
           if (error) throw error;
-          if (data?.session) return redirectToApp();
+          if (data?.session) window.SPIKE_ACCOUNT_MANAGER?.rememberSession(data.session);
+          if (data?.session && !explicitLoginLanding) return redirectToApp();
           revealEntry();
           if (oauthCallback) setStatus('Sign-in did not complete. Please try Google or GitHub again.', 'error');
         })

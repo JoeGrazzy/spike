@@ -47,11 +47,12 @@ test('Worker preserves OAuth, explicit sign-out, recovery and deliberate login r
     '/?code=oauth-code&auth_callback=1',
     '/?signed_out=1',
     '/?show_login=1',
+    '/?manage_accounts=1',
     '/?type=recovery&code=reset-code'
   ]) await worker.fetch(new Request(`https://spike.test${path}`), env);
-  assert.deepEqual(requested.map(url => url.pathname), ['/index.html', '/index.html', '/index.html', '/recovery_password.html']);
+  assert.deepEqual(requested.map(url => url.pathname), ['/index.html', '/index.html', '/index.html', '/index.html', '/recovery_password.html']);
   assert.equal(requested[0].searchParams.get('code'), 'oauth-code');
-  assert.equal(requested[3].searchParams.get('code'), 'reset-code');
+  assert.equal(requested[4].searchParams.get('code'), 'reset-code');
 });
 
 test('No saved session routes to the login page only after the independent launcher check', async () => {

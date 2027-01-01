@@ -6,7 +6,7 @@
 const isRecoveryRequest = (url) => url.searchParams.get('type') === 'recovery';
 const isAuthCallback = (url) => url.searchParams.has('code') || url.searchParams.get('auth_callback') === '1';
 const isIntentionalSignOut = (url) => url.searchParams.get('signed_out') === '1';
-const isExplicitLogin = (url) => url.searchParams.get('show_login') === '1';
+const isExplicitLogin = (url) => url.searchParams.get('show_login') === '1' || url.searchParams.get('manage_accounts') === '1';
 
 // Apply defence-in-depth headers at the Worker boundary so every static page,
 // asset, redirect and error response receives the same baseline protections.

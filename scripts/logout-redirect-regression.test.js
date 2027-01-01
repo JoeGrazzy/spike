@@ -15,6 +15,16 @@ test('intentional logout root URL is served by the sign-in document, not the ses
   assert.match(response.headers.get('cache-control'), /no-store/);
 });
 
+test('account-management root route opens the sign-in page directly and is not sent to the session launcher', async () => {
+  let requestedPath = '';
+  const response = await worker.fetch(new Request('https://spike.test/?manage_accounts=1'), {
+    ASSETS: { async fetch(request) { requestedPath = new URL(request.url).pathname; return new Response('ok'); } }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(requestedPath, '/index.html');
+  assert.match(response.headers.get('cache-control'), /no-store/);
+});
+
 test('ordinary root visits still pass through the secure session launcher', async () => {
   let requestedPath = '';
   const response = await worker.fetch(new Request('https://spike.test/'), {

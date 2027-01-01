@@ -177,6 +177,41 @@ const closeLogoutDialog = () => {
   logoutOverlay?.setAttribute('aria-hidden', 'true');
 };
 logoutCancel?.addEventListener('click', closeLogoutDialog);
+const manageAccountsButton = document.getElementById('logoutManageAccounts');
+manageAccountsButton?.addEventListener('click', async (event) => {
+  event.preventDefault();
+  if (signOutInProgress) return;
+  signOutInProgress = true;
+  manageAccountsButton.disabled = true;
+  manageAccountsButton.setAttribute('aria-busy', 'true');
+  const originalLabel = manageAccountsButton.textContent;
+  manageAccountsButton.textContent = 'Securing session…';
+  try {
+    const { error } = await withTimeout(
+      supabase.auth.signOut({ scope: 'local' }),
+      10000,
+      'Sign-out timed out. Please check your connection and try again.'
+    );
+    if (error) throw error;
+    closeLogoutDialog();
+    location.replace(new URL('/?manage_accounts=1', location.origin).href);
+  } catch (error) {
+    console.error('[SPIKE account switch]', error);
+    let message = logoutOverlay?.querySelector('[data-logout-error]');
+    if (!message && logoutOverlay) {
+      message = document.createElement('p');
+      message.dataset.logoutError = 'true';
+      message.setAttribute('role', 'alert');
+      message.style.cssText = 'margin:12px 0 0;color:#ff9cae;font-size:12px;line-height:1.45';
+      logoutOverlay.querySelector('.logout-card')?.append(message);
+    }
+    if (message) message.textContent = error?.message || 'SPIKE could not switch accounts. Please try again.';
+    signOutInProgress = false;
+    manageAccountsButton.disabled = false;
+    manageAccountsButton.removeAttribute('aria-busy');
+    manageAccountsButton.textContent = originalLabel;
+  }
+});
 logoutOverlay?.addEventListener('click', (event) => {
   if (event.target === logoutOverlay) closeLogoutDialog();
 });
