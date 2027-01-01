@@ -13,7 +13,26 @@
 <meta name="robots" content="noindex,nofollow">
 <title>SPIKE — Admin Control Centre</title>
 <meta name="description" content="SPIKE owner dashboard and user management.">
-<link rel="stylesheet" href="css/spike-admin-overview.css">
+<style>body[data-spike-page="admin"] .admin-shell{visibility:visible}.admin-shell #adminMetrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:stretch}.admin-shell #adminMetrics .admin-stat-card{min-width:0;align-items:flex-start}.admin-shell #adminMetrics .admin-stat-note{overflow-wrap:anywhere}.admin-shell #adminMetrics .admin-stat-value{overflow-wrap:anywhere}@media(max-width:700px){.admin-shell #adminMetrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-shell #adminMetrics .admin-stat-card{min-height:100px;gap:7px;padding:9px}.admin-shell #adminMetrics .admin-stat-icon{width:27px;height:27px;flex-basis:27px}.admin-shell #adminMetrics .admin-stat-copy{min-width:0}.admin-shell #adminMetrics .admin-stat-label{font-size:9px}.admin-shell #adminMetrics .admin-stat-value{font-size:17px}.admin-shell #adminMetrics .admin-stat-note{font-size:8px}}@media(max-width:360px){.admin-shell #adminMetrics{grid-template-columns:1fr}}
+
+#adminMetrics .admin-stat-card{position:relative;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+#adminMetrics .admin-stat-card:after{content:"View details ↗";position:absolute;right:10px;bottom:8px;color:var(--muted);font-size:8px;font-weight:800;opacity:0;transition:opacity .16s ease}
+#adminMetrics .admin-stat-card:hover,#adminMetrics .admin-stat-card:focus-visible{transform:translateY(-2px);border-color:var(--accent,var(--primary));box-shadow:0 8px 22px rgba(0,0,0,.09);outline:none}
+#adminMetrics .admin-stat-card:hover:after,#adminMetrics .admin-stat-card:focus-visible:after{opacity:1}
+.admin-metric-dialog{width:min(520px,calc(100% - 24px));max-height:min(78vh,680px);padding:0;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 24px 80px rgba(0,0,0,.38)}
+.admin-metric-dialog::backdrop{background:rgba(1,8,7,.72);backdrop-filter:blur(5px)}
+.admin-metric-dialog-inner{padding:18px}
+.admin-metric-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.admin-metric-dialog-head h3{margin:0;font-size:17px;letter-spacing:-.03em}
+.admin-metric-dialog-value{display:block;margin:14px 0 6px;font-size:34px;font-weight:950;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.admin-metric-dialog p{color:var(--muted);font-size:12px;line-height:1.55}
+.admin-dialog-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.admin-dialog-actions button{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--surface2);color:var(--text);font:inherit;font-size:11px;font-weight:850}
+.admin-dialog-close{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--surface2);color:var(--text);font:inherit;font-size:11px;font-weight:850}
+@media(max-width:700px){#adminMetrics .admin-stat-card:after{content:"Details ↗";opacity:.8}}
+.admin-overview-head{align-items:center;margin-top:16px}.admin-overview-refresh{width:34px;min-width:34px;height:34px;padding:0;border-radius:10px;font-size:20px;line-height:1}.admin-status:empty{display:none}
+@media(max-width:700px){.admin-overview-head{margin-top:13px}.admin-overview-refresh{width:36px;min-width:36px;height:36px}}
+</style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script src="js/spike-theme-bootstrap.js"></script>
 
@@ -28,7 +47,91 @@
 <link rel="stylesheet" href="css/spike-compact-premium.css">
 <link rel="stylesheet" href="css/spike-select-experience.css">
 
-<link rel="stylesheet" href="css/spike-admin-layout.css">
+<style>
+:root{--wallet-max:1040px}
+*{box-sizing:border-box}
+.wallet-shell{width:min(var(--wallet-max),calc(100% - 28px));margin:0 auto;padding:16px 0 48px}
+.wallet-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.wallet-top a,.wallet-top button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:9px 12px;text-decoration:none;font-size:12px;font-weight:850}
+.wallet-top h1{font-size:clamp(21px,4vw,28px);margin:0;letter-spacing:-.04em}
+.wallet-top p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.wallet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.wallet-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.wallet-wide{grid-column:1/-1}
+.admin-hero{position:relative;isolation:isolate;overflow:hidden;padding:18px 18px 16px;border:1px solid rgba(130,255,213,.22);border-radius:18px;background:linear-gradient(128deg,#092c29 0%,#0b5948 52%,#108766 100%);box-shadow:0 15px 38px rgba(0,65,48,.2);color:#f4fff9}
+.admin-hero:after{content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-64px;top:-126px;border:1px solid rgba(222,255,243,.14);border-radius:50%;box-shadow:0 0 0 23px rgba(222,255,243,.035),0 0 0 48px rgba(222,255,243,.025)}
+.admin-kicker{display:block;margin-bottom:6px;color:#a9ead5;font-size:9px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+.admin-hero h2{margin:0;color:#f7fffb;font-size:20px;font-weight:900;letter-spacing:-.04em}
+.admin-hero p{margin:5px 0 0;color:rgba(235,255,247,.78);font-size:11px;line-height:1.45}
+.admin-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:15px 1px 9px}
+.admin-section-head h2{margin:0;font-size:13px;font-weight:900;letter-spacing:-.01em}
+.admin-section-head span{color:var(--muted);font-size:10px;font-weight:750}
+.admin-stat-card{display:flex;align-items:center;gap:11px;min-height:75px;padding:12px 13px}
+.admin-stat-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:var(--surface2);font-size:16px}
+.admin-stat-copy{min-width:0;flex:1}
+.admin-stat-label{display:block;color:var(--muted);font-size:10px;font-weight:750;line-height:1.3}
+.admin-stat-value{display:block;margin-top:4px;color:var(--text);font-size:20px;font-weight:950;letter-spacing:-.045em;line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.admin-stat-note{display:block;margin-top:3px;color:var(--muted);font-size:9px;line-height:1.25}
+.admin-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.admin-refresh{border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:var(--surface2);color:var(--text);font:inherit;font-size:11px;font-weight:850;cursor:pointer}
+.admin-refresh:disabled{opacity:.55;cursor:wait}
+.admin-refresh:focus-visible,.wallet-top a:focus-visible{outline:2px solid var(--accent,var(--primary));outline-offset:3px}
+.admin-status{min-width:0;color:var(--muted);font-size:10px;line-height:1.4}
+.admin-status.is-error{color:#e47777}
+@media(max-width:700px){.wallet-shell{width:calc(100% - 20px);padding-top:10px}.wallet-grid{grid-template-columns:1fr}.wallet-wide{grid-column:auto}.wallet-panel{padding:12px}.wallet-top{align-items:flex-start}.wallet-top h1{font-size:21px}.admin-stat-card{min-height:68px}.admin-stat-value{font-size:19px}.admin-hero{padding:15px;border-radius:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.admin-shell{--admin-gap:9px}.admin-brand{min-width:0;flex:1}.admin-brand h1{font-size:clamp(20px,4vw,25px);margin:0;letter-spacing:-.04em}.admin-brand p{font-size:10px;margin:3px 0 0;color:var(--muted)}.admin-control-label{margin:0;white-space:nowrap}.admin-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:4px;margin:0 0 12px;border:1px solid var(--line);border-radius:13px;background:var(--surface2)}.admin-tab{flex:1;display:flex;justify-content:center;align-items:center;gap:7px;min-height:36px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:850;cursor:pointer}.admin-tab.is-active{background:var(--surface);color:var(--text);box-shadow:0 2px 9px rgba(0,0,0,.08)}.admin-view[hidden]{display:none!important}.admin-view{animation:adminFade .18s ease}.user-hero{margin-bottom:14px}.user-workspace{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:10px;align-items:start}.user-directory,.user-detail{padding:11px;min-width:0}.user-search{display:grid;grid-template-columns:1fr;gap:7px}.user-search input,.user-search select,.user-action-form input,.user-action-form textarea,.user-action-fields input,.user-action-fields select,.user-action-block>input{width:100%;min-width:0;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:10px;padding:9px 10px;font:inherit;font-size:11px}.user-search select{padding:8px}.user-list-status{font-size:10px;color:var(--muted);padding:9px 2px 6px}.user-list{display:flex;flex-direction:column;gap:6px;max-height:680px;overflow:auto}.user-row{display:flex;align-items:center;gap:9px;width:100%;min-width:0;text-align:left;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:11px;padding:8px;cursor:pointer;transition:border-color .16s ease,background .16s ease,transform .16s ease}.user-row:hover{border-color:var(--accent,var(--primary));transform:translateY(-1px)}.user-row.is-selected{border-color:var(--accent,var(--primary));background:var(--surface)}.user-avatar{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:900}.user-row-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.user-row-main strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.user-row-main small{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.user-row-meta{display:flex;gap:4px;flex-wrap:wrap}.user-badge{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:2px 6px;font-size:8px;font-weight:850;line-height:1.35;color:var(--muted)}.user-badge.good{color:#2dba7e;border-color:rgba(45,186,126,.28)}.user-badge.bad{color:#e56d6d;border-color:rgba(229,109,109,.3)}.user-badge.warn{color:#d39a35;border-color:rgba(211,154,53,.3)}.user-row-arrow{font-size:18px;color:var(--muted)}.user-more{width:100%;margin-top:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:9px;padding:8px;font-size:10px;font-weight:800}.user-detail{min-height:360px}.user-empty{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted);gap:7px;padding:20px}.user-empty strong{font-size:13px;color:var(--text)}.user-empty p{font-size:10px;max-width:300px;line-height:1.5;margin:0}.user-empty-icon{font-size:28px}.user-empty-small{padding:16px 8px;color:var(--muted);font-size:10px;text-align:center}.user-loading{padding:35px 10px;text-align:center;color:var(--muted);font-size:11px}.user-profile-head{display:flex;align-items:center;gap:9px;min-width:0}.user-avatar-large{width:43px;height:43px;flex-basis:43px;font-size:18px}.user-profile-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}.user-profile-main strong{font-size:13px;overflow-wrap:anywhere}.user-profile-main small{font-size:9px;color:var(--muted);overflow-wrap:anywhere}.user-close{padding:6px 8px!important;font-size:9px!important}.user-quick-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}.user-quick-stats>div,.user-info-grid>div{display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);min-width:0}.user-quick-stats small,.user-info-grid small{font-size:8px;color:var(--muted);font-weight:750}.user-quick-stats strong,.user-info-grid strong{font-size:10px;overflow-wrap:anywhere}.detail-tabs{display:flex;gap:5px;overflow:auto;padding:3px 0 8px;border-bottom:1px solid var(--line);scrollbar-width:thin}.detail-tab{flex:0 0 auto;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface2);color:var(--muted);font:inherit;font-size:9px;font-weight:850;cursor:pointer}.detail-tab.is-active{background:var(--surface);color:var(--text);border-color:var(--accent,var(--primary))}.user-detail-content{padding-top:10px;min-width:0}.user-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.user-subheading{font-size:11px;font-weight:900;margin:13px 0 7px}.user-table-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:9px}.user-table{width:100%;border-collapse:collapse;font-size:9px;min-width:420px}.user-table th,.user-table td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;max-width:220px}.user-table th{color:var(--muted);font-size:8px;text-transform:uppercase;letter-spacing:.05em;background:var(--surface2)}.user-table tr:last-child td{border-bottom:0}.user-balance-card{padding:13px;border-radius:12px;background:linear-gradient(125deg,#092c29,#0b5948,#108766);color:#f5fff9;display:flex;flex-direction:column;gap:4px}.user-balance-card small{font-size:8px;letter-spacing:.12em;color:#b6efdc;font-weight:900}.user-balance-card strong{font-size:25px;letter-spacing:-.04em}.user-balance-card span{font-size:9px;color:rgba(245,255,249,.8)}.user-hint{font-size:9px;color:var(--muted);line-height:1.5;margin:0 0 8px}.user-action-form{display:flex;flex-direction:column;gap:7px;margin:8px 0}.user-action-form textarea{resize:vertical;min-height:70px}.user-action-form label{font-size:10px;color:var(--muted)}.user-action-block{border:1px solid var(--line);background:var(--surface2);border-radius:11px;padding:10px;margin:8px 0}.user-action-block>strong{font-size:11px}.user-action-block p{font-size:9px;color:var(--muted);line-height:1.45;margin:4px 0 8px}.user-action-fields{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px}.user-action-fields button{grid-column:1/-1;justify-self:start}.user-action-buttons{display:flex;gap:6px;flex-wrap:wrap}.danger-button{color:#e56d6d!important;border-color:rgba(229,109,109,.4)!important}.user-delete-block{border-color:rgba(229,109,109,.3)}.user-preflight{font-size:9px;color:var(--muted);line-height:1.5;margin-top:8px;overflow-wrap:anywhere}.user-preflight ul{padding-left:17px}.preflight-ok{color:#2dba7e}.preflight-blocked{color:#e56d6d}.admin-footer-actions{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.admin-refresh:focus-visible,.admin-tab:focus-visible,.detail-tab:focus-visible,.user-row:focus-visible{outline:2px solid var(--accent,var(--primary));outline-offset:2px}@keyframes adminFade{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}@media(max-width:760px){.user-workspace{grid-template-columns:1fr}.user-directory{order:1}.user-detail{order:2}.user-list{max-height:340px}.user-search{grid-template-columns:minmax(0,1fr) 120px auto}.user-search button{padding:7px}.admin-shell{width:calc(100% - 20px);padding-top:10px}.user-detail{min-height:260px}}@media(max-width:430px){.user-search{grid-template-columns:1fr 105px}.user-search button{grid-column:1/-1}.user-quick-stats{grid-template-columns:1fr 1fr}.user-quick-stats>div:last-child{grid-column:1/-1}.user-action-fields{grid-template-columns:1fr}.user-action-fields button{grid-column:auto}.admin-control-label{font-size:8px}.user-info-grid{grid-template-columns:1fr 1fr}}@media(prefers-reduced-motion:reduce){.admin-view,.user-row{animation:none!important;transition:none!important}}
+
+.verify-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}.verify-stats article{padding:10px 12px;display:flex;flex-direction:column;gap:5px}.verify-stats small{font-size:9px;color:var(--muted);font-weight:750}.verify-stats strong{font-size:19px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.verify-workspace{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:10px;align-items:start}.verify-directory,.verify-detail{padding:11px;min-width:0}.verify-detail{min-height:360px}.verify-row{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:11px;padding:9px;cursor:pointer}.verify-row.is-selected{border-color:var(--accent,var(--primary));background:var(--surface)}.verify-row-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.verify-row-main strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.verify-row-main small{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.verify-state{font-size:8px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line);border-radius:999px;padding:3px 7px;color:var(--muted)}.verify-state.approved{color:#2dba7e;border-color:rgba(45,186,126,.3)}.verify-state.rejected,.verify-state.revoked{color:#e47777;border-color:rgba(228,119,119,.3)}.verify-state.pending,.verify-state.resubmission_required{color:#d39a35;border-color:rgba(211,154,53,.3)}.verify-detail-head{display:flex;align-items:center;gap:9px}.verify-detail-head>div:nth-child(2){min-width:0;flex:1}.verify-detail-head strong{display:block;font-size:14px}.verify-detail-head small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.verify-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:14px 0}.verify-info-grid>div{padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);min-width:0}.verify-info-grid small{display:block;font-size:9px;color:var(--muted)}.verify-info-grid strong{display:block;margin-top:4px;font-size:10px;overflow-wrap:anywhere}.verify-actions{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.verify-actions button{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--surface2);color:var(--text);font-size:10px;font-weight:850;cursor:pointer}.verify-actions .verify-approve{background:rgba(45,186,126,.12);border-color:rgba(45,186,126,.35);color:#2dba7e}.verify-actions .verify-danger{color:#e47777;border-color:rgba(228,119,119,.35)}.verify-history{display:flex;flex-direction:column;gap:7px}.verify-history-item{border-left:2px solid var(--line);padding:3px 0 5px 10px}.verify-history-item strong{display:block;font-size:10px}.verify-history-item small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.verify-flag{display:inline-flex;border:1px solid rgba(211,154,53,.35);color:#d39a35;border-radius:8px;padding:4px 7px;font-size:9px;font-weight:850}.verify-note{margin:12px 2px 0;padding:10px 11px;border:1px solid var(--line);border-radius:11px;color:var(--muted);font-size:9px;line-height:1.5}.verify-subhead{font-size:11px;font-weight:900;margin:14px 0 7px}@media(max-width:700px){.verify-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.verify-workspace{grid-template-columns:1fr}.verify-directory{order:1}.verify-detail{order:2}.verify-list{max-height:350px}}
+body{visibility:hidden}
+
+.report-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}.report-stat{padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);min-width:0}.report-stat small{display:block;color:var(--muted);font-size:9px}.report-stat strong{display:block;margin-top:4px;font-size:19px;font-weight:950;font-variant-numeric:tabular-nums}.report-workspace{display:grid;grid-template-columns:minmax(250px,360px) minmax(0,1fr);gap:9px;align-items:start}.report-directory,.report-detail{padding:11px;min-width:0}.report-filters{display:grid;grid-template-columns:1fr 1fr;gap:6px}.report-filters input,.report-filters select,.report-edit select,.report-edit textarea,.report-note-form textarea{width:100%;min-width:0;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:9px;padding:8px;font:inherit;font-size:10px}.report-filters input{grid-column:1/-1}.report-queue{display:flex;flex-direction:column;gap:6px;max-height:650px;overflow:auto;margin-top:8px}.report-row{display:flex;gap:8px;align-items:flex-start;width:100%;padding:9px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);cursor:pointer}.report-row.is-selected{border-color:var(--accent,var(--primary));background:var(--surface)}.report-row-main{min-width:0;flex:1}.report-row-main strong{display:block;font-size:10px;overflow-wrap:anywhere}.report-row-main small{display:block;margin-top:3px;color:var(--muted);font-size:9px;line-height:1.35;overflow-wrap:anywhere}.report-pill{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px 6px;font-size:8px;font-weight:900;text-transform:uppercase;color:var(--muted);white-space:nowrap}.report-pill.critical{color:#e56d6d;border-color:#e56d6d66}.report-pill.high{color:#d39a35;border-color:#d39a3566}.report-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.report-detail-head strong{font-size:13px;overflow-wrap:anywhere}.report-detail-head small{display:block;margin-top:4px;color:var(--muted);font-size:9px}.report-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}.report-info-grid>div{min-width:0;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--surface2)}.report-info-grid small{display:block;color:var(--muted);font-size:8px}.report-info-grid strong{display:block;margin-top:4px;font-size:9px;overflow-wrap:anywhere}.report-evidence{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);font-size:10px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}.report-edit{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.report-edit textarea{grid-column:1/-1;min-height:68px;resize:vertical}.report-edit button{justify-self:start}.report-note-form{display:grid;gap:6px;margin-top:8px}.report-note-form textarea{min-height:62px;resize:vertical}.report-note{padding:8px 9px;border-left:2px solid var(--line);margin:6px 0;font-size:9px;line-height:1.45;overflow-wrap:anywhere}.report-note small{display:block;color:var(--muted);margin-bottom:3px}.report-hint{font-size:9px;color:var(--muted);line-height:1.45;margin:8px 0}.report-empty{padding:25px 10px;text-align:center;color:var(--muted);font-size:10px}.report-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}.report-toolbar span{font-size:9px;color:var(--muted)}
+@media(max-width:760px){.report-workspace{grid-template-columns:1fr}.report-directory{order:1}.report-detail{order:2}.report-queue{max-height:360px}.report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.purchase-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.purchase-stats .wallet-panel{padding:12px;min-width:0}.purchase-stats small{display:block;color:var(--muted,#8da39a);font-size:11px}.purchase-stats strong{display:block;font-size:21px;margin-top:5px;font-variant-numeric:tabular-nums}.purchase-toolbar,.purchase-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.purchase-toolbar{margin:14px 0 9px}.purchase-toolbar strong{display:block;font-size:14px}.purchase-toolbar small{display:block;color:var(--muted,#8da39a);font-size:11px;margin-top:3px}.purchase-search{display:flex;align-items:center;gap:10px;margin-bottom:10px}.purchase-search input{flex:1;min-width:0}.purchase-search span{font-size:11px;color:var(--muted,#8da39a)}.purchase-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.purchase-panel{padding:12px;min-width:0}.purchase-panel-head{margin-bottom:9px}.purchase-panel-head h3{font-size:13px;margin:0}.purchase-panel-head select{max-width:145px;font-size:11px}.purchase-list{display:grid;gap:7px;max-height:390px;overflow:auto}.purchase-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:10px;border:1px solid var(--line,#294438);border-radius:11px;background:var(--surface2,#12251d);color:inherit;cursor:pointer}.purchase-row:hover,.purchase-row.is-selected{border-color:var(--accent,#69d6a2);background:rgba(90,190,140,.08)}.purchase-row strong,.purchase-row small{display:block;overflow-wrap:anywhere}.purchase-row strong{font-size:12px}.purchase-row small{font-size:10px;color:var(--muted,#8da39a);margin-top:3px}.purchase-state{font-size:10px;white-space:nowrap;padding:4px 7px;border-radius:20px;background:rgba(130,150,140,.14)}.purchase-state.reported{background:rgba(242,180,75,.16);color:#efc778}.purchase-state.approved,.purchase-state.active{background:rgba(70,190,125,.14);color:#79d9a1}.purchase-detail{padding:14px;margin-top:10px}.purchase-detail h3{font-size:14px;margin:0 0 10px}.purchase-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.purchase-fact{padding:9px;border-radius:9px;background:var(--surface2,#12251d);min-width:0}.purchase-fact small{display:block;color:var(--muted,#8da39a);font-size:10px}.purchase-fact strong{display:block;font-size:12px;margin-top:4px;overflow-wrap:anywhere}.purchase-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.purchase-actions textarea{flex:1 1 100%;min-height:60px}.purchase-actions button{font-size:11px}.purchase-empty{padding:14px;text-align:center;color:var(--muted,#8da39a);font-size:11px}@media(max-width:760px){.purchase-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.purchase-columns{grid-template-columns:1fr}.purchase-search{align-items:stretch;flex-direction:column}.purchase-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.purchase-panel-head{align-items:flex-start}}
+
+/* SPIKE Admin · compact workspace refinement */
+.wallet-shell.admin-shell{width:min(1120px,calc(100% - 24px));padding:11px 0 30px}
+.admin-shell .wallet-top{gap:9px;margin-bottom:11px}
+.admin-shell .wallet-top h1,.admin-brand h1{font-size:clamp(17px,3vw,21px)}
+.admin-shell .wallet-top p,.admin-brand p{font-size:9px}
+.admin-shell .wallet-panel{padding:10px;border-radius:13px}
+.admin-shell .admin-hero{padding:13px 15px;border-radius:15px}
+.admin-shell .admin-hero h2{font-size:17px}
+.admin-shell .admin-hero p{font-size:10px}
+.admin-shell .admin-section-head{margin:11px 1px 7px}
+.admin-shell .admin-section-head h2{font-size:12px}
+.admin-shell .admin-stat-card{min-height:62px;padding:9px 10px;gap:8px}
+.admin-shell .admin-stat-icon{width:29px;height:29px;flex-basis:29px;font-size:14px}
+.admin-shell .admin-stat-value{font-size:17px}
+.admin-shell .admin-stat-label{font-size:9px}
+.admin-shell .admin-tabs{gap:4px;padding:3px;margin-bottom:9px}
+.admin-shell .admin-tab{min-height:32px;gap:5px;padding:5px 3px;font-size:10px}
+.admin-shell .admin-refresh,.admin-shell .wallet-top a,.admin-shell .wallet-top button{padding:7px 9px;font-size:10px;border-radius:9px}
+.admin-shell input,.admin-shell select,.admin-shell textarea{font-size:10px!important}
+.admin-shell .user-workspace,.admin-shell .verify-workspace,.admin-shell .report-workspace{gap:8px}
+.admin-shell .user-directory,.admin-shell .user-detail{padding:9px}
+.admin-shell .user-detail{min-height:280px}
+.admin-shell .user-empty{min-height:220px;padding:14px}
+.admin-shell .user-empty strong{font-size:12px}
+.admin-shell .user-empty p{font-size:9px}
+.admin-shell .user-row{padding:7px;gap:7px}
+.admin-shell .user-row-main strong{font-size:10px}
+.admin-shell .user-row-main small{font-size:8px}
+.admin-shell .user-table{font-size:8px}
+.admin-shell .user-table th,.admin-shell .user-table td{padding:6px}
+.admin-detail-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;padding:0 0 7px;border-bottom:1px solid var(--line)}
+.admin-detail-toolbar>span{font-size:8px;font-weight:900;letter-spacing:.12em;color:var(--muted)}
+.admin-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}.admin-detail-heading h3{min-width:0;overflow-wrap:anywhere}.admin-close-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:29px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--text);font:inherit;font-size:9px;font-weight:850;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.admin-close-button:hover{border-color:var(--accent,var(--primary));background:var(--surface);transform:translateY(-1px)}
+.admin-close-button:focus-visible{outline:2px solid var(--accent,var(--primary));outline-offset:2px}
+.admin-shell .user-profile-head .admin-close-button{margin-left:auto;flex:0 0 auto}
+.admin-shell .verify-detail-head,.admin-shell .report-detail-head{gap:8px}
+@media(max-width:700px){.wallet-shell.admin-shell{width:calc(100% - 16px);padding-top:8px}.admin-shell .admin-tab{font-size:9px;flex-direction:column;gap:2px;min-height:42px}.admin-shell .admin-tab-icon{font-size:13px}.admin-shell .admin-stat-card{min-height:58px}.admin-shell .admin-hero{padding:12px}.admin-shell .admin-close-button{min-height:28px}}
+@media(max-width:390px){.admin-shell .admin-tab{font-size:8px}.admin-shell .admin-control-label{display:none}}
+@media(max-width:700px){.admin-shell .admin-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-shell .admin-tab{min-width:0;white-space:normal;text-align:center;overflow-wrap:anywhere;flex-direction:column;gap:2px;min-height:46px;padding:5px 3px;font-size:9px}.admin-shell .admin-tab-icon{font-size:14px}}
+</style>
 <link rel="stylesheet" href="css/spike-admin-wallet-polish.css">
   <link rel="stylesheet" href="css/spike-admin-dialogs.css">
   <link rel="stylesheet" href="css/spike-admin-motion.css">
@@ -39,7 +142,7 @@
   <link rel="stylesheet" href="css/spike-themes.css">
   <link rel="stylesheet" href="css/spike-modern-finish.css">
 <link rel="stylesheet" href="css/spike-header-system.css?v=20270101-header-system-v2">
-<link rel="icon" type="image/svg+xml" href="/assets/icon/icon.svg?v=20270101-brand-v1">
+<link rel="icon" type="image/svg+xml" href="/assets/icon/icon.svg?v=20270101-brand-v1?v=20270101-brand-v1">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon/icon-192.png?v=20270101-brand-v1">
 <link rel="shortcut icon" href="/favicon.ico?v=20270101-brand-v1">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon/apple-touch-icon.png?v=20270101-brand-v1">
@@ -56,14 +159,13 @@
 <body data-spike-page="admin">
 <main class="wallet-shell admin-shell">
  <spike-header data-spike-template="admin.html"></spike-header>
- <nav class="admin-tabs" aria-label="Admin workspaces" aria-describedby="adminWorkspaceHint">
-  <span id="adminWorkspaceHint" class="sr-only">Choose a workspace. Only one workspace group is shown at a time.</span>
-  <button class="admin-tab is-active" type="button" data-view="overview" aria-controls="viewOverview" aria-pressed="true"><span class="admin-tab-icon" aria-hidden="true">📊</span><span>Dashboard</span></button>
-  <button class="admin-tab" type="button" data-view="users" aria-controls="viewUsers viewEnforcement" aria-pressed="false"><span class="admin-tab-icon" aria-hidden="true">👥</span><span>User management</span></button>
-  <button class="admin-tab" type="button" data-view="finance" aria-controls="viewVerification viewPurchases" aria-pressed="false"><span class="admin-tab-icon" aria-hidden="true">💳</span><span>Finance centre</span></button>
-  <button class="admin-tab" type="button" data-view="gifts" aria-controls="viewMonetization" aria-pressed="false"><span class="admin-tab-icon" aria-hidden="true">🎁</span><span>Gifts & rewards</span></button>
-  <button class="admin-tab" type="button" data-view="moderation" aria-controls="viewReports" aria-pressed="false"><span class="admin-tab-icon" aria-hidden="true">🚨</span><span>Moderation</span></button>
-  <button class="admin-tab" type="button" data-view="security" aria-controls="viewAudit" aria-pressed="false"><span class="admin-tab-icon" aria-hidden="true">🛡️</span><span>Security & audit</span></button>
+ <nav class="admin-tabs" aria-label="Admin sections">
+  <button class="admin-tab is-active" type="button" data-view="overview" aria-pressed="true"><span class="admin-tab-icon" aria-hidden="true">📊</span><span>Dashboard</span></button>
+  <button class="admin-tab" type="button" data-view="users" aria-pressed="false"><span class="admin-tab-icon" aria-hidden="true">👥</span><span>User management</span></button>
+  <button class="admin-tab" type="button" data-view="finance" aria-pressed="false"><span class="admin-tab-icon" aria-hidden="true">💳</span><span>Finance centre</span></button>
+  <button class="admin-tab" type="button" data-view="gifts" aria-pressed="false"><span class="admin-tab-icon" aria-hidden="true">🎁</span><span>Gifts & rewards</span></button>
+  <button class="admin-tab" type="button" data-view="moderation" aria-pressed="false"><span class="admin-tab-icon" aria-hidden="true">🚨</span><span>Moderation</span></button>
+  <button class="admin-tab" type="button" data-view="security" aria-pressed="false"><span class="admin-tab-icon" aria-hidden="true">🛡️</span><span>Security & audit</span></button>
  </nav>
  <section id="viewOverview" class="admin-view">
   <section class="admin-hero wallet-wide" aria-label="Admin overview introduction">
@@ -150,7 +252,7 @@
    <article class="wallet-panel"><small>⚖️ Moderation</small><strong data-astat="moderation">—</strong></article>
    <article class="wallet-panel"><small>🧾 Purchases</small><strong data-astat="purchase">—</strong></article>
   </div>
-  <section class="wallet-panel purchase-panel admin-spacing-top-12" aria-labelledby="auditPermissionHeading">
+  <section class="wallet-panel purchase-panel" style="margin-top:12px" aria-labelledby="auditPermissionHeading">
    <div class="purchase-panel-head"><div><h3 id="auditPermissionHeading">🔐 Administrator access model</h3><p class="verify-note">Permission status is read from the owner-protected database service.</p></div><span class="admin-kicker" id="auditPermissionStatus">Checking…</span></div>
    <p id="auditPermissionDescription" class="user-hint">Checking active administrator safeguards…</p>
    <div class="user-info-grid"><div><small>Privileged access</small><strong id="auditPermissionModel">—</strong></div><div><small>Delegated administrators</small><strong id="auditDelegatedStatus">—</strong></div><div><small>Owner guard</small><strong id="auditOwnerGuard">—</strong></div><div><small>Direct event-table access</small><strong>Restricted</strong></div></div>
@@ -173,16 +275,16 @@
    </aside>
    <section id="verifyDetail" class="wallet-panel verify-detail" aria-live="polite"><div class="user-empty"><span class="user-empty-icon">🛡️</span><strong>Select an account</strong><p>Review the account and record a reason before granting or removing its verified badge.</p></div></section>
   </div>
-  <section class="wallet-panel purchase-panel admin-spacing-top-18" aria-labelledby="verifiedActivityHeading">
+  <section class="wallet-panel purchase-panel" style="margin-top:18px" aria-labelledby="verifiedActivityHeading">
    <div class="purchase-panel-head"><div><h3 id="verifiedActivityHeading">⚡ SPIKE Verified Activity Centre</h3><p class="verify-note">Recent activity from currently verified accounts. Usernames and verified status are shown on every event.</p></div><button id="verifiedActivityRefresh" class="admin-refresh" type="button">↻ Refresh activity</button></div>
    <form id="verifiedActivitySearchForm" class="user-search"><input id="verifiedActivitySearch" type="search" placeholder="Search verified username" autocomplete="off" aria-label="Search verified activity by username"><select id="verifiedActivityCategory" aria-label="Filter activity category"><option value="all">All activity</option><option value="content">Content</option><option value="social">Social</option><option value="membership">Membership</option><option value="profile">Profile</option></select><button class="admin-refresh" type="submit">🔍 Search</button></form>
    <div id="verifiedActivityStatus" class="user-list-status" role="status" aria-live="polite">Activity feed loads when this section opens.</div>
    <div id="verifiedActivityFeed" class="purchase-list" aria-live="polite"><p class="report-empty">No activity loaded yet.</p></div>
   </section>
-  <section class="wallet-panel purchase-panel admin-spacing-top-18"><div class="purchase-panel-head"><h3>🛡️ Identity application queue <span id="identityRequestCount">—</span></h3><button id="financialQueueRefresh" class="admin-refresh" type="button">↻ Refresh queues</button></div><div id="identityRequestList" class="purchase-list"><p class="report-empty">Loading identity applications…</p></div></section>
-  <section class="wallet-panel purchase-panel admin-spacing-top-12"><div class="purchase-panel-head"><h3>🏦 Creator withdrawal queue <span id="withdrawalRequestCount">—</span></h3><select id="financialStatusFilter" aria-label="Filter identity and withdrawal requests"><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="processing">Processing</option><option value="paid">Paid</option><option value="rejected">Rejected</option><option value="needs_resubmission">Needs resubmission</option><option value="all">All requests</option></select></div><div id="withdrawalRequestList" class="purchase-list"><p class="report-empty">Loading withdrawal requests…</p></div></section>
+  <section class="wallet-panel purchase-panel" style="margin-top:18px"><div class="purchase-panel-head"><h3>🛡️ Identity application queue <span id="identityRequestCount">—</span></h3><button id="financialQueueRefresh" class="admin-refresh" type="button">↻ Refresh queues</button></div><div id="identityRequestList" class="purchase-list"><p class="report-empty">Loading identity applications…</p></div></section>
+  <section class="wallet-panel purchase-panel" style="margin-top:12px"><div class="purchase-panel-head"><h3>🏦 Creator withdrawal queue <span id="withdrawalRequestCount">—</span></h3><select id="financialStatusFilter" aria-label="Filter identity and withdrawal requests"><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="processing">Processing</option><option value="paid">Paid</option><option value="rejected">Rejected</option><option value="needs_resubmission">Needs resubmission</option><option value="all">All requests</option></select></div><div id="withdrawalRequestList" class="purchase-list"><p class="report-empty">Loading withdrawal requests…</p></div></section>
   <div id="financialQueueStatus" class="admin-status" role="status" aria-live="polite">Loading private request queues…</div>
-  <section id="financialRequestDetail" class="wallet-panel verify-detail admin-spacing-top-12" aria-live="polite"><div class="report-empty">Select an identity or withdrawal request to inspect it and take an owner-only action.</div></section>
+  <section id="financialRequestDetail" class="wallet-panel verify-detail" style="margin-top:12px" aria-live="polite"><div class="report-empty">Select an identity or withdrawal request to inspect it and take an owner-only action.</div></section>
   <p class="verify-note">Identity documents are stored in a private bucket and are only opened with short-lived signed links. Withdrawal funds are reserved from the creator earnings ledger when a request is submitted; rejecting releases the reserve, and marking paid requires a bank transfer reference.</p>
  </section>
  <section id="viewPurchases" class="admin-view" hidden>
@@ -211,7 +313,7 @@
    <article class="wallet-panel"><small>💰 Creator net earnings (NGN)</small><strong data-p14="creator_earnings_ngn">—</strong></article>
    <article class="wallet-panel"><small>SPIKE internal revenue (NGN)</small><strong data-p14="platform_revenue_ngn">—</strong></article>
   </div>
-  <section class="wallet-panel admin-finance-control-panel">
+  <section class="wallet-panel" style="margin:10px 0;padding:13px">
    <div class="purchase-toolbar"><div><strong>Gift catalogue</strong><small id="phase14Status" role="status">Loading owner controls…</small></div><button id="phase14Refresh" class="admin-refresh" type="button">↻ Refresh</button></div>
    <form id="phase14GiftForm" class="user-action-form">
     <input id="p14GiftId" type="hidden"><label>Gift key<input id="p14GiftKey" required maxlength="60" pattern="[a-z0-9][a-z0-9_-]{1,59}" placeholder="rose_gift"></label>
@@ -224,7 +326,7 @@
    </form>
    <div id="phase14GiftList" class="purchase-list"></div>
   </section>
-  <section class="wallet-panel admin-finance-control-panel">
+  <section class="wallet-panel" style="padding:13px;margin:10px 0">
    <strong>Gift sending switch</strong><p class="user-hint">Keep this off until the catalogue and two-account live tests are complete. Enabling it allows eligible users to send gifts in live rooms.</p>
    <div class="user-action-buttons"><button id="phase14DisableGifts" class="admin-refresh danger-button" type="button">Pause gifting</button><span id="phase14GiftState" class="admin-status">—</span></div>
    <p class="verify-note">Withdrawal requests are managed in the owner-only financial request queue above. Mark a request paid only after confirming the bank transfer and recording its reference.</p>
@@ -264,7 +366,21 @@
  </footer>
 </main>
 
-  <script src="js/spike-admin-error-reporting.js"></script>
+  <script>
+  (() => {
+    const report = (message) => {
+      const node = document.getElementById('adminStatus');
+      if (node) { node.textContent = message; node.dataset.state = 'error'; }
+    };
+    window.addEventListener('error', (event) => {
+      if (event?.message) report(`Admin script error: ${event.message}`);
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+      const reason = event?.reason;
+      if (reason) report(reason.message || 'An admin operation failed to initialize.');
+    });
+  })();
+  </script>
   <script src="js/spike-admin-dialogs.js" defer></script>
   <script type="module" src="js/spike-admin-controller.js?v=20270101-overview-cleanup-v1"></script>
   <script type="module" src="js/spike-supabase-guard.js"></script>

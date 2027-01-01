@@ -544,14 +544,7 @@ async function renderUserDetail(user) {
                 if(!check.blockers?.length){const li=document.createElement('li');li.textContent='No blocking foreign-key or Storage ownership rows were found. This preflight does not inspect every unlinked data store or retention obligation.';list.append(li);}
                 review.querySelector('.admin-deletion-blockers')?.remove();review.append(list);
                 setStatus('Deletion dependency preflight completed. No account data was deleted.');
-              }catch(err){
-                const missingPreflight=err?.code==='PGRST202'||err?.code==='42883'||/could not find the function[^.]*spike_admin_account_deletion_preflight|function[^.]*spike_admin_account_deletion_preflight[^.]*does not exist/i.test(err?.message||'');
-                const message=missingPreflight
-                  ?'The deletion preflight is not installed in this database yet. The review may be approved, but permanent erasure is not available. Apply and verify the reviewed preflight migration before retrying.'
-                  :(err.message||'Deletion preflight failed.');
-                reviewBody.textContent=`${message} No account data was deleted.`;
-                setStatus(message,true);
-              }
+              }catch(err){reviewBody.textContent=`Deletion preflight failed: ${err.message||'Unknown error'}`;setStatus(err.message||'Deletion preflight failed.',true);}
               finally{preflight.disabled=false;}
             });
             reviewActions.append(preflight);
@@ -562,8 +555,8 @@ async function renderUserDetail(user) {
       }catch(error){reviewBody.textContent=`Could not load deletion review: ${error.message||'Unknown error'}`;}
     }
     if (user.account_status !== 'deletion_pending') {
-      addAction('Start deletion review', async (event) => {
-        const reason=await window.spikeDialog.prompt('This starts a deletion review and restricts the account. It does NOT immediately erase authentication, storage or legally retained financial records. Reason required:',{title:'Start deletion review',placeholder:'Reason for deletion',required:true,confirmText:'Start deletion review',tone:'danger'});
+      addAction('Start permanent deletion review', async (event) => {
+        const reason=await window.spikeDialog.prompt('This starts a deletion review and restricts the account. It does NOT immediately erase authentication, storage or legally retained financial records. Reason required:',{title:'Start permanent deletion review',placeholder:'Reason for deletion',required:true,confirmText:'Start deletion review',tone:'danger'});
         if(!reason || reason.trim().length<5) return;
         const button=event.currentTarget;button.disabled=true;
         try { const {data,error}=await withTimeout(supabase.rpc('spike_admin_request_account_deletion',{p_user_id:user.id,p_reason:reason.trim()})); if(error)throw error;if(data?.ok!==true)throw new Error('The server did not confirm the deletion review.');user.account_status='deletion_pending';status.textContent=`Account: deletion pending · Role: ${user.role} · Verification: No`;setStatus('Deletion review started. Permanent erasure has not yet occurred.');await loadUsers(false);await loadOverview(); }

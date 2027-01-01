@@ -38,16 +38,6 @@ export default {
         headers.set('Service-Worker-Allowed', '/');
         return withSecurityHeaders(new Response(response.body, { status: response.status, statusText: response.statusText, headers }), request);
       }
-      // The owner console is a protected, frequently updated HTML entrypoint.
-      // Never let a browser/CDN reuse an older admin document after a release.
-      if (path === '/admin.html') {
-        const response = await env.ASSETS.fetch(request);
-        const headers = new Headers(response.headers);
-        headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
-        headers.set('Pragma', 'no-cache');
-        headers.set('Expires', '0');
-        return withSecurityHeaders(new Response(response.body, { status: response.status, statusText: response.statusText, headers }), request);
-      }
       if ((path === '/' || path === '/index.html') && isRecoveryRequest(url)) {
         url.pathname = '/recovery_password.html';
         return withSecurityHeaders(await env.ASSETS.fetch(new Request(url, request)), request);

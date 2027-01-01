@@ -1,8 +1,6 @@
 -- Owner-only, read-only preflight for approved account deletion requests.
 -- This does NOT delete or mutate user data. It inventories FK dependencies
 -- and Storage ownership so the secure-erasure worker can fail closed.
--- Both public.profiles and auth.users are inspected: either parent can have
--- restrictive references that independently block account erasure.
 CREATE OR REPLACE FUNCTION public.spike_admin_account_deletion_preflight(p_request_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -18,9 +16,6 @@ DECLARE
   v_dependencies jsonb := '[]'::jsonb;
   v_blockers jsonb := '[]'::jsonb;
   v_storage_count bigint := 0;
-  v_storage_owner_count bigint := 0;
-  v_storage_path_count bigint := 0;
-  v_storage_buckets jsonb := '[]'::jsonb;
 BEGIN
   IF NOT private.is_admin() THEN
     RAISE EXCEPTION 'Only the SPIKE owner can run account deletion preflight.';
@@ -44,12 +39,11 @@ BEGIN
     RAISE EXCEPTION 'The SPIKE owner account cannot be deleted.';
   END IF;
 
-  -- Inspect every single-column FK referencing profiles or auth.users. Values are
+  -- Inspect every single-column FK referencing profiles.id. Values are
   -- counted, never selected, so this routine does not expose member content.
   FOR v_item IN
     SELECT ns.nspname AS schema_name,
            rel.relname AS table_name,
-           con.confrelid::regclass::text AS referenced_table,
            att.attname AS column_name,
            con.confdeltype AS delete_action
       FROM pg_constraint con
@@ -59,7 +53,7 @@ BEGIN
       JOIN LATERAL unnest(con.confkey) WITH ORDINALITY AS fk(attnum, ord) ON fk.ord = ck.ord
       JOIN pg_attribute att ON att.attrelid = rel.oid AND att.attnum = ck.attnum
      WHERE con.contype = 'f'
-       AND con.confrelid IN ('public.profiles'::regclass, 'auth.users'::regclass)
+       AND con.confrelid = 'public.profiles'::regclass
        AND array_length(con.conkey, 1) = 1
      ORDER BY ns.nspname, rel.relname, att.attname
   LOOP
@@ -69,7 +63,6 @@ BEGIN
     v_dependencies := v_dependencies || jsonb_build_array(jsonb_build_object(
       'schema', v_item.schema_name,
       'table', v_item.table_name,
-      'references', v_item.referenced_table,
       'column', v_item.column_name,
       'delete_action', CASE v_item.delete_action
         WHEN 'a' THEN 'no_action'
@@ -84,7 +77,6 @@ BEGIN
       v_blockers := v_blockers || jsonb_build_array(jsonb_build_object(
         'schema', v_item.schema_name,
         'table', v_item.table_name,
-        'references', v_item.referenced_table,
         'column', v_item.column_name,
         'rows', v_count,
         'reason', 'Foreign-key dependency must be resolved without losing retained records.'
@@ -92,67 +84,14 @@ BEGIN
     END IF;
   END LOOP;
 
-  -- Composite foreign keys that include profiles.id or auth.users.id cannot be safely
-  -- counted by the single-column query above without resolving every
-  -- referenced profile key. Fail closed and identify them for manual review.
-  FOR v_item IN
-    SELECT ns.nspname AS schema_name,
-           rel.relname AS table_name,
-           con.confrelid::regclass::text AS referenced_table,
-           con.conname AS constraint_name
-      FROM pg_constraint con
-      JOIN pg_class rel ON rel.oid = con.conrelid
-      JOIN pg_namespace ns ON ns.oid = rel.relnamespace
-      JOIN LATERAL unnest(con.confkey) AS fk(attnum) ON true
-      JOIN pg_attribute referenced_att
-        ON referenced_att.attrelid = con.confrelid
-       AND referenced_att.attnum = fk.attnum
-     WHERE con.contype = 'f'
-       AND con.confrelid IN ('public.profiles'::regclass, 'auth.users'::regclass)
-       AND array_length(con.conkey, 1) > 1
-       AND referenced_att.attname = 'id'
-     ORDER BY ns.nspname, rel.relname, con.conname
-  LOOP
-    v_blockers := v_blockers || jsonb_build_array(jsonb_build_object(
-      'schema', v_item.schema_name,
-      'table', v_item.table_name,
-      'references', v_item.referenced_table,
-      'constraint', v_item.constraint_name,
-      'rows', 'unknown',
-      'reason', 'Composite foreign key references profiles.id or auth.users.id; automatic row counting is not implemented, so manual dependency review is required.'
-    ));
-  END LOOP;
-
-  -- Storage ownership metadata is not the only ownership signal used by the
-  -- application: private chat and identity uploads are stored beneath a UUID
-  -- path prefix. Count the union so rows are not double-counted when both match.
-  SELECT count(*) FILTER (WHERE owner_id = v_target::text),
-         count(*) FILTER (WHERE name LIKE v_target::text || '/%'),
-         count(*)
-    INTO v_storage_owner_count, v_storage_path_count, v_storage_count
+  SELECT count(*) INTO v_storage_count
     FROM storage.objects
-   WHERE owner_id = v_target::text
-      OR name LIKE v_target::text || '/%';
-
-  SELECT coalesce(jsonb_agg(jsonb_build_object('bucket', bucket_id, 'rows', object_count)
-                            ORDER BY bucket_id), '[]'::jsonb)
-    INTO v_storage_buckets
-    FROM (
-      SELECT bucket_id, count(*) AS object_count
-        FROM storage.objects
-       WHERE owner_id = v_target::text
-          OR name LIKE v_target::text || '/%'
-       GROUP BY bucket_id
-    ) bucket_counts;
-
+   WHERE owner_id = v_target::text;
   IF v_storage_count > 0 THEN
     v_blockers := v_blockers || jsonb_build_array(jsonb_build_object(
-      'schema', 'storage', 'table', 'objects',
-      'owner_id_rows', v_storage_owner_count,
-      'user_path_prefix_rows', v_storage_path_count,
-      'rows_union', v_storage_count,
-      'buckets', v_storage_buckets,
-      'reason', 'Storage objects matched by owner metadata or UUID path prefix must be reviewed and safely removed or reassigned before Auth deletion.'
+      'schema', 'storage', 'table', 'objects', 'column', 'owner_id',
+      'rows', v_storage_count,
+      'reason', 'Storage objects must be inventoried and safely removed or reassigned before Auth deletion.'
     ));
   END IF;
 
@@ -165,10 +104,7 @@ BEGIN
     'blockers', v_blockers,
     'dependencies', v_dependencies,
     'storage_objects', v_storage_count,
-    'storage_owner_metadata_rows', v_storage_owner_count,
-    'storage_user_path_prefix_rows', v_storage_path_count,
-    'storage_buckets', v_storage_buckets,
-    'note', 'Read-only preflight only. Counts single-column foreign keys to public.profiles and auth.users; composite references fail closed. Non-FK references, JSON references, external systems (including Cloudinary), retention duties, and session revocation require separate review. No user, database row, session, or storage object was deleted.'
+    'note', 'Read-only preflight only. No user, database row, session, or storage object was deleted.'
   );
 END;
 $function$;

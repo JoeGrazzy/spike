@@ -40,13 +40,3 @@ test('Worker preserves upstream error status while adding security headers', asy
   assert.equal(response.status, 404);
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
 });
-
-test('Worker never serves a cached legacy Admin HTML document', async () => {
-  const response = await worker.fetch(new Request('https://spike.test/admin.html'), assetEnv());
-  assert.match(response.headers.get('cache-control'), /no-store/);
-  assert.match(response.headers.get('cache-control'), /no-cache/);
-  assert.equal(response.headers.get('pragma'), 'no-cache');
-  assert.equal(response.headers.get('expires'), '0');
-  assert.equal(response.headers.get('x-frame-options'), 'DENY');
-  assert.equal(await response.text(), 'asset');
-});
