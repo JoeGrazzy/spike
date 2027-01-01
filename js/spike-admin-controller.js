@@ -977,6 +977,7 @@ function setPhase14Status(message, isError = false) {
 }
 const naira = value => `₦${Number(value || 0).toLocaleString('en-NG', {minimumFractionDigits:2,maximumFractionDigits:2})}`;
 let phase14Catalog = [];
+let phase14GiftsEnabled = false;
 function resetPhase14GiftForm() {
   ['p14GiftId','p14GiftKey','p14GiftTitle','p14GiftImage','p14GiftCost'].forEach(id => { const n=$(id); if(n)n.value=''; });
   if ($('p14GiftOrder')) $('p14GiftOrder').value='100';
@@ -1001,23 +1002,35 @@ async function loadPhase14Admin() {
   if(error)throw error;if(!data||typeof data!=='object')throw new Error('Invalid owner gift-control response.');
   phase14Catalog=Array.isArray(data.catalog)?data.catalog:[];
   document.querySelectorAll('[data-p14]').forEach(n=>{const key=n.dataset.p14;n.textContent=key.endsWith('_ngn')?naira(data[key]):String(data[key]??'—');});
-  $('phase14GiftState').textContent=data.gifts_enabled?'Gifting is ENABLED':'Gifting is PAUSED';
-  $('phase14DisableGifts').disabled=!data.gifts_enabled;
+  phase14GiftsEnabled = data.gifts_enabled === true;
+  $('phase14GiftState').textContent=phase14GiftsEnabled?'Gifting is ENABLED':'Gifting is PAUSED';
+  const toggle=$('phase14DisableGifts');
+  if(toggle){
+    toggle.disabled=false;
+    toggle.textContent=phase14GiftsEnabled?'Pause gifting':'Enable gifting';
+    toggle.classList.toggle('danger-button',phase14GiftsEnabled);
+    toggle.setAttribute('aria-label',phase14GiftsEnabled?'Pause gift sending':'Enable gift sending');
+  }
   renderPhase14Catalog();setPhase14Status(`Loaded ${phase14Catalog.length} gift items. Withdrawals: ${data.withdrawals_enabled?'enabled':'disabled'}.`);
 }
 async function savePhase14Gift(event) {
   event.preventDefault();const button=$('phase14GiftForm')?.querySelector('[type="submit"]');if(button)button.disabled=true;
   try {
     const args={p_gift_id:$('p14GiftId').value||null,p_gift_key:$('p14GiftKey').value.trim(),p_title:$('p14GiftTitle').value.trim(),p_image_url:$('p14GiftImage').value.trim()||null,p_coin_cost:Number($('p14GiftCost').value),p_is_active:$('p14GiftActive').checked,p_sort_order:Number($('p14GiftOrder').value||100)};
-    const {error}=await withTimeout(supabase.rpc('spike_admin_upsert_gift',args),12000);if(error)throw error;
+    const {data,error}=await withTimeout(supabase.rpc('spike_admin_upsert_gift',args),12000);if(error)throw error;if(typeof data!=='string'||!data)throw new Error('The server did not return the saved gift ID.');
     resetPhase14GiftForm();await loadPhase14Admin();setPhase14Status('Gift saved successfully.');
   } catch(error){setPhase14Status(error.message||'Could not save gift.',true);} finally{if(button)button.disabled=false;}
 }
 async function setPhase14Gifts(enabled) {
   const button=$('phase14DisableGifts');if(button)button.disabled=true;
-  let saved=false;
-  try{const {error}=await withTimeout(supabase.rpc('spike_admin_set_gifts_enabled',{p_enabled:enabled}),12000);if(error)throw error;await loadPhase14Admin();saved=true;setPhase14Status(enabled?'Gifting enabled.':'Gifting paused.');}
-  catch(error){setPhase14Status(error.message||'Could not change gifting state.',true);}finally{if(button)button.disabled=saved?!enabled:false;}
+  try{
+    const {data,error}=await withTimeout(supabase.rpc('spike_admin_set_gifts_enabled',{p_enabled:enabled}),12000);
+    if(error)throw error;
+    if(data!==enabled)throw new Error('The server did not confirm the requested gifting state.');
+    await loadPhase14Admin();
+    setPhase14Status(enabled?'Gifting enabled.':'Gifting paused.');
+  }catch(error){setPhase14Status(error.message||'Could not change gifting state.',true);}
+  finally{if(button)button.disabled=false;}
 }
 
 async function init() {
@@ -1089,7 +1102,14 @@ async function init() {
   $('phase14GiftForm')?.addEventListener('submit', savePhase14Gift);
   $('p14GiftReset')?.addEventListener('click', resetPhase14GiftForm);
   $('phase14Refresh')?.addEventListener('click', () => loadPhase14Admin().catch(e => setPhase14Status(e.message,true)));
-  $('phase14DisableGifts')?.addEventListener('click', () => setPhase14Gifts(false));
+  $('phase14DisableGifts')?.addEventListener('click', async () => {
+    const enabling=!phase14GiftsEnabled;
+    if(enabling){
+      const confirmed=await window.spikeDialog.confirm('Enable gift sending for eligible SPIKE members? Confirm that the gift catalogue and live-room gift flow have been checked.',{title:'Enable gifting',confirmText:'Enable gifting',cancelText:'Keep paused',tone:'success'});
+      if(!confirmed)return;
+    }
+    await setPhase14Gifts(enabling);
+  });
   ['coinOrderFilter','verifiedOrderFilter'].forEach(id => $(id)?.addEventListener('change', () => loadPurchases().catch(e => setPurchaseStatus(e.message, true))));
   $('purchaseSearch')?.addEventListener('input', () => {
     if (state.purchaseSearchTimer) window.clearTimeout(state.purchaseSearchTimer);
