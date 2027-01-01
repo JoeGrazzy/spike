@@ -467,12 +467,15 @@ async function renderUserDetail(user) {
   const isSelectedOwnerAccount = String(user.id || '').toLowerCase() === String(state.user?.id || '').toLowerCase();
   if (isOwner && !isSelectedOwnerAccount) {
     if (user.is_verified || user.account_status === 'active') addAction(user.is_verified ? 'Remove verified badge' : 'Mark as verified', async (event) => {
+      const button = event.currentTarget;
+      if (!button) { setStatus('The verification action is no longer available. Refresh the account details and try again.', true); return; }
       const reason=await window.spikeDialog.prompt(`${user.is_verified?'Reason for removing verification':'Reason for granting verification'} (required):`,{title:user.is_verified?'Remove verification':'Grant verification',placeholder:'Enter the reason (at least 3 characters)',required:true,confirmText:'Continue'});
       if(!reason || reason.trim().length<3) return;
-      const button=event.currentTarget; button.disabled=true;
+      button.disabled=true;
       try { const {data,error}=await withTimeout(supabase.rpc('spike_admin_set_user_verified',{p_user_id:user.id,p_verified:!user.is_verified,p_reason:reason.trim()})); if(error) throw error; if(data?.ok!==true) throw new Error('The server did not confirm the verification change.'); user.is_verified=!user.is_verified; status.textContent=`Account: ${user.account_status} · Role: ${user.role} · Verification: ${user.is_verified?'Verified':'Not verified'} · Joined: ${new Date(user.created_at).toLocaleString()}`; button.textContent=user.is_verified?'Remove verified badge':'Mark as verified'; setStatus(`User ${user.is_verified?'verified':'verification removed'} successfully.`); await loadOverview(); } catch(e){setStatus(e.message||'Verification update failed.',true);button.disabled=false;}
     });
     const changeAccountStatus = async (next, label, button) => {
+      if (!button) { setStatus('The account action is no longer available. Refresh the account details and try again.', true); return; }
       let durationHours = null;
       if (next === 'suspended') {
         const rawDuration = await window.spikeDialog.prompt('Enter suspension duration in hours (1–720). Example: 168 = 7 days.',{title:'Suspension duration',placeholder:'168',required:true,confirmText:'Continue',tone:'danger'});
@@ -510,9 +513,11 @@ async function renderUserDetail(user) {
     }
     if (user.account_status !== 'deletion_pending') {
       addAction('Start permanent deletion review', async (event) => {
+        const button = event.currentTarget;
+        if (!button) { setStatus('The deletion-review action is no longer available. Refresh the account details and try again.', true); return; }
         const reason=await window.spikeDialog.prompt('This starts a deletion review and restricts the account. It does NOT immediately erase authentication, storage or legally retained financial records. Reason required:',{title:'Start permanent deletion review',placeholder:'Reason for deletion',required:true,confirmText:'Start deletion review',tone:'danger'});
         if(!reason || reason.trim().length<5) return;
-        const button=event.currentTarget;button.disabled=true;
+        button.disabled=true;
         try { const {data,error}=await withTimeout(supabase.rpc('spike_admin_request_account_deletion',{p_user_id:user.id,p_reason:reason.trim()})); if(error)throw error;if(data?.ok!==true)throw new Error('The server did not confirm the deletion review.');user.account_status='deletion_pending';status.textContent=`Account: deletion pending · Role: ${user.role} · Verification: No`;setStatus('Deletion review started. Permanent erasure has not yet occurred.');await loadUsers(false);await loadOverview(); }
         catch(e){setStatus(e.message||'Could not start deletion review.',true);button.disabled=false;}
       },'danger-button');
@@ -1002,7 +1007,7 @@ async function loadPhase14Admin() {
   phase14Catalog=Array.isArray(data.catalog)?data.catalog:[];
   document.querySelectorAll('[data-p14]').forEach(n=>{const key=n.dataset.p14;n.textContent=key.endsWith('_ngn')?naira(data[key]):String(data[key]??'—');});
   $('phase14GiftState').textContent=data.gifts_enabled?'Gifting is ENABLED':'Gifting is PAUSED';
-  $('phase14DisableGifts').disabled=!data.gifts_enabled;
+  const giftsToggle=$('phase14DisableGifts');if(giftsToggle)giftsToggle.disabled=!data.gifts_enabled;
   renderPhase14Catalog();setPhase14Status(`Loaded ${phase14Catalog.length} gift items. Withdrawals: ${data.withdrawals_enabled?'enabled':'disabled'}.`);
 }
 async function savePhase14Gift(event) {
@@ -1029,6 +1034,18 @@ async function init() {
   if (profileError) throw profileError;
   if (!profile || profile.account_status !== 'active' || profile.role !== 'admin' || String(session.user.email || '').trim().toLowerCase() !== 'eletexjoeytex@gmail.com') {
     throw new Error('Only the SPIKE owner account can access administration.');
+  }
+  // The page controller enforces the same MFA assurance gate as the global
+  // page guard. This closes the startup race where the module could otherwise
+  // begin loading admin data before the independent guard finishes redirecting.
+  const { data: assurance, error: assuranceError } = await withTimeout(
+    supabase.auth.mfa.getAuthenticatorAssuranceLevel(), 12000,
+    'Admin security verification timed out. Retry the page after checking your connection.'
+  );
+  if (assuranceError) throw assuranceError;
+  if (assurance?.nextLevel === 'aal2' && assurance?.currentLevel !== 'aal2') {
+    location.replace(`mfa.html?next=${encodeURIComponent('admin.html')}`);
+    throw new Error('Complete your authenticator check to access administration.');
   }
 
   document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => showView(button.dataset.view)));
