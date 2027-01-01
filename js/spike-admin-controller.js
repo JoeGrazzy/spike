@@ -12,24 +12,12 @@ const typeLabels = { profile: 'Profile', post: 'Feed post', comment: 'Comment', 
 const escapeLike = (value) => String(value).replace(/[^\p{L}\p{N}\s._@-]/gu, ' ').trim();
 
 function setStatus(message, isError = false) {
-  const node = $('adminStatus');
-  if (!node) return;
-  node.textContent = message;
-  node.dataset.state = isError ? 'error' : 'ok';
+  const text = String(message || '').trim();
+  if (!text || /^loading\b/i.test(text)) return;
+  const type = isError ? 'error' : 'success';
+  if (typeof window.spikePremiumToast === 'function') window.spikePremiumToast(text, type);
+  else if (typeof window.SPIKEPremiumDialog?.alert === 'function') window.SPIKEPremiumDialog.alert(text, { title: isError ? 'Admin action failed' : 'Admin update' });
 }
-
-const ADMIN_TOOL_DESTINATIONS = [
-  { label: 'Dashboard overview', detail: 'Platform statistics and quick access', target: 'viewOverview', keywords: 'home metrics analytics' },
-  { label: 'User directory', detail: 'Search accounts and open account controls', target: 'viewUsers', keywords: 'members profiles accounts' },
-  { label: 'Suspension and enforcement', detail: 'Review suspended and banned accounts', target: 'viewEnforcement', keywords: 'ban suspend restore enforcement' },
-  { label: 'Verification management', detail: 'Verified badges and identity requests', target: 'viewVerification', keywords: 'verified identity badge applications' },
-  { label: 'Verified activity', detail: 'Review activity associated with verified accounts', target: 'verifiedActivityHeading', keywords: 'verified activity feed' },
-  { label: 'Creator withdrawals', detail: 'Review creator payout requests', target: 'withdrawalRequestList', keywords: 'payout cashout withdraw settlement' },
-  { label: 'Purchase and payment centre', detail: 'SP Coin purchases and subscriptions', target: 'viewPurchases', keywords: 'coin payment order subscription' },
-  { label: 'Gifts and rewards', detail: 'Gift catalogue and creator settlement', target: 'viewMonetization', keywords: 'gift reward catalogue' },
-  { label: 'Reports and moderation', detail: 'Investigate reports and review evidence', target: 'viewReports', keywords: 'report abuse complaint investigation' },
-  { label: 'Security and audit', detail: 'Owner access model and administrator activity', target: 'viewAudit', keywords: 'security logs admin events access' }
-];
 
 function jumpToAdminTarget(targetId) {
   const target = $(targetId);
@@ -43,40 +31,6 @@ function jumpToAdminTarget(targetId) {
     if (target.matches('input,button,select,textarea,[tabindex]')) target.focus?.({ preventScroll: true });
   });
   return true;
-}
-
-function setupAdminToolSearch() {
-  const input = $('adminToolSearch');
-  const results = $('adminToolResults');
-  if (!input || !results) return;
-  const close = () => { results.hidden = true; input.setAttribute('aria-expanded', 'false'); };
-  const render = () => {
-    const query = input.value.trim().toLowerCase();
-    const matches = ADMIN_TOOL_DESTINATIONS.filter(item => !query || `${item.label} ${item.detail} ${item.keywords}`.toLowerCase().includes(query)).slice(0, 7);
-    results.replaceChildren();
-    matches.forEach(item => {
-      const button = document.createElement('button');
-      button.type = 'button'; button.className = 'admin-command-result'; button.setAttribute('role', 'option');
-      const title = document.createElement('strong'); title.textContent = item.label;
-      const detail = document.createElement('small'); detail.textContent = item.detail;
-      button.append(title, detail);
-      button.addEventListener('click', () => { close(); input.value = ''; jumpToAdminTarget(item.target); });
-      results.append(button);
-    });
-    results.hidden = matches.length === 0;
-    input.setAttribute('aria-expanded', String(!results.hidden));
-  };
-  input.addEventListener('focus', render);
-  input.addEventListener('input', render);
-  input.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { close(); input.blur(); }
-    if (event.key === 'Enter' && !results.hidden) { event.preventDefault(); results.querySelector('button')?.click(); }
-    if (event.key === 'ArrowDown' && !results.hidden) { event.preventDefault(); results.querySelector('button')?.focus(); }
-  });
-  results.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { close(); input.focus(); }
-  });
-  document.addEventListener('click', event => { if (!event.target.closest('.admin-command-search')) close(); });
 }
 
 function stopOverviewPolling() {
@@ -113,11 +67,8 @@ function showView(name) {
   }
   state.activeView = name;
   syncOverviewPolling();
-  document.querySelectorAll('[data-view]').forEach((button) => {
-    const active = button.dataset.view === name;
-    button.classList.toggle('is-active', active);
-    button.setAttribute('aria-pressed', String(active));
-  });
+  const workspaceSelect = $('adminWorkspaceSelect');
+  if (workspaceSelect && workspaceSelect.value !== name) workspaceSelect.value = name;
   document.querySelectorAll('.admin-view').forEach((view) => {
     const key = view.id.replace(/^view/, '').toLowerCase();
     view.hidden = !views.includes(key);
@@ -137,7 +88,9 @@ function showView(name) {
 
 
 function setAuditStatus(message, isError=false) {
-  const node=$('auditStatus'); if(!node)return; node.textContent=message; node.dataset.state=isError?'error':'ok';
+  const node=$('auditStatus');
+  if (isError) { if (node) node.textContent=''; setStatus(message, true); return; }
+  if (!node) return; node.textContent=message; node.dataset.state='ok';
 }
 function csvSafeCell(value) {
   let text = value === null || value === undefined ? '' : String(value);
@@ -170,7 +123,7 @@ function exportAuditCsv() {
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  setAuditStatus(`Exported ${rows.length.toLocaleString()} loaded audit record(s).`);
+  setStatus(`Exported ${rows.length.toLocaleString()} loaded audit record(s).`);
   return true;
 }
 
@@ -215,7 +168,9 @@ async function loadAuditCentre(){
 
 
 function setEnforcementStatus(message, isError=false) {
-  const node=$('enforcementStatus'); if(!node)return; node.textContent=message; node.dataset.state=isError?'error':'ok';
+  const node=$('enforcementStatus');
+  if (isError) { if (node) node.textContent=''; setStatus(message, true); return; }
+  if (!node) return; node.textContent=message; node.dataset.state='ok';
 }
 function renderEnforcementDashboard(payload) {
   const summary=payload?.summary||{};
@@ -376,8 +331,7 @@ async function loadOverview() {
       card?.removeAttribute('hidden');
     });
     if (metrics) metrics.setAttribute('aria-busy', 'false');
-    if ($('adminUpdated')) $('adminUpdated').textContent = `Updated ${new Date().toLocaleTimeString()} · ${range.label}`;
-    setStatus('Platform overview refreshed. Unsupported metrics are clearly marked unavailable.');
+    // Successful background refreshes are intentionally silent; no persistent status banner.
     return data;
   } catch (error) {
     document.querySelectorAll('#adminMetrics [data-value]').forEach((node) => {
@@ -577,7 +531,7 @@ async function renderUserDetail(user) {
   const activityGrid=document.createElement('div');activityGrid.className='user-info-grid';
   const activityData=posts.data||{};
   [['Posts',activityData.posts],['Comments',activityData.comments],['Direct messages sent',activityData.direct_messages],['Room messages sent',activityData.room_messages]].forEach(([label,value])=>addInfo(activityGrid,label,posts.error?'Unavailable':Number(value||0).toLocaleString()));
-  const timelineHead=document.createElement('div');timelineHead.className='admin-detail-heading';const timelineTitle=document.createElement('h4');timelineTitle.textContent='Latest account events';const timelineRefresh=document.createElement('button');timelineRefresh.type='button';timelineRefresh.className='admin-refresh';timelineRefresh.textContent='↻ Refresh';timelineRefresh.addEventListener('click',async()=>{timelineRefresh.disabled=true;try{const {data,error}=await withTimeout(supabase.rpc('spike_admin_get_user_timeline',{p_user_id:user.id,p_limit:150}));if(error)throw error;renderTimeline(data);}catch(e){timelineStatus.textContent=e.message||'Timeline refresh failed.';timelineStatus.dataset.state='error';}finally{timelineRefresh.disabled=false;}});timelineHead.append(timelineTitle,timelineRefresh);
+  const timelineHead=document.createElement('div');timelineHead.className='admin-detail-heading';const timelineTitle=document.createElement('h4');timelineTitle.textContent='Latest account events';const timelineRefresh=document.createElement('button');timelineRefresh.type='button';timelineRefresh.className='admin-refresh';timelineRefresh.textContent='↻ Refresh';timelineRefresh.addEventListener('click',async()=>{timelineRefresh.disabled=true;try{const {data,error}=await withTimeout(supabase.rpc('spike_admin_get_user_timeline',{p_user_id:user.id,p_limit:150}));if(error)throw error;renderTimeline(data);}catch(e){timelineStatus.textContent='';setStatus(e.message||'Timeline refresh failed.',true);}finally{timelineRefresh.disabled=false;}});timelineHead.append(timelineTitle,timelineRefresh);
   const timelineStatus=document.createElement('p');timelineStatus.className='verify-note';const timelineList=document.createElement('div');timelineList.className='verify-history spike-user-timeline';
   const renderTimeline=(rows)=>{timelineList.replaceChildren();const events=Array.isArray(rows)?rows:[];if(!events.length){timelineList.textContent='No recorded timeline events for this account yet.';timelineStatus.textContent=timeline.error?'Timeline unavailable.':'Showing the latest recorded events. New events appear as they are recorded.';return;}events.forEach(e=>{const item=document.createElement('article');item.className='verify-history-item spike-timeline-item';const top=document.createElement('div');top.className='admin-detail-heading';const who=document.createElement('strong');who.textContent=`@${user.username||'unknown'}`;top.append(who);if(user.is_verified){const badge=document.createElement('span');badge.className='spike-activity-verified';badge.textContent='✓ Verified';top.append(badge);}const title=document.createElement('p');title.textContent=e.title||'Account activity';const meta=document.createElement('small');meta.textContent=`${String(e.category||'activity').replaceAll('_',' ')} · ${new Date(e.created_at).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'})}${e.status?` · ${String(e.status).replaceAll('_',' ')}`:''}`;item.append(top,title,meta);timelineList.append(item);});timelineStatus.textContent=`${events.length} latest recorded event(s). Activity capture starts with this rollout; older events that were never logged cannot be reconstructed. Private message contents, identity documents and payout details are never shown.`;};
   renderTimeline(timeline.data);activity.replaceChildren(activityGrid,timelineHead,timelineStatus,timelineList);
@@ -594,7 +548,7 @@ async function renderUserDetail(user) {
   const vHistory=document.createElement('div');vHistory.className='verify-history';(Array.isArray(verificationHistory.data)?verificationHistory.data:[]).forEach(e=>{const item=document.createElement('div');item.className='verify-history-item';const t=document.createElement('strong');t.textContent=e.action==='verified'?'Verified':'Verification removed';const d=document.createElement('small');d.textContent=`${e.reason} · ${new Date(e.created_at).toLocaleString()}`;item.append(t,d);vHistory.append(item)});if(!vHistory.children.length)vHistory.textContent='No verification decisions recorded.';moderation.append(document.createElement('h4'));moderation.lastChild.textContent='Verification history';moderation.append(vHistory);
 }
 
-function setVerifiedActivityStatus(message,isError=false){const n=$('verifiedActivityStatus');if(n){n.textContent=message;n.dataset.state=isError?'error':'ok';}}
+function setVerifiedActivityStatus(message,isError=false){const n=$('verifiedActivityStatus');if(isError){if(n)n.textContent='';setStatus(message,true);return;}if(n){n.textContent=message;n.dataset.state='ok';}}
 async function loadVerifiedActivity(){
   setVerifiedActivityStatus('Loading verified-user activity…');
   const {data,error}=await withTimeout(supabase.rpc('spike_admin_get_verified_activity',{p_limit:150,p_search:escapeLike($('verifiedActivitySearch')?.value||''),p_category:$('verifiedActivityCategory')?.value||'all'}));
@@ -615,7 +569,7 @@ async function loadVerifiedActivity(){
   setVerifiedActivityStatus(`${rows.length} recent activity event(s) · only currently verified, active accounts are shown.`);
 }
 
-function setVerificationStatus(message,isError=false){const n=$('verifyListStatus');if(n){n.textContent=message;n.dataset.state=isError?'error':'ok';}}
+function setVerificationStatus(message,isError=false){const n=$('verifyListStatus');if(isError){if(n)n.textContent='';setStatus(message,true);return;}if(n){n.textContent=message;n.dataset.state='ok';}}
 let verificationUsers=[];
 async function loadVerificationUsers(){
   setVerificationStatus('Loading account verification records…');
@@ -639,7 +593,7 @@ function renderVerificationDetail(user){
 }
 
 let financialRows = { identity_verification: [], withdrawals: [] };
-function setFinancialStatus(message, isError=false) { const n=$('financialQueueStatus'); if(n){n.textContent=message;n.dataset.state=isError?'error':'ok';} }
+function setFinancialStatus(message, isError=false) { const n=$('financialQueueStatus'); if(isError){if(n)n.textContent='';setStatus(message,true);return;} if(n){n.textContent=message;n.dataset.state='ok';} if(/completed for request/i.test(String(message))) { if(n)n.textContent=''; setStatus(message); } }
 async function loadFinancialRequests() {
   setFinancialStatus('Loading private identity and payout queues…');
   const filter=$('financialStatusFilter')?.value||'pending_review';
@@ -884,8 +838,10 @@ async function updateReport(reportId, nextStatus, reviewReason) {
 
 
 function setPurchaseStatus(message, isError = false) {
-  const node = $('purchaseStatus'); if (!node) return;
-  node.textContent = message; node.dataset.state = isError ? 'error' : 'ok';
+  const node = $('purchaseStatus');
+  if (isError) { if (node) node.textContent=''; setStatus(message, true); return; }
+  if (node) { node.textContent = message; node.dataset.state = 'ok'; }
+  if (/Payment approved\.|request rejected by the server\.|already approved/i.test(String(message))) { if(node)node.textContent=''; setStatus(message); }
 }
 
 let purchaseRows = [];
@@ -922,13 +878,11 @@ function renderPurchaseDetail(order) {
           if (error) throw error;
           if (!data || data.ok !== true || data.status !== 'approved') throw new Error('The server did not confirm approval. Refresh the order and verify its status before retrying.');
           setPurchaseStatus(data.already_approved ? 'This request was already approved. The server confirmed its existing status.' : 'Payment approved. Server settlement confirmed; refreshing requests…');
-          window.spikeDialog?.success(data.already_approved ? 'This payment request was already approved.' : 'Payment approved and settlement completed successfully.', {title:'SPIKE · Approval successful'});
           await loadPurchases();
           const refreshed = purchaseRows.find(row => row.id === order.id);
           if (refreshed) renderPurchaseDetail(refreshed);
         } catch (e) {
           setPurchaseStatus(e.message || 'Approval failed. No success was reported.', true);
-          window.spikeDialog?.error(e.message || 'Approval failed. Refresh the request and try again only after checking its status.', {title:'Approval not completed'});
           approve.disabled = false;
           approve.textContent = originalLabel;
         }
@@ -978,10 +932,14 @@ async function loadPurchases() {
 
 
 function setPhase14Status(message, isError = false) {
-  const node = $('phase14Status'); if (node) { node.textContent = message; node.classList.toggle('is-error', !!isError); }
+  const node = $('phase14Status');
+  if (isError) { if (node) node.textContent=''; setStatus(message, true); return; }
+  if (node) { node.textContent = message; node.classList.remove('is-error'); }
+  if (/successfully\.|Gifting enabled\.|Gifting paused\./i.test(String(message))) { if(node)node.textContent=''; setStatus(message); }
 }
 const naira = value => `₦${Number(value || 0).toLocaleString('en-NG', {minimumFractionDigits:2,maximumFractionDigits:2})}`;
 let phase14Catalog = [];
+let phase14GiftsEnabled = false;
 function resetPhase14GiftForm() {
   ['p14GiftId','p14GiftKey','p14GiftTitle','p14GiftImage','p14GiftCost'].forEach(id => { const n=$(id); if(n)n.value=''; });
   if ($('p14GiftOrder')) $('p14GiftOrder').value='100';
@@ -1006,8 +964,9 @@ async function loadPhase14Admin() {
   if(error)throw error;if(!data||typeof data!=='object')throw new Error('Invalid owner gift-control response.');
   phase14Catalog=Array.isArray(data.catalog)?data.catalog:[];
   document.querySelectorAll('[data-p14]').forEach(n=>{const key=n.dataset.p14;n.textContent=key.endsWith('_ngn')?naira(data[key]):String(data[key]??'—');});
-  $('phase14GiftState').textContent=data.gifts_enabled?'Gifting is ENABLED':'Gifting is PAUSED';
-  const giftsToggle=$('phase14DisableGifts');if(giftsToggle)giftsToggle.disabled=!data.gifts_enabled;
+  phase14GiftsEnabled = data.gifts_enabled === true;
+  $('phase14GiftState').textContent=phase14GiftsEnabled?'Gifting is ENABLED':'Gifting is PAUSED';
+  const giftsToggle=$('phase14DisableGifts');if(giftsToggle){giftsToggle.disabled=false;giftsToggle.textContent=phase14GiftsEnabled?'Pause gifting':'Enable gifting';giftsToggle.setAttribute('aria-pressed',String(!phase14GiftsEnabled));}
   renderPhase14Catalog();setPhase14Status(`Loaded ${phase14Catalog.length} gift items. Withdrawals: ${data.withdrawals_enabled?'enabled':'disabled'}.`);
 }
 async function savePhase14Gift(event) {
@@ -1020,9 +979,14 @@ async function savePhase14Gift(event) {
 }
 async function setPhase14Gifts(enabled) {
   const button=$('phase14DisableGifts');if(button)button.disabled=true;
-  let saved=false;
-  try{const {error}=await withTimeout(supabase.rpc('spike_admin_set_gifts_enabled',{p_enabled:enabled}),12000);if(error)throw error;await loadPhase14Admin();saved=true;setPhase14Status(enabled?'Gifting enabled.':'Gifting paused.');}
-  catch(error){setPhase14Status(error.message||'Could not change gifting state.',true);}finally{if(button)button.disabled=saved?!enabled:false;}
+  try{
+    const {data,error}=await withTimeout(supabase.rpc('spike_admin_set_gifts_enabled',{p_enabled:enabled}),12000);
+    if(error)throw error;
+    if(data === false || data?.ok === false)throw new Error(data?.message || 'The server did not confirm the gifting change.');
+    await loadPhase14Admin();
+    if(phase14GiftsEnabled !== enabled)throw new Error('The server response did not reflect the requested gifting state.');
+    setPhase14Status(enabled?'Gifting enabled.':'Gifting paused.');
+  } catch(error){setPhase14Status(error.message||'Could not change gifting state.',true);if(button)button.disabled=false;}
 }
 
 async function init() {
@@ -1048,9 +1012,8 @@ async function init() {
     throw new Error('Complete your authenticator check to access administration.');
   }
 
-  document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => showView(button.dataset.view)));
+  $('adminWorkspaceSelect')?.addEventListener('change', (event) => showView(event.target.value));
   document.querySelectorAll('[data-admin-target]').forEach((button) => button.addEventListener('click', () => jumpToAdminTarget(button.dataset.adminTarget)));
-  setupAdminToolSearch();
   $('enforcementSearchForm')?.addEventListener('submit',event=>{event.preventDefault();loadEnforcementDashboard().catch(e=>setEnforcementStatus(e.message,true));});
   $('enforcementRefresh')?.addEventListener('click',()=>loadEnforcementDashboard().catch(e=>setEnforcementStatus(e.message,true)));
   $('enforcementStatusFilter')?.addEventListener('change',()=>loadEnforcementDashboard().catch(e=>setEnforcementStatus(e.message,true)));
@@ -1106,7 +1069,7 @@ async function init() {
   $('phase14GiftForm')?.addEventListener('submit', savePhase14Gift);
   $('p14GiftReset')?.addEventListener('click', resetPhase14GiftForm);
   $('phase14Refresh')?.addEventListener('click', () => loadPhase14Admin().catch(e => setPhase14Status(e.message,true)));
-  $('phase14DisableGifts')?.addEventListener('click', () => setPhase14Gifts(false));
+  $('phase14DisableGifts')?.addEventListener('click', () => setPhase14Gifts(!phase14GiftsEnabled));
   ['coinOrderFilter','verifiedOrderFilter'].forEach(id => $(id)?.addEventListener('change', () => loadPurchases().catch(e => setPurchaseStatus(e.message, true))));
   $('purchaseSearch')?.addEventListener('input', () => {
     if (state.purchaseSearchTimer) window.clearTimeout(state.purchaseSearchTimer);
@@ -1116,7 +1079,6 @@ async function init() {
     }, 260);
   });
   ['coinOrderList','verifiedOrderList'].forEach(id => $(id)?.addEventListener('click', event => { const button=event.target.closest('[data-purchase-id]'); if (!button) return; const order=purchaseRows.find(x=>x.id===button.dataset.purchaseId); if(order) renderPurchaseDetail(order); }));
-  $('overviewPeriod')?.addEventListener('change', () => loadOverview().catch((e) => setStatus(e.message || 'Could not refresh registration period.', true)));
   $('adminMetrics')?.addEventListener('click', (event) => {
     const card = event.target.closest('[data-metric]');
     if (card) openMetricDetails(card.dataset.metric);
@@ -1158,7 +1120,7 @@ async function init() {
       .catch((e) => setStatus(e.message || 'Refresh failed.', true));
   });
   await withTimeout(loadOverview(), 15000, 'Admin overview timed out. Use Refresh to retry.');
-  setStatus('Connected. Owner-only dashboard, user management, finance, gifts, moderation and security tools are available.');
+  // Avoid a persistent connected banner; the workspace itself is the status.
 }
 
 init().catch((error) => {

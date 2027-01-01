@@ -23,12 +23,12 @@ test('deletion review captures its button before awaiting the reason dialog', ()
 });
 
 test('optional gift controls are checked before setting disabled state', () => {
-  assert.match(controller, /const giftsToggle\s*=\s*\$\('phase14DisableGifts'\);\s*if\s*\(giftsToggle\)\s*giftsToggle\.disabled/);
+  assert.match(controller, /const giftsToggle\s*=\s*\$\('phase14DisableGifts'\);\s*if\s*\(giftsToggle\)\s*\{\s*giftsToggle\.disabled/);
 });
 
 test('admin controller independently verifies MFA before binding admin operations', () => {
   const initStart = controller.indexOf('async function init()');
-  const firstBinding = controller.indexOf("document.querySelectorAll('[data-view]')", initStart);
+  const firstBinding = controller.indexOf("$('adminWorkspaceSelect')?.addEventListener", initStart);
   const init = controller.slice(initStart, firstBinding);
   assert.ok(initStart >= 0 && firstBinding > initStart, 'admin init and operation binding exist');
   assert.match(init, /getAuthenticatorAssuranceLevel\(\)/);
@@ -41,4 +41,12 @@ test('admin controller does not start dashboard data loading before owner and MF
   const loadOverview = controller.indexOf('await withTimeout(loadOverview()', initStart);
   const mfaCheck = controller.indexOf('getAuthenticatorAssuranceLevel()', initStart);
   assert.ok(initStart >= 0 && mfaCheck > initStart && loadOverview > mfaCheck);
+});
+
+test('gift controls can both pause and re-enable gifting based on the confirmed server state', () => {
+  assert.match(controller, /let phase14GiftsEnabled = false/);
+  assert.match(controller, /phase14GiftsEnabled = data\.gifts_enabled === true/);
+  assert.match(controller, /giftsToggle\.textContent=phase14GiftsEnabled\?'Pause gifting':'Enable gifting'/);
+  assert.match(controller, /setPhase14Gifts\(!phase14GiftsEnabled\)/);
+  assert.match(controller, /phase14GiftsEnabled !== enabled/);
 });

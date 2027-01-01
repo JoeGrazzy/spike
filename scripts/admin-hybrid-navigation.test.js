@@ -7,14 +7,12 @@ const html = readSpikePage('admin.html');
 const controller = fs.readFileSync('js/spike-admin-controller.js', 'utf8');
 const css = fs.readFileSync('css/spike-admin-hybrid.css', 'utf8');
 
-test('hybrid Admin command search is present, accessible, and styled once', () => {
-  assert.match(html, /id="adminToolSearch"[^>]*type="search"/);
-  assert.match(html, /id="adminToolResults"[^>]*role="listbox"/);
+test('Admin uses a compact accessible workspace selector instead of command-search clutter', () => {
+  assert.match(html, /id="adminWorkspaceSelect"/);
+  for (const value of ['overview', 'users', 'finance', 'gifts', 'moderation', 'security']) assert.match(html, new RegExp(`<option value="${value}"`));
+  assert.doesNotMatch(html, /adminToolSearch|adminToolResults|OWNER CONTROL/);
+  assert.match(controller, /adminWorkspaceSelect.*addEventListener\('change'/);
   assert.equal((html.match(/css\/spike-admin-hybrid\.css/g) || []).length, 1);
-  assert.match(controller, /function setupAdminToolSearch\(\)/);
-  assert.match(controller, /ADMIN_TOOL_DESTINATIONS/);
-  assert.match(controller, /event\.key === 'Escape'/);
-  assert.match(css, /\.admin-command-results\[hidden\]\{display:none!important\}/);
 });
 
 test('dashboard quick actions target existing admin workspaces only', () => {
@@ -25,10 +23,7 @@ test('dashboard quick actions target existing admin workspaces only', () => {
   assert.match(controller, /jumpToAdminTarget\(button\.dataset\.adminTarget\)/);
 });
 
-test('admin tool destinations resolve only to existing admin sections or workspaces', () => {
-  const destinations = [...controller.matchAll(/target: '([^']+)'/g)].map(match => match[1]);
-  assert.ok(destinations.length >= 10);
-  for (const target of destinations) assert.match(html, new RegExp(`id="${target}"`), `missing searchable destination ${target}`);
+test('quick-action destinations still resolve to existing admin sections', () => {
   assert.match(controller, /const aliases = \{ enforcement: 'users', verification: 'finance'/);
   assert.match(controller, /target\.scrollIntoView/);
 });
