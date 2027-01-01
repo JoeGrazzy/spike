@@ -113,8 +113,6 @@ function showView(name) {
   }
   state.activeView = name;
   syncOverviewPolling();
-  const workspaceLabel = $('adminWorkspaceLabel');
-  if (workspaceLabel) workspaceLabel.textContent = ({ overview: 'Overview', users: 'People', finance: 'Finance', gifts: 'Gifts & Rewards', moderation: 'Trust & Safety', security: 'Security' })[name] || 'Workspace';
   document.querySelectorAll('[data-view]').forEach((button) => {
     const active = button.dataset.view === name;
     button.classList.toggle('is-active', active);
