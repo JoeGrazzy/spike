@@ -11,16 +11,27 @@ test('Admin Tools entry exists only in the Feed header', () => {
   const entryPages = htmlFiles.filter((name) => /feedAdminEntry|id=["']adminBtn["']|id=["']menuAdmin["']/.test(read(name)));
   assert.deepEqual(entryPages, ['feed.html']);
   const feed = read('feed.html');
-  assert.match(feed, /class="feed-admin-entry" hidden id="feedAdminEntry"/);
+  assert.match(feed, /class="feed-admin-entry" data-admin-access="checking" id="feedAdminEntry"/);
   assert.match(feed, /js\/spike-owner-admin-entry\.js/);
 });
 
 test('Admin Tools visibility requires the exact owner email and active admin profile', () => {
   const source = read('js/spike-owner-admin-entry.js');
+  const feed = read('feed.html');
   assert.match(source, /eletexjoeytex@gmail\.com/);
   assert.match(source, /profile\?\.role === 'admin'/);
-  assert.match(source, /profile\.account_status === 'active'/);
-  assert.match(source, /button\.hidden = true/);
+  assert.match(source, /profile\?\.account_status === 'active'/);
+  assert.match(source, /\? 'active' : 'no-access'/);
+  assert.match(source, /setState\('no-access'\)/);
+  assert.match(source, /setState\('signedout'\)/);
+  assert.match(source, /setState\('unavailable'\)/);
+  assert.match(source, /dataset\.adminAccess/);
+  assert.match(source, /window\.location\.assign\('admin\.html'\)/);
+  const css = read('css/feed-experience-bundle.css');
+  assert.match(css, /data-admin-access=\"active\"/);
+  assert.match(css, /data-admin-access=\"no-access\"/);
+  assert.match(css, /data-admin-access=\"checking\"/);
+  assert.doesNotMatch(feed, /class=\"feed-admin-entry\" hidden/);
 });
 
 test('Admin page and database owner policy retain independent authorization checks', () => {

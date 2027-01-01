@@ -1,4 +1,5 @@
-/* Owner-only Admin Tools entry point. Loaded by feed.html only. */
+/* Smart Admin Shield. Visible only in the Feed header; authorization is always
+   verified against the signed-in identity and the active Supabase profile. */
 import { supabase } from './spike-supabase-client.js';
 
 (() => {
@@ -8,42 +9,104 @@ import { supabase } from './spike-supabase-client.js';
   if (!button) return;
 
   let checkVersion = 0;
-  const hide = () => { button.hidden = true; };
-  const show = () => { button.hidden = false; };
+  let accessState = 'checking';
+  let notice = document.getElementById('feedAdminEntryNotice');
+  if (!notice) {
+    notice = document.createElement('span');
+    notice.id = 'feedAdminEntryNotice';
+    notice.className = 'feed-admin-entry-notice';
+    notice.setAttribute('role', 'status');
+    notice.setAttribute('aria-live', 'polite');
+    notice.hidden = true;
+    button.insertAdjacentElement('afterend', notice);
+  }
 
-  async function refreshOwnerEntry() {
+  const states = {
+    checking: { label: 'Checking administrator access', title: 'Checking Admin access…' },
+    active: { label: 'Admin access active', title: 'Admin Tools — verified owner access' },
+    'no-access': { label: 'No administrator access', title: 'Admin Tools — you do not have administrator access' },
+    unavailable: { label: 'Admin access could not be verified', title: 'Admin Tools — access check unavailable' },
+    signedout: { label: 'Sign in to check Admin access', title: 'Admin Tools — sign in required' }
+  };
+
+  function setState(next) {
+    accessState = next;
+    const details = states[next] || states.unavailable;
+    button.dataset.adminAccess = next;
+    button.setAttribute('aria-label', details.label);
+    button.title = details.title;
+    button.disabled = next === 'checking';
+    button.setAttribute('aria-disabled', String(button.disabled));
+  }
+
+  function announce(message) {
+    notice.textContent = message;
+    notice.hidden = false;
+    window.clearTimeout(announce.timer);
+    announce.timer = window.setTimeout(() => { notice.hidden = true; }, 4200);
+  }
+
+  async function refreshAdminEntry() {
     const version = ++checkVersion;
-    hide();
+    setState('checking');
     try {
       const { data, error } = await supabase.auth.getSession();
+      if (version !== checkVersion) return;
       if (error) throw error;
       const user = data?.session?.user;
-      if (!user || String(user.email || '').trim().toLowerCase() !== OWNER_EMAIL) return;
-
+      if (!user) {
+        setState('signedout');
+        return;
+      }
+      if (String(user.email || '').trim().toLowerCase() !== OWNER_EMAIL) {
+        setState('no-access');
+        return;
+      }
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
         .select('role,account_status')
         .eq('id', user.id)
         .maybeSingle();
-      if (profileError) throw profileError;
       if (version !== checkVersion) return;
-      if (profile?.role === 'admin' && profile.account_status === 'active') show();
+      if (profileError) throw profileError;
+      setState(profile?.role === 'admin' && profile?.account_status === 'active' ? 'active' : 'no-access');
     } catch (error) {
-      hide();
-      console.warn('[SPIKE owner admin entry] Access visibility check failed.', error);
+      if (version !== checkVersion) return;
+      setState('unavailable');
+      console.warn('[SPIKE Admin Shield] Access verification failed.', error);
     }
   }
 
   button.addEventListener('click', () => {
-    if (!button.hidden) window.location.assign('admin.html');
+    if (accessState === 'active') {
+      // admin.html and database policies independently enforce authorization.
+      window.location.assign('admin.html');
+    } else if (accessState === 'no-access') {
+      announce('You do not have administrator access. This area is reserved for the authorized SPIKE owner.');
+    } else if (accessState === 'signedout') {
+      announce('Sign in to SPIKE to check your account access.');
+    } else if (accessState === 'unavailable') {
+      announce('Admin access could not be verified. Please check your connection and try again.');
+      refreshAdminEntry();
+    }
   });
 
-  supabase.auth.onAuthStateChange(() => {
-    hide();
-    // Defer the profile lookup out of the auth callback to avoid holding the
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_OUT') {
+      ++checkVersion;
+      setState('signedout');
+      return;
+    }
+    // Defer profile lookup out of the auth callback to avoid holding the
     // Supabase auth lock while issuing another Supabase request.
-    window.setTimeout(refreshOwnerEntry, 0);
+    window.setTimeout(refreshAdminEntry, 0);
   });
 
-  refreshOwnerEntry();
+  window.addEventListener('focus', refreshAdminEntry);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshAdminEntry();
+  });
+
+  setState('checking');
+  refreshAdminEntry();
 })();

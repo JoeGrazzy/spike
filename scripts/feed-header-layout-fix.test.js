@@ -6,7 +6,7 @@ const root = process.cwd();
 const html = fs.readFileSync(path.join(root, 'feed.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/spike-feed-header-layout-fix.css'), 'utf8');
 test('Feed header layout override is loaded after existing header authorities', () => {
-  const link = '<link rel="stylesheet" href="/css/spike-feed-header-layout-fix.css?v=20270101-feed-header-v2">';
+  const link = '<link rel="stylesheet" href="/css/spike-feed-header-layout-fix.css?v=20270101-feed-header-v3">';
   assert.ok(html.includes(link));
   assert.ok(html.indexOf(link) > html.indexOf('spike-global-header-standard.css'));
 });
