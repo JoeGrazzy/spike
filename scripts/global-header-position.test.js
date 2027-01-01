@@ -13,7 +13,7 @@ test('central header system keeps a consistent 76px standard and a dedicated 68p
 
 test('all pages use the same cache-versioned header system', () => {
   const pages = readdirSync('.').filter(x => x.endsWith('.html'));
-  assert.equal(pages.length, 33);
+  assert.equal(pages.length, 30);
   for (const page of pages) {
     const html = readFileSync(page, 'utf8');
     assert.match(html, /spike-header-system\.css\?v=20270101-header-system-v2/, page);

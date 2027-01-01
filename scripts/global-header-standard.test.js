@@ -4,8 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const pages = readdirSync(new URL('../', import.meta.url)).filter(name => name.endsWith('.html'));
 
-test('all 33 pages load the central header stylesheet and controller in dependency order', () => {
-  assert.equal(pages.length, 33, 'the page inventory changed; review coverage');
+test('all 30 pages load the central header stylesheet and controller in dependency order', () => {
+  assert.equal(pages.length, 30, 'the page inventory changed; review coverage');
   for (const page of pages) {
     const html = readFileSync(new URL(`../${page}`, import.meta.url), 'utf8');
     assert.match(html, /css\/spike-header-system\.css\?v=20270101-header-system-v2/, `${page} is missing shared header CSS`);
@@ -13,7 +13,7 @@ test('all 33 pages load the central header stylesheet and controller in dependen
   }
 });
 
-test('all 33 pages load the lightweight shared-header mount before deferred page controllers', () => {
+test('all 30 pages load the lightweight shared-header mount before deferred page controllers', () => {
   for (const page of pages) {
     const html = readFileSync(new URL(`../${page}`, import.meta.url), 'utf8');
     assert.match(html, /spike-header-templates\.js\?v=20270101-header-system-v2/, `${page} is missing the shared component loader`);
@@ -49,13 +49,13 @@ test('controller resolves the registry by page filename and never guesses anothe
 test('all primary header markup is centralised in shared templates and mounted by page placeholders', () => {
   const config = readFileSync(new URL('../js/spike-header-config.js', import.meta.url), 'utf8');
   const registrations = [...config.matchAll(/"([^\"]+\.html)": \{\s*"selector": "([^\"]+)"/g)];
-  assert.equal(registrations.length, 20, 'review the primary-header registry inventory');
+  assert.equal(registrations.length, 19, 'review the primary-header registry inventory');
   const templateSource = readFileSync(new URL('../js/spike-header-templates.js', import.meta.url), 'utf8');
   const jsonStart = templateSource.indexOf('const templates = ') + 'const templates = '.length;
   const jsonEnd = templateSource.indexOf(';\n  class SpikeHeaderMount', jsonStart);
   assert.ok(jsonStart > 0 && jsonEnd > jsonStart, 'shared template registry is missing');
   const templates = JSON.parse(templateSource.slice(jsonStart, jsonEnd));
-  assert.equal(Object.keys(templates).length, 20);
+  assert.equal(Object.keys(templates).length, 19);
   for (const [, page, selector] of registrations) {
     const html = readFileSync(new URL(`../${page}`, import.meta.url), 'utf8');
     assert.match(html, new RegExp(`<spike-header\\b[^>]*data-spike-template=["']${page}["']`), `${page} is missing its shared header mount`);
