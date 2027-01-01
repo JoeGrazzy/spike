@@ -270,7 +270,7 @@ const metricDetails = {
   total_registered_users: { title:'Total registered users', description:'Every profile currently registered in SPIKE. This is a live exact count from public.profiles, returned through the owner-only statistics RPC.', source:'Source: profiles table · exact count', view:'users', viewLabel:'Open user management' },
   active_users: { title:'Active users', description:'Unique active accounts seen during the last 30 days. Activity is recorded by the authenticated SPIKE heartbeat and excludes suspended or deleted accounts.', source:'Source: private.spike_user_activity · last 30 days', view:'users', viewLabel:'Open user management' },
   online_users: { title:'Online users', description:'Unique active accounts with a heartbeat in the last 90 seconds. Stale sessions automatically stop counting.', source:'Source: private.spike_user_activity · 90-second heartbeat window', view:'users', viewLabel:'Open user management' },
-  new_registrations_today: { title:'New registrations today', description:'Profiles created during today’s Nigeria-time calendar day.', source:'Source: profiles.created_at · Nigeria calendar day', view:'users', viewLabel:'Open user management' },
+  new_registrations_today: { title:'New registrations', description:'Profiles created inside the selected local-time period. Change the registration period selector to inspect another range.', source:'Source: profiles.created_at · local calendar range', view:'users', viewLabel:'Open user management' },
   verified_users: { title:'Verified users', description:'Profiles with the SPIKE verified badge currently active. This is badge status, not an identity-document application count.', source:'Source: profiles.is_verified = true', view:'verification', viewLabel:'Open verification directory' },
   unverified_users: { title:'Unverified users', description:'Profiles without an active SPIKE verified badge.', source:'Source: profiles.is_verified = false', view:'verification', viewLabel:'Open verification directory' },
   suspended_accounts: { title:'Suspended accounts', description:'Profiles whose account_status is suspended. This count does not include deleted accounts.', source:'Source: profiles.account_status = suspended', view:'users', viewLabel:'Open user management' },
@@ -283,12 +283,17 @@ const metricDetails = {
 };
 
 function getOverviewRange() {
-  // SPIKE's registration metric uses the Nigeria calendar day, regardless of device timezone.
+  const period = $('overviewPeriod')?.value || 'today';
+  // SPIKE's reporting calendar is fixed to Nigeria time, regardless of device timezone.
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   const part = (type) => parts.find((item) => item.type === type)?.value;
-  const start = new Date(`${part('year')}-${part('month')}-${part('day')}T00:00:00+01:00`);
-  const end = new Date(start.getTime() + 86400000);
-  return { start: start.toISOString(), end: end.toISOString(), label: 'today' };
+  const today = new Date(`${part('year')}-${part('month')}-${part('day')}T00:00:00+01:00`);
+  const end = new Date(today.getTime() + 86400000);
+  let start = today;
+  if (period === '7d') start = new Date(end.getTime() - 7 * 86400000);
+  if (period === '30d') start = new Date(end.getTime() - 30 * 86400000);
+  if (period === '365d') start = new Date(end.getTime() - 365 * 86400000);
+  return { start: start.toISOString(), end: end.toISOString(), label: period === 'today' ? 'today (Africa/Lagos)' : period === '7d' ? 'last 7 days' : period === '30d' ? 'last 30 days' : 'last 12 months' };
 }
 
 function openMetricDetails(key) {
@@ -315,7 +320,7 @@ async function loadOverview() {
   const refresh = $('adminRefresh');
   if (metrics) metrics.setAttribute('aria-busy', 'true');
   if (refresh) refresh.disabled = true;
-  setStatus('');
+  setStatus('Loading secure platform statistics…');
   try {
     const range = getOverviewRange();
     const todayStart = range.start;
@@ -371,7 +376,8 @@ async function loadOverview() {
       card?.removeAttribute('hidden');
     });
     if (metrics) metrics.setAttribute('aria-busy', 'false');
-    setStatus('');
+    if ($('adminUpdated')) $('adminUpdated').textContent = `Updated ${new Date().toLocaleTimeString()} · ${range.label}`;
+    setStatus('Platform overview refreshed. Unsupported metrics are clearly marked unavailable.');
     return data;
   } catch (error) {
     document.querySelectorAll('#adminMetrics [data-value]').forEach((node) => {
@@ -500,59 +506,7 @@ async function renderUserDetail(user) {
       addAction(user.account_status === 'banned' ? 'Review ban / restore account' : 'Revoke suspension / restore account', (event) => changeAccountStatus('active','Restore account',event.currentTarget));
       if (user.account_status === 'suspended') addAction('Convert suspension to permanent ban', (event) => changeAccountStatus('banned','Permanently ban account',event.currentTarget),'danger-button');
     } else if (user.account_status === 'deletion_pending') {
-      const pending=document.createElement('p'); pending.className='user-hint'; pending.textContent='Deletion review is pending. The account is restricted; no permanent erasure has taken place.'; actions.append(pending);
-      const review=document.createElement('section'); review.className='admin-deletion-review'; review.setAttribute('aria-live','polite');
-      const reviewTitle=document.createElement('strong'); reviewTitle.textContent='Account deletion review'; review.append(reviewTitle);
-      const reviewBody=document.createElement('p'); reviewBody.className='user-hint'; reviewBody.textContent='Loading the latest owner review record…'; review.append(reviewBody);
-      const reviewActions=document.createElement('div'); reviewActions.className='report-detail-actions'; review.append(reviewActions); actions.append(review);
-      try {
-        const {data,error}=await withTimeout(supabase.rpc('spike_admin_get_account_deletion_request',{p_user_id:user.id}));
-        if(error) throw error;
-        const request=data?.request;
-        if(!request){reviewBody.textContent='No deletion request record was returned. Refresh the user directory and investigate before proceeding.';}
-        else {
-          reviewBody.textContent=`Request status: ${String(request.status||'unknown').replaceAll('_',' ')} · Submitted: ${request.created_at?new Date(request.created_at).toLocaleString():'Unknown'} · Reason: ${request.reason||'Not provided'}`;
-          if(request.status==='pending'){
-            const reviewDecision=async(decision,button)=>{
-              const note=await window.spikeDialog.prompt(decision==='approve'?'Approval note (5–500 characters). Approval only authorises the secure-erasure stage; it does not delete the account.':'Cancellation note (5–500 characters). The account will be restored to active status.',{title:decision==='approve'?'Approve secure erasure review':'Cancel deletion review',placeholder:'Enter a clear review note',required:true,confirmText:decision==='approve'?'Approve review':'Cancel review',tone:decision==='approve'?'danger':'success'});
-              if(!note||note.trim().length<5||note.trim().length>500)return;
-              button.disabled=true;
-              try{
-                const {data:result,error:reviewError}=await withTimeout(supabase.rpc('spike_admin_review_account_deletion',{p_request_id:request.id,p_decision:decision,p_note:note.trim()}));
-                if(reviewError)throw reviewError;
-                if(result?.ok!==true)throw new Error('The server did not confirm the deletion review decision.');
-                if(decision==='approve'&&result?.permanent_erasure!==false)throw new Error('Unexpected server response. No completion has been assumed.');
-                setStatus(decision==='approve'?'Review approved. Secure erasure is still pending; the account has NOT been permanently deleted.':'Deletion review cancelled and account restoration requested.');
-                await loadUsers(false); await loadOverview();
-                const refreshed=state.users.find(row=>row.id===user.id); if(refreshed) await renderUserDetail(refreshed);
-              }catch(err){setStatus(err.message||'Could not update deletion review.',true);button.disabled=false;}
-            };
-            const approve=document.createElement('button');approve.type='button';approve.className='admin-refresh danger-button';approve.textContent='Approve secure erasure review';approve.addEventListener('click',()=>reviewDecision('approve',approve));reviewActions.append(approve);
-            const cancel=document.createElement('button');cancel.type='button';cancel.className='admin-refresh';cancel.textContent='Cancel review and restore account';cancel.addEventListener('click',()=>reviewDecision('cancel',cancel));reviewActions.append(cancel);
-          } else if(request.status==='approved_for_erasure'){
-            reviewBody.textContent+=' · Approved for secure erasure review. Physical deletion has NOT occurred.';
-            const preflight=document.createElement('button');preflight.type='button';preflight.className='admin-refresh';preflight.textContent='Check deletion dependencies';
-            preflight.addEventListener('click',async()=>{
-              preflight.disabled=true;reviewBody.textContent='Checking database relationships and Storage ownership…';
-              try{
-                const {data:check,error:checkError}=await withTimeout(supabase.rpc('spike_admin_account_deletion_preflight',{p_request_id:request.id}));
-                if(checkError)throw checkError;
-                if(check?.ok!==true)throw new Error('The server did not confirm the deletion preflight.');
-                reviewBody.textContent=`Preflight complete: ${check.blockers?.length||0} blocking dependencies · ${check.storage_objects||0} owned storage objects. ${check.foreign_key_blockers_clear?'No foreign-key or Storage ownership blockers were found. This does NOT mean the account is safe to erase; unlinked references and retention obligations still require review.':'Resolve the listed dependencies before any erasure can be considered.'}`;
-                const list=document.createElement('ul');list.className='admin-deletion-blockers';
-                (check.blockers||[]).forEach(item=>{const li=document.createElement('li');li.textContent=`${item.schema}.${item.table}.${item.column}: ${item.rows} row(s) — ${item.reason}`;list.append(li);});
-                if(!check.blockers?.length){const li=document.createElement('li');li.textContent='No blocking foreign-key or Storage ownership rows were found. This preflight does not inspect every unlinked data store or retention obligation.';list.append(li);}
-                review.querySelector('.admin-deletion-blockers')?.remove();review.append(list);
-                setStatus('Deletion dependency preflight completed. No account data was deleted.');
-              }catch(err){reviewBody.textContent=`Deletion preflight failed: ${err.message||'Unknown error'}`;setStatus(err.message||'Deletion preflight failed.',true);}
-              finally{preflight.disabled=false;}
-            });
-            reviewActions.append(preflight);
-          } else {
-            reviewBody.textContent+=' · This request is no longer awaiting a decision.';
-          }
-        }
-      }catch(error){reviewBody.textContent=`Could not load deletion review: ${error.message||'Unknown error'}`;}
+      const pending=document.createElement('p'); pending.className='user-hint'; pending.textContent='Deletion is pending. The account is restricted while financial, legal-retention and storage cleanup checks are completed.'; actions.append(pending);
     }
     if (user.account_status !== 'deletion_pending') {
       addAction('Start permanent deletion review', async (event) => {
@@ -1023,7 +977,6 @@ function setPhase14Status(message, isError = false) {
 }
 const naira = value => `₦${Number(value || 0).toLocaleString('en-NG', {minimumFractionDigits:2,maximumFractionDigits:2})}`;
 let phase14Catalog = [];
-let phase14GiftsEnabled = false;
 function resetPhase14GiftForm() {
   ['p14GiftId','p14GiftKey','p14GiftTitle','p14GiftImage','p14GiftCost'].forEach(id => { const n=$(id); if(n)n.value=''; });
   if ($('p14GiftOrder')) $('p14GiftOrder').value='100';
@@ -1048,35 +1001,23 @@ async function loadPhase14Admin() {
   if(error)throw error;if(!data||typeof data!=='object')throw new Error('Invalid owner gift-control response.');
   phase14Catalog=Array.isArray(data.catalog)?data.catalog:[];
   document.querySelectorAll('[data-p14]').forEach(n=>{const key=n.dataset.p14;n.textContent=key.endsWith('_ngn')?naira(data[key]):String(data[key]??'—');});
-  phase14GiftsEnabled = data.gifts_enabled === true;
-  $('phase14GiftState').textContent=phase14GiftsEnabled?'Gifting is ENABLED':'Gifting is PAUSED';
-  const toggle=$('phase14DisableGifts');
-  if(toggle){
-    toggle.disabled=false;
-    toggle.textContent=phase14GiftsEnabled?'Pause gifting':'Enable gifting';
-    toggle.classList.toggle('danger-button',phase14GiftsEnabled);
-    toggle.setAttribute('aria-label',phase14GiftsEnabled?'Pause gift sending':'Enable gift sending');
-  }
+  $('phase14GiftState').textContent=data.gifts_enabled?'Gifting is ENABLED':'Gifting is PAUSED';
+  $('phase14DisableGifts').disabled=!data.gifts_enabled;
   renderPhase14Catalog();setPhase14Status(`Loaded ${phase14Catalog.length} gift items. Withdrawals: ${data.withdrawals_enabled?'enabled':'disabled'}.`);
 }
 async function savePhase14Gift(event) {
   event.preventDefault();const button=$('phase14GiftForm')?.querySelector('[type="submit"]');if(button)button.disabled=true;
   try {
     const args={p_gift_id:$('p14GiftId').value||null,p_gift_key:$('p14GiftKey').value.trim(),p_title:$('p14GiftTitle').value.trim(),p_image_url:$('p14GiftImage').value.trim()||null,p_coin_cost:Number($('p14GiftCost').value),p_is_active:$('p14GiftActive').checked,p_sort_order:Number($('p14GiftOrder').value||100)};
-    const {data,error}=await withTimeout(supabase.rpc('spike_admin_upsert_gift',args),12000);if(error)throw error;if(typeof data!=='string'||!data)throw new Error('The server did not return the saved gift ID.');
+    const {error}=await withTimeout(supabase.rpc('spike_admin_upsert_gift',args),12000);if(error)throw error;
     resetPhase14GiftForm();await loadPhase14Admin();setPhase14Status('Gift saved successfully.');
   } catch(error){setPhase14Status(error.message||'Could not save gift.',true);} finally{if(button)button.disabled=false;}
 }
 async function setPhase14Gifts(enabled) {
   const button=$('phase14DisableGifts');if(button)button.disabled=true;
-  try{
-    const {data,error}=await withTimeout(supabase.rpc('spike_admin_set_gifts_enabled',{p_enabled:enabled}),12000);
-    if(error)throw error;
-    if(data!==enabled)throw new Error('The server did not confirm the requested gifting state.');
-    await loadPhase14Admin();
-    setPhase14Status(enabled?'Gifting enabled.':'Gifting paused.');
-  }catch(error){setPhase14Status(error.message||'Could not change gifting state.',true);}
-  finally{if(button)button.disabled=false;}
+  let saved=false;
+  try{const {error}=await withTimeout(supabase.rpc('spike_admin_set_gifts_enabled',{p_enabled:enabled}),12000);if(error)throw error;await loadPhase14Admin();saved=true;setPhase14Status(enabled?'Gifting enabled.':'Gifting paused.');}
+  catch(error){setPhase14Status(error.message||'Could not change gifting state.',true);}finally{if(button)button.disabled=saved?!enabled:false;}
 }
 
 async function init() {
@@ -1148,14 +1089,7 @@ async function init() {
   $('phase14GiftForm')?.addEventListener('submit', savePhase14Gift);
   $('p14GiftReset')?.addEventListener('click', resetPhase14GiftForm);
   $('phase14Refresh')?.addEventListener('click', () => loadPhase14Admin().catch(e => setPhase14Status(e.message,true)));
-  $('phase14DisableGifts')?.addEventListener('click', async () => {
-    const enabling=!phase14GiftsEnabled;
-    if(enabling){
-      const confirmed=await window.spikeDialog.confirm('Enable gift sending for eligible SPIKE members? Confirm that the gift catalogue and live-room gift flow have been checked.',{title:'Enable gifting',confirmText:'Enable gifting',cancelText:'Keep paused',tone:'success'});
-      if(!confirmed)return;
-    }
-    await setPhase14Gifts(enabling);
-  });
+  $('phase14DisableGifts')?.addEventListener('click', () => setPhase14Gifts(false));
   ['coinOrderFilter','verifiedOrderFilter'].forEach(id => $(id)?.addEventListener('change', () => loadPurchases().catch(e => setPurchaseStatus(e.message, true))));
   $('purchaseSearch')?.addEventListener('input', () => {
     if (state.purchaseSearchTimer) window.clearTimeout(state.purchaseSearchTimer);
@@ -1165,6 +1099,7 @@ async function init() {
     }, 260);
   });
   ['coinOrderList','verifiedOrderList'].forEach(id => $(id)?.addEventListener('click', event => { const button=event.target.closest('[data-purchase-id]'); if (!button) return; const order=purchaseRows.find(x=>x.id===button.dataset.purchaseId); if(order) renderPurchaseDetail(order); }));
+  $('overviewPeriod')?.addEventListener('change', () => loadOverview().catch((e) => setStatus(e.message || 'Could not refresh registration period.', true)));
   $('adminMetrics')?.addEventListener('click', (event) => {
     const card = event.target.closest('[data-metric]');
     if (card) openMetricDetails(card.dataset.metric);
@@ -1206,7 +1141,7 @@ async function init() {
       .catch((e) => setStatus(e.message || 'Refresh failed.', true));
   });
   await withTimeout(loadOverview(), 15000, 'Admin overview timed out. Use Refresh to retry.');
-  setStatus('');
+  setStatus('Connected. Owner-only dashboard, user management, finance, gifts, moderation and security tools are available.');
 }
 
 init().catch((error) => {

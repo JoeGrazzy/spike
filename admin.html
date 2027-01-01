@@ -15,6 +15,11 @@
 <meta name="description" content="SPIKE owner dashboard and user management.">
 <style>body[data-spike-page="admin"] .admin-shell{visibility:visible}.admin-shell #adminMetrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:stretch}.admin-shell #adminMetrics .admin-stat-card{min-width:0;align-items:flex-start}.admin-shell #adminMetrics .admin-stat-note{overflow-wrap:anywhere}.admin-shell #adminMetrics .admin-stat-value{overflow-wrap:anywhere}@media(max-width:700px){.admin-shell #adminMetrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-shell #adminMetrics .admin-stat-card{min-height:100px;gap:7px;padding:9px}.admin-shell #adminMetrics .admin-stat-icon{width:27px;height:27px;flex-basis:27px}.admin-shell #adminMetrics .admin-stat-copy{min-width:0}.admin-shell #adminMetrics .admin-stat-label{font-size:9px}.admin-shell #adminMetrics .admin-stat-value{font-size:17px}.admin-shell #adminMetrics .admin-stat-note{font-size:8px}}@media(max-width:360px){.admin-shell #adminMetrics{grid-template-columns:1fr}}
 
+.admin-overview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.admin-live-indicator{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:10px;font-weight:800}
+.admin-live-indicator:before{content:"";width:7px;height:7px;border-radius:50%;background:#27bd82;box-shadow:0 0 0 4px rgba(39,189,130,.12)}
+.admin-overview-toolbar label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;font-weight:800}
+.admin-overview-toolbar select{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:9px;padding:8px 10px;font:inherit;font-size:11px}
 #adminMetrics .admin-stat-card{position:relative;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
 #adminMetrics .admin-stat-card:after{content:"View details ↗";position:absolute;right:10px;bottom:8px;color:var(--muted);font-size:8px;font-weight:800;opacity:0;transition:opacity .16s ease}
 #adminMetrics .admin-stat-card:hover,#adminMetrics .admin-stat-card:focus-visible{transform:translateY(-2px);border-color:var(--accent,var(--primary));box-shadow:0 8px 22px rgba(0,0,0,.09);outline:none}
@@ -29,9 +34,7 @@
 .admin-dialog-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .admin-dialog-actions button{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--surface2);color:var(--text);font:inherit;font-size:11px;font-weight:850}
 .admin-dialog-close{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--surface2);color:var(--text);font:inherit;font-size:11px;font-weight:850}
-@media(max-width:700px){#adminMetrics .admin-stat-card:after{content:"Details ↗";opacity:.8}}
-.admin-overview-head{align-items:center;margin-top:16px}.admin-overview-refresh{width:34px;min-width:34px;height:34px;padding:0;border-radius:10px;font-size:20px;line-height:1}.admin-status:empty{display:none}
-@media(max-width:700px){.admin-overview-head{margin-top:13px}.admin-overview-refresh{width:36px;min-width:36px;height:36px}}
+@media(max-width:700px){.admin-overview-toolbar{align-items:flex-start}.admin-overview-toolbar label{width:100%;justify-content:space-between}.admin-overview-toolbar select{flex:1;max-width:190px}#adminMetrics .admin-stat-card:after{content:"Details ↗";opacity:.8}}
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script src="js/spike-theme-bootstrap.js"></script>
@@ -78,6 +81,7 @@
 .admin-refresh:focus-visible,.wallet-top a:focus-visible{outline:2px solid var(--accent,var(--primary));outline-offset:3px}
 .admin-status{min-width:0;color:var(--muted);font-size:10px;line-height:1.4}
 .admin-status.is-error{color:#e47777}
+.admin-updated{color:var(--muted);font-size:9px;text-align:right}
 @media(max-width:700px){.wallet-shell{width:calc(100% - 20px);padding-top:10px}.wallet-grid{grid-template-columns:1fr}.wallet-wide{grid-column:auto}.wallet-panel{padding:12px}.wallet-top{align-items:flex-start}.wallet-top h1{font-size:21px}.admin-stat-card{min-height:68px}.admin-stat-value{font-size:19px}.admin-hero{padding:15px;border-radius:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
@@ -171,6 +175,12 @@ body{visibility:hidden}
   <section class="admin-hero wallet-wide" aria-label="Admin overview introduction">
    <span class="admin-kicker">SPIKE · ADMINISTRATION</span><h2>Overview dashboard</h2><p>Your platform at a glance. Live totals are securely loaded from SPIKE.</p>
   </section>
+  <div class="admin-overview-toolbar">
+   <span class="admin-live-indicator">Secure owner statistics · automatic refresh every 60 seconds</span>
+   <label for="overviewPeriod">Registration period
+    <select id="overviewPeriod"><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="365d">Last 12 months</option></select>
+   </label>
+  </div>
   <section class="admin-quick-actions wallet-panel" aria-labelledby="adminQuickActionsTitle">
    <div class="admin-section-head"><h2 id="adminQuickActionsTitle">Quick access</h2><span>Jump directly to an admin workspace</span></div>
    <div class="admin-quick-grid">
@@ -182,7 +192,7 @@ body{visibility:hidden}
     <button type="button" class="admin-quick-action" data-admin-target="viewAudit"><span aria-hidden="true">🛡️</span><span><strong>Review security</strong><small>Owner access and audit</small></span></button>
    </div>
   </section>
-  <div class="admin-section-head admin-overview-head"><h2>Platform overview</h2><button class="admin-refresh admin-overview-refresh" id="adminRefresh" type="button" aria-label="Refresh platform overview" title="Refresh platform overview">↻</button></div>
+  <div class="admin-section-head"><h2>Platform overview</h2><span>13 metrics · verified database sources only</span></div>
   <section class="wallet-grid" id="adminMetrics" aria-label="SPIKE platform statistics" aria-live="polite" aria-busy="true">
    <article class="wallet-panel admin-stat-card" data-metric="total_registered_users" role="button" tabindex="0" aria-label="Open total_registered_users details"><span class="admin-stat-icon">👥</span><span class="admin-stat-copy"><span class="admin-stat-label">Total registered users</span><strong class="admin-stat-value" data-value="total_registered_users">—</strong><small class="admin-stat-note" data-metric-note>Checking backend support…</small></span></article>
    <article class="wallet-panel admin-stat-card" data-metric="active_users" role="button" tabindex="0" aria-label="Open active_users details"><span class="admin-stat-icon">⚡</span><span class="admin-stat-copy"><span class="admin-stat-label">Active users</span><strong class="admin-stat-value" data-value="active_users">—</strong><small class="admin-stat-note" data-metric-note>Checking backend support…</small></span></article>
@@ -362,7 +372,8 @@ body{visibility:hidden}
   </div>
  </section>
  <footer class="admin-controls">
-  <div id="adminStatus" class="admin-status" role="status" aria-live="polite"></div>
+  <div id="adminStatus" class="admin-status" role="status" aria-live="polite">Connecting securely to SPIKE…</div>
+  <div class="admin-footer-actions"><button class="admin-refresh" id="adminRefresh" type="button">🔄 Refresh</button><span id="adminUpdated" class="admin-updated">Not yet updated</span></div>
  </footer>
 </main>
 
@@ -382,7 +393,7 @@ body{visibility:hidden}
   })();
   </script>
   <script src="js/spike-admin-dialogs.js" defer></script>
-  <script type="module" src="js/spike-admin-controller.js?v=20270101-overview-cleanup-v1"></script>
+  <script type="module" src="js/spike-admin-controller.js?v=20261229-hybrid-v1"></script>
   <script type="module" src="js/spike-supabase-guard.js"></script>
 </body>
 </html>
