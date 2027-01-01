@@ -1,4 +1,4 @@
-/* SPIKE GLOBAL HEADER STANDARD V1
+/* SPIKE GLOBAL HEADER STANDARD V2
    One top-edge and safe-area contract for every primary page header.
    Headers stay in document flow (sticky, not fixed) so page content cannot
    slide underneath them. Full-screen camera/media overlays are deliberately
@@ -23,7 +23,12 @@
   body > main.wrap > header.top,
   body > .app > header.top,
   body > header.topbar,
-  body > .app > header.topbar
+  body > .app > header.topbar,
+  body[data-spike-page] .ref-top,
+  body[data-spike-page] .friends-header,
+  body[data-spike-page] .social-top,
+  body[data-spike-page] .room-header,
+  .hc-header
 ) {
   position: sticky !important;
   inset-block-start: 0 !important;
@@ -53,7 +58,12 @@
   body > main.wrap > header.top,
   body > .app > header.top,
   body > header.topbar,
-  body > .app > header.topbar
+  body > .app > header.topbar,
+  body[data-spike-page] .ref-top,
+  body[data-spike-page] .friends-header,
+  body[data-spike-page] .social-top,
+  body[data-spike-page] .room-header,
+  .hc-header
 ) > * {
   min-inline-size: 0;
 }

@@ -9,7 +9,7 @@ test('every SPIKE HTML page loads the shared global header standard', () => {
   assert.equal(pages.length, 30, 'the page inventory changed; review coverage');
   for (const page of pages) {
     const html = readFileSync(new URL(`../${page}`, import.meta.url), 'utf8');
-    assert.match(html, /css\/spike-global-header-standard\.css\?v=20270101-header-v1/, `${page} is missing the shared header stylesheet`);
+    assert.match(html, /css\/spike-global-header-standard\.css\?v=20270101-header-v2/, `${page} is missing the shared header stylesheet`);
   }
 });
 
@@ -21,4 +21,11 @@ test('global header standard uses top-edge sticky flow and safe-area insets with
   assert.doesNotMatch(css, /max\(18px,\s*env\(safe-area-inset-top/);
   assert.match(css, /body > header\.header/);
   assert.match(css, /scanner-top|camera/i);
+});
+
+test('shared header standard covers the additional primary page header variants', () => {
+  const css = readFileSync(new URL('../css/spike-global-header-standard.css', import.meta.url), 'utf8');
+  for (const selector of ['.ref-top', '.friends-header', '.social-top', '.room-header', '.hc-header']) {
+    assert.ok(css.includes(selector), `missing global header coverage for ${selector}`);
+  }
 });
