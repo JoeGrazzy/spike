@@ -120,3 +120,20 @@ test('Muted and Blocked account manager has separate tabs, live account actions,
   assert.match(settingsRuntime, /SPIKEPremiumDialog\.confirm/);
   assert.match(settingsRuntime, /spikeRestrictionsSearch/);
 });
+
+test('Settings command center loads its responsive accessible visual layer and explains sync scope', () => {
+  const settings = read('settings.html');
+  const css = read('css/spike-settings-command-center.css');
+  const runtime = read('js/spike-settings-controller.js');
+  assert.match(settings, /css\/spike-settings-command-center\.css/);
+  assert.match(settings, /settings-welcome/);
+  assert.match(settings, /settings-category-grid/);
+  assert.match(settings, /settings-search-results/);
+  assert.match(css, /body\[data-spike-page="settings"\]/);
+  assert.match(css, /@media \(max-width:640px\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /forced-colors:active/);
+  assert.match(css, /:focus-visible/);
+  assert.match(settings, /Alert choices sync to your SPIKE account; push delivery is enabled separately on each device\./);
+  assert.match(runtime, /Account privacy and notification choices sync to SPIKE; appearance, sound and Feed preferences stay on this device\./);
+});

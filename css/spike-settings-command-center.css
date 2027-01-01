@@ -1,0 +1,152 @@
+/* SPIKE Settings command center v5. Page-scoped visual owner, loaded last in settings.html. */
+body[data-spike-page="settings"] .wrap {
+  width: min(100%, 960px);
+  padding: clamp(12px, 2.6vw, 24px) clamp(12px, 3vw, 24px) calc(36px + env(safe-area-inset-bottom));
+}
+body[data-spike-page="settings"] .settings-home { display: grid; gap: 14px; margin: 8px 0 24px; }
+body[data-spike-page="settings"] .settings-welcome {
+  min-height: 132px;
+  padding: clamp(19px, 4vw, 30px);
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--spike-accent) 19%, transparent), transparent 38%),
+    linear-gradient(132deg, color-mix(in srgb, var(--spike-surface-2) 86%, var(--spike-accent) 14%), var(--spike-surface) 62%, color-mix(in srgb, var(--spike-surface) 88%, var(--spike-accent-2) 12%));
+  box-shadow: 0 18px 48px color-mix(in srgb, var(--spike-bg) 52%, transparent), inset 0 1px color-mix(in srgb, var(--spike-text) 8%, transparent);
+}
+body[data-spike-page="settings"] .settings-welcome h2 { font-size: clamp(25px, 5vw, 34px); letter-spacing: -.055em; }
+body[data-spike-page="settings"] .settings-welcome p { max-width: 48ch; font-size: 13px; }
+body[data-spike-page="settings"] .settings-mark {
+  width: 62px; height: 62px; flex-basis: 62px; border-radius: 19px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--spike-accent) 25%, var(--spike-surface)), var(--spike-surface-2));
+  border-color: color-mix(in srgb, var(--spike-accent) 40%, var(--spike-line));
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--spike-glow) 75%, transparent), inset 0 1px color-mix(in srgb, var(--spike-text) 15%, transparent);
+}
+body[data-spike-page="settings"] .settings-mark-core {
+  width: 38px; height: 38px; border-radius: 13px;
+  border-color: color-mix(in srgb, var(--spike-accent-2) 56%, var(--spike-line));
+  color: var(--spike-text); text-shadow: 0 0 16px var(--spike-glow);
+}
+body[data-spike-page="settings"] .settings-search {
+  height: 54px; margin: 0; padding-inline: 16px; border-radius: 17px;
+  background: color-mix(in srgb, var(--spike-surface) 93%, transparent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--spike-bg) 38%, transparent);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+body[data-spike-page="settings"] .settings-search:focus-within {
+  transform: translateY(-1px); border-color: var(--spike-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--spike-accent) 14%, transparent), 0 14px 32px color-mix(in srgb, var(--spike-bg) 42%, transparent);
+}
+body[data-spike-page="settings"] .settings-search input { font-size: 14px; }
+body[data-spike-page="settings"] .settings-overview {
+  margin: 0; padding: 14px 16px; border-radius: 17px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--spike-surface-2) 68%, transparent), color-mix(in srgb, var(--spike-surface) 92%, transparent));
+  box-shadow: inset 0 1px color-mix(in srgb, var(--spike-text) 5%, transparent);
+}
+body[data-spike-page="settings"] .settings-overview .summary { gap: 8px; }
+body[data-spike-page="settings"] .settings-overview .pill {
+  min-height: 30px; padding: 6px 10px; border-color: color-mix(in srgb, var(--spike-line) 82%, transparent);
+  background: color-mix(in srgb, var(--spike-surface-3) 75%, transparent); font-size: 10px;
+}
+body[data-spike-page="settings"] .settings-category-heading { margin: 4px 2px 0; }
+body[data-spike-page="settings"] .settings-category-grid { gap: 11px; }
+body[data-spike-page="settings"] .settings-category {
+  min-height: 84px; padding: 14px; border-radius: 18px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--spike-surface) 92%, var(--spike-accent) 8%), var(--spike-surface-2));
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--spike-bg) 32%, transparent), inset 0 1px color-mix(in srgb, var(--spike-text) 5%, transparent);
+  transition: transform .18s cubic-bezier(.2,.75,.25,1), border-color .18s ease, box-shadow .18s ease;
+}
+body[data-spike-page="settings"] .settings-category:hover {
+  transform: translateY(-2px); border-color: color-mix(in srgb, var(--spike-accent) 52%, var(--spike-line));
+  box-shadow: 0 14px 30px color-mix(in srgb, var(--spike-glow) 48%, transparent), inset 0 1px color-mix(in srgb, var(--spike-text) 8%, transparent);
+}
+body[data-spike-page="settings"] .category-icon {
+  width: 42px; height: 42px; flex-basis: 42px; border-radius: 14px;
+  background: color-mix(in srgb, var(--spike-accent) 14%, var(--spike-surface));
+  box-shadow: inset 0 1px color-mix(in srgb, var(--spike-text) 8%, transparent);
+}
+body[data-spike-page="settings"] .category-copy strong { font-size: 13px; }
+body[data-spike-page="settings"] .category-copy small { font-size: 11px; line-height: 1.42; }
+body[data-spike-page="settings"] .settings-detail-head { gap: 16px; margin: 5px 0 18px; padding: 14px 0 18px; }
+body[data-spike-page="settings"] .settings-detail-head h2 { font-size: clamp(23px, 4vw, 30px); }
+body[data-spike-page="settings"] .settings-detail-head p { font-size: 12px; }
+body[data-spike-page="settings"] .settings-home-back {
+  width: 46px; height: 46px; flex-basis: 46px; border-radius: 15px; background: var(--spike-surface-2);
+  transition: transform .16s ease, border-color .16s ease;
+}
+body[data-spike-page="settings"] .settings-home-back:hover { transform: translateX(-2px); border-color: var(--spike-accent); }
+body[data-spike-page="settings"] .settings-pages .card {
+  margin: 0 0 14px; padding: 8px; border-radius: 20px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--spike-surface) 96%, var(--spike-accent) 4%), var(--spike-surface));
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--spike-bg) 42%, transparent), inset 0 1px color-mix(in srgb, var(--spike-text) 5%, transparent);
+}
+body[data-spike-page="settings"] .settings-pages .section { padding: 16px 16px 12px; font-size: 10px; line-height: 1.45; letter-spacing: .13em; }
+body[data-spike-page="settings"] .settings-pages .section small { max-width: 56ch; font-size: 11px; line-height: 1.45; letter-spacing: 0; }
+body[data-spike-page="settings"] .settings-pages .row {
+  min-height: 68px; padding: 14px 16px; gap: 18px; border-color: color-mix(in srgb, var(--spike-line) 76%, transparent);
+  border-radius: 13px; transition: background .16s ease, border-color .16s ease;
+}
+body[data-spike-page="settings"] .settings-pages .row:hover { background: color-mix(in srgb, var(--spike-accent) 4%, transparent); }
+body[data-spike-page="settings"] .settings-pages .row strong { font-size: 13px; line-height: 1.35; }
+body[data-spike-page="settings"] .settings-pages .row small { max-width: 62ch; font-size: 11px; line-height: 1.5; }
+body[data-spike-page="settings"] .settings-pages .control { min-height: 44px; border-radius: 12px; }
+body[data-spike-page="settings"] .settings-pages .btn { min-height: 42px; border-radius: 12px; font-size: 12px; }
+body[data-spike-page="settings"] .settings-pages .switch { box-shadow: inset 0 1px 3px rgba(0,0,0,.2), 0 3px 8px color-mix(in srgb, var(--spike-bg) 35%, transparent); }
+body[data-spike-page="settings"] .notif-grid { gap: 0 8px; padding: 0 8px 8px; }
+body[data-spike-page="settings"] .notif-grid .row {
+  min-height: 64px; padding: 11px 12px; border: 1px solid color-mix(in srgb, var(--spike-line) 74%, transparent);
+  border-radius: 13px; margin: 4px 0; background: color-mix(in srgb, var(--spike-surface-2) 42%, transparent);
+}
+body[data-spike-page="settings"] .notif-grid .row:nth-child(odd) { border-right: 1px solid color-mix(in srgb, var(--spike-line) 74%, transparent); }
+body[data-spike-page="settings"] .settings-search-results {
+  padding: 8px; border-radius: 17px; background: color-mix(in srgb, var(--spike-surface) 96%, transparent);
+  backdrop-filter: blur(18px);
+}
+body[data-spike-page="settings"] .settings-search-results button {
+  min-height: 58px; padding: 11px 13px; border: 1px solid transparent; border-radius: 12px;
+  transition: background .16s ease, border-color .16s ease;
+}
+body[data-spike-page="settings"] .settings-search-results button:hover,
+body[data-spike-page="settings"] .settings-search-results button:focus-visible {
+  border-color: color-mix(in srgb, var(--spike-accent) 26%, var(--spike-line)); outline: 2px solid var(--spike-focus); outline-offset: 1px;
+}
+body[data-spike-page="settings"] .settings-savebar {
+  margin-top: 16px; padding: 13px 15px calc(13px + env(safe-area-inset-bottom)); border-radius: 18px;
+  background: color-mix(in srgb, var(--spike-surface) 94%, transparent);
+  box-shadow: 0 -10px 30px color-mix(in srgb, var(--spike-bg) 38%, transparent), 0 8px 26px color-mix(in srgb, var(--spike-bg) 24%, transparent);
+}
+body[data-spike-page="settings"] .settings-save-status { font-size: 11px; }
+body[data-spike-page="settings"] .settings-save-button { min-height: 44px; min-width: 142px; }
+@media (hover:hover) and (pointer:fine) {
+  body[data-spike-page="settings"] .settings-category:active { transform: translateY(0) scale(.99); }
+}
+@media (max-width:640px) {
+  body[data-spike-page="settings"] .settings-home { gap: 11px; }
+  body[data-spike-page="settings"] .settings-welcome { min-height: 118px; padding: 18px; border-radius: 20px; }
+  body[data-spike-page="settings"] .settings-mark { width: 52px; height: 52px; flex-basis: 52px; }
+  body[data-spike-page="settings"] .settings-mark-core { width: 34px; height: 34px; }
+  body[data-spike-page="settings"] .settings-category-grid { grid-template-columns: 1fr; gap: 8px; }
+  body[data-spike-page="settings"] .settings-category { min-height: 72px; padding: 12px 14px; }
+  body[data-spike-page="settings"] .settings-pages .row { gap: 12px; padding: 12px 13px; }
+  body[data-spike-page="settings"] .notif-grid { grid-template-columns: 1fr; padding-inline: 6px; }
+  body[data-spike-page="settings"] .notif-grid .row:nth-child(odd) { border-right: 1px solid color-mix(in srgb, var(--spike-line) 74%, transparent); }
+  body[data-spike-page="settings"] .settings-pages .section { align-items: flex-start; flex-direction: column; }
+  body[data-spike-page="settings"] .settings-savebar { gap: 10px; }
+  body[data-spike-page="settings"] .settings-save-button { min-width: 120px; }
+}
+@media (max-width:420px) {
+  body[data-spike-page="settings"] .settings-savebar { align-items: stretch; flex-direction: column; }
+  body[data-spike-page="settings"] .settings-save-button { width: 100%; }
+  body[data-spike-page="settings"] .settings-search kbd { display: none; }
+  body[data-spike-page="settings"] .settings-pages .row { gap: 10px; }
+  body[data-spike-page="settings"] .settings-pages .row > .switch { margin-left: auto; }
+}
+@media (prefers-reduced-motion:reduce) {
+  body[data-spike-page="settings"] .settings-search,
+  body[data-spike-page="settings"] .settings-category,
+  body[data-spike-page="settings"] .settings-home-back,
+  body[data-spike-page="settings"] .settings-search-results button { transition: none !important; transform: none !important; }
+}
+@media (forced-colors:active) {
+  body[data-spike-page="settings"] .settings-category,
+  body[data-spike-page="settings"] .settings-pages .card,
+  body[data-spike-page="settings"] .settings-savebar { border: 1px solid CanvasText; }
+}

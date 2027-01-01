@@ -73,7 +73,7 @@
           const setupPrivacy=$('setupPrivacy');if(setupPrivacy)setupPrivacy.textContent=`Profile: ${privacy.is_private?'Private':'Public'}`;
           const setupPresence=$('setupPresence');if(setupPresence)setupPresence.textContent=privacy.presence_visible?'Online':'Hidden';
           button.dataset.dirty='false';button.innerHTML='Saved <span aria-hidden="true">✓</span>';savebar?.classList.remove('is-dirty');
-          say('Saved. Account privacy syncs to SPIKE; feed and alert preferences stay on this device.');
+          say('Saved. Account privacy and notification choices sync to SPIKE; appearance, sound and Feed preferences stay on this device.');
           window.dispatchEvent(new CustomEvent('spike:settings-saved',{detail:{userId:session.user.id}}));
         }catch(err){restoreLocal(before);say(err.message||'Settings could not be saved.',true)}finally{button.disabled=false;}
       });
@@ -104,7 +104,7 @@
           report(/current.?password|password.*incorrect|invalid.*credentials/i.test(message)?'Your current password was not accepted. Check it and try again.':message,true);
         }finally{button.disabled=false;button.textContent='Update password';}
       });
-      say('Settings loaded. Account privacy syncs to SPIKE; feed and alert preferences stay on this device.');
+      say('Settings loaded. Account privacy and notification choices sync to SPIKE; appearance, sound and Feed preferences stay on this device.');
     }catch(err){console.error('[SPIKE Settings]',err);say(err.message||'Settings could not load.',true);}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else void boot();
