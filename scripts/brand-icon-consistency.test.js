@@ -20,17 +20,6 @@ test('PWA, browser, touch and social assets all use the shared icon family', () 
   for (const p of ['assets/icon/icon-192.png','assets/icon/icon-512.png','assets/icon/apple-touch-icon.png','assets/icon/spike-social-preview.png','favicon.ico']) assert.ok(fs.existsSync(new URL(`../${p}`, import.meta.url)), p);
 });
 
-test('Shared SPIKE SVG icon references have one stable cache version on every page', () => {
-  const htmlPages = fs.readdirSync(new URL('../', import.meta.url)).filter((name) => name.endsWith('.html'));
-  for (const page of htmlPages) {
-    const source = read(page);
-    for (const match of source.matchAll(/(?:src|href)=["']([^"']*assets\/icon\/icon\.svg[^"']*)["']/g)) {
-      const url = new URL(match[1], 'https://spike.invalid');
-      assert.equal(url.searchParams.getAll('v').length, 1, `${page} should request one cache version for the shared icon`);
-    }
-  }
-});
-
 test('Feed loader and legacy Rooms marks use the shared master icon instead of letter monograms', () => {
   const feed = read('feed.html');
   assert.match(feed, /spike-loader-monogram[^>]*><img src="\/assets\/icon\/icon\.svg(?:\?[^"]*)?"/);

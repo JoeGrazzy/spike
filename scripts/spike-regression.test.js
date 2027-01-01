@@ -139,7 +139,7 @@ test('settings search can open a matching individual setting, not only a categor
 
 test('settings explain save scope and unsupported controls remain disabled', () => {
   const controller = read('js/spike-settings-controller.js');
-  assert.match(controller, /Account privacy and notification choices sync to SPIKE; appearance, sound and Feed preferences stay on this device/);
+  assert.match(controller, /Account privacy syncs to SPIKE; feed and alert preferences stay on this device/);
   assert.match(controller, /Unavailable for now/);
   assert.match(controller, /You have unsaved changes/);
 });
