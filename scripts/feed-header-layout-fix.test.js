@@ -6,11 +6,13 @@ const root = process.cwd();
 const html = fs.readFileSync(path.join(root, 'feed.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/spike-feed-header-layout-fix.css'), 'utf8');
 test('Feed header layout override is loaded after existing header authorities', () => {
-  const link = '<link rel="stylesheet" href="/css/spike-feed-header-layout-fix.css?v=20270101-feed-header-v1">';
+  const link = '<link rel="stylesheet" href="/css/spike-feed-header-layout-fix.css?v=20270101-feed-header-v2">';
   assert.ok(html.includes(link));
   assert.ok(html.indexOf(link) > html.indexOf('spike-global-header-standard.css'));
 });
 test('Feed header stays flush, single-row, unclipped and keeps all existing controls', () => {
+  assert.match(css, /position:\s*fixed\s*!important/);
+  assert.match(css, /transform:\s*none\s*!important/);
   assert.match(css, /top:\s*0\s*!important/);
   assert.match(css, /margin-block-start:\s*0\s*!important/);
   assert.match(css, /padding-top:\s*0\s*!important/);
