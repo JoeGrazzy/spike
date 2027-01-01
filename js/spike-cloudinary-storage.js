@@ -38,8 +38,13 @@
     if (file.size > max) throw new Error(`File is too large. Maximum size is ${Math.round(max / 1024 / 1024)} MB.`);
 
     const folderPart = String(options.folder || 'media').toLowerCase().replace(/[^a-z0-9/_-]/g, '').replace(/^\/+|\/+$/g, '');
-    const userPart = String(options.userId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
-    const folder = `spike/${folderPart || 'media'}${userPart ? `/${userPart}` : ''}`;
+    const userPart = String(options.userId || '').trim().toLowerCase();
+    // Every SPIKE Cloudinary upload must be attributable to one authenticated
+    // Supabase user. Do not silently fall back to a shared, unowned folder.
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(userPart)) {
+      throw new Error('A valid signed-in user ID is required for media uploads.');
+    }
+    const folder = `spike/${folderPart || 'media'}/${userPart}`;
     const body = new FormData();
     body.append('file', file);
     body.append('upload_preset', CONFIG.uploadPreset);
@@ -57,7 +62,11 @@
       url: result.secure_url,
       secure_url: result.secure_url,
       public_id: result.public_id,
+      asset_id: result.asset_id || null,
       resource_type: result.resource_type,
+      version: result.version || null,
+      created_at: result.created_at || null,
+      folder: result.folder || folder,
       format: result.format || null,
       bytes: Number(result.bytes || file.size),
       width: result.width || null,

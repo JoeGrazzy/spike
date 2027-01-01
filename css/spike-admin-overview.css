@@ -1,0 +1,20 @@
+/* Admin overview metrics and accessible metric-dialog presentation. */
+body[data-spike-page="admin"] .admin-shell{visibility:visible}.admin-shell #adminMetrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:stretch}.admin-shell #adminMetrics .admin-stat-card{min-width:0;align-items:flex-start}.admin-shell #adminMetrics .admin-stat-note{overflow-wrap:anywhere}.admin-shell #adminMetrics .admin-stat-value{overflow-wrap:anywhere}@media(max-width:700px){.admin-shell #adminMetrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-shell #adminMetrics .admin-stat-card{min-height:100px;gap:7px;padding:9px}.admin-shell #adminMetrics .admin-stat-icon{width:27px;height:27px;flex-basis:27px}.admin-shell #adminMetrics .admin-stat-copy{min-width:0}.admin-shell #adminMetrics .admin-stat-label{font-size:9px}.admin-shell #adminMetrics .admin-stat-value{font-size:17px}.admin-shell #adminMetrics .admin-stat-note{font-size:8px}}@media(max-width:360px){.admin-shell #adminMetrics{grid-template-columns:1fr}}
+
+#adminMetrics .admin-stat-card{position:relative;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+#adminMetrics .admin-stat-card:after{content:"View details ↗";position:absolute;right:10px;bottom:8px;color:var(--muted);font-size:8px;font-weight:800;opacity:0;transition:opacity .16s ease}
+#adminMetrics .admin-stat-card:hover,#adminMetrics .admin-stat-card:focus-visible{transform:translateY(-2px);border-color:var(--accent,var(--primary));box-shadow:0 8px 22px rgba(0,0,0,.09);outline:none}
+#adminMetrics .admin-stat-card:hover:after,#adminMetrics .admin-stat-card:focus-visible:after{opacity:1}
+.admin-metric-dialog{width:min(520px,calc(100% - 24px));max-height:min(78vh,680px);padding:0;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 24px 80px rgba(0,0,0,.38)}
+.admin-metric-dialog::backdrop{background:rgba(1,8,7,.72);backdrop-filter:blur(5px)}
+.admin-metric-dialog-inner{padding:18px}
+.admin-metric-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.admin-metric-dialog-head h3{margin:0;font-size:17px;letter-spacing:-.03em}
+.admin-metric-dialog-value{display:block;margin:14px 0 6px;font-size:34px;font-weight:950;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.admin-metric-dialog p{color:var(--muted);font-size:12px;line-height:1.55}
+.admin-dialog-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.admin-dialog-actions button{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--surface2);color:var(--text);font:inherit;font-size:11px;font-weight:850}
+.admin-dialog-close{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--surface2);color:var(--text);font:inherit;font-size:11px;font-weight:850}
+@media(max-width:700px){#adminMetrics .admin-stat-card:after{content:"Details ↗";opacity:.8}}
+.admin-overview-head{align-items:center;margin-top:16px}.admin-overview-refresh{width:34px;min-width:34px;height:34px;padding:0;border-radius:10px;font-size:20px;line-height:1}.admin-status:empty{display:none}
+@media(max-width:700px){.admin-overview-head{margin-top:13px}.admin-overview-refresh{width:36px;min-width:36px;height:36px}}

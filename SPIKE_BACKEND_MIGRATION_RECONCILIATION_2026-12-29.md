@@ -100,3 +100,32 @@ A read-only catalog query compared the effects implied by the local-only migrati
 **Important migration hazard:** local-only `20261228120000_spike_remove_calling_permanently.sql` uses `p.proname ilike '%call%'` when dropping functions. That pattern also matches the substring `call` inside `caller`, so it would match the three legitimate presence functions listed above. This local migration must **not** be applied as written. The live schema already lacks the call-session table and has only the three caller-presence functions under that broad name filter; do not infer that dropping them is safe. Recover and compare the original live `20261228192718_remove_calling_backend_safely` SQL before deciding whether the local historical file should be quarantined, superseded, or repaired in a separately reviewed migration. Do not edit migration history or mark versions applied as a shortcut.
 
 This catalog check is read-only and does not prove every effect of the six missing remote migrations. It narrows the specific risk above and leaves the migration-history mismatch open.
+
+## 1 January 2027 — migration safety cleanup and Storage helper privilege fix
+
+### Migration source handling
+
+Four local-only/pending SQL sources were moved out of `supabase/migrations/` into `supabase/migrations-unapplied-review/`. This prevents ordinary Supabase CLI migration discovery from treating them as pending production work:
+
+- `20261124110000`: its notification allowlist effect is already present live, but the version is not in the live ledger.
+- `20261228120000`: unsafe broad calling cleanup; `%call%` also matches `*_caller` presence functions.
+- `20261228160000`: local-only search-path hardening whose intended catalog invariant is already satisfied live.
+- `20270101180000`: account-deletion preflight, intentionally not applied.
+
+The active migration directory now contains only the 103 previously shared migration sources plus the newly applied Storage least-privilege migration. Six live-applied historical sources remain missing locally and are still documented as unresolved. A machine-readable production baseline and `scripts/migration-safety.js` now check that active migration sources match the reviewed set. The deploy script runs project validation and this preflight before Wrangler deployment.
+
+### Live Storage helper privilege correction
+
+Live catalog inspection found that the three `private.*_path` helper functions used by authenticated Storage read policies inherited `EXECUTE` from `PUBLIC`, making `has_function_privilege('anon', ...)` true. Although the schema is not intended as a client-facing API, this was unnecessary privilege.
+
+Applied migration `20270101182130_spike_storage_private_helper_execute_least_privilege_v1` revokes inherited `PUBLIC` execution on:
+
+- `private.can_view_conversation_path(text)`
+- `private.can_view_post_media_path(text)`
+- `private.can_view_room_path(text)`
+
+It explicitly preserves `authenticated` execution and verifies both role outcomes inside the migration. Post-application live catalog verification confirmed all three helpers report `anon_execute=false` and `authenticated_execute=true`. Their fixed search paths and the Storage RLS policy definitions were not changed. Owner/MFA logic was not altered.
+
+### Verification boundary
+
+This is a narrow privilege correction, not a complete authenticated end-to-end upload/download test. No Storage objects, user records, or migration history rows were manually changed. The migration was applied through the Supabase migration mechanism and is now represented by its exact local SQL source.

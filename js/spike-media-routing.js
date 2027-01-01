@@ -14,6 +14,7 @@
   ]);
 
   const client = () => window.SPIKE_SUPABASE || window.db;
+  const isUuid = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ''));
   const safeName = (name) => String(name || 'attachment').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^\.+/, '').slice(-120) || 'attachment';
   const uuid = () => (window.crypto?.randomUUID ? window.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
   const MIME_BY_EXTENSION = { jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp', avif:'image/avif', mp4:'video/mp4', mp3:'audio/mpeg', m4a:'audio/mp4', webm:'audio/webm', ogg:'audio/ogg', opus:'audio/ogg', zip:'application/zip', rar:'application/vnd.rar', '7z':'application/x-7z-compressed', pdf:'application/pdf', txt:'text/plain', csv:'text/csv', json:'application/json', doc:'application/msword', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls:'application/vnd.ms-excel', xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ppt:'application/vnd.ms-powerpoint', pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation' };
@@ -38,9 +39,11 @@
     if (file.size > MAX_PRIVATE_BYTES) throw new Error('Private attachments must be 50 MB or smaller.');
     const mime = mimeFor(file);
     if (!PRIVATE_MIME_TYPES.has(mime)) throw new Error('This file type is not enabled for private attachments.');
-    if (!userId || !conversationId) throw new Error('A signed-in user and conversation are required.');
+    if (!isUuid(userId) || !isUuid(conversationId)) throw new Error('A valid signed-in user and conversation are required.');
     if (bucket !== 'chat-attachments') throw new Error('This upload route is reserved for private chat attachments.');
-    const path = `${userId}/${conversationId}/${uuid()}-${safeName(file.name)}`;
+    const user = await currentUser();
+    if (user.id !== userId) throw new Error('Your session does not own this upload. Refresh and try again.');
+    const path = `${user.id}/${conversationId}/${uuid()}-${safeName(file.name)}`;
     const { data, error } = await db.storage.from(bucket).upload(path, file, {
       contentType: mime,
       cacheControl: '3600',
@@ -52,15 +55,29 @@
 
   async function createPrivateUrl(path, { bucket = 'chat-attachments', expiresIn = 300 } = {}) {
     const db = client();
-    if (!db || !path) throw new Error('A private attachment path is required.');
-    const { data, error } = await db.storage.from(bucket).createSignedUrl(path, expiresIn);
+    if (!db) throw new Error('SPIKE database connection is not ready.');
+    if (bucket !== 'chat-attachments') throw new Error('Signed URLs are restricted to private chat attachments.');
+    const normalizedPath = String(path || '').replace(/^\/+|\/+$/g, '');
+    const segments = normalizedPath.split('/');
+    if (segments.length !== 3 || !isUuid(segments[0]) || !isUuid(segments[1]) || !segments[2] || segments[2] === '.' || segments[2] === '..' || /[\\\u0000-\u001f]/.test(segments[2])) {
+      throw new Error('A valid private chat attachment path is required.');
+    }
+    const ttl = Number(expiresIn);
+    if (!Number.isInteger(ttl) || ttl < 60 || ttl > 600) throw new Error('Private attachment links must expire within 60 to 600 seconds.');
+    // Confirm a live identity; Storage RLS remains the authority for conversation access.
+    await currentUser();
+    const { data, error } = await db.storage.from(bucket).createSignedUrl(normalizedPath, ttl);
     if (error) throw error;
+    if (!data?.signedUrl) throw new Error('Could not create a private attachment link.');
     return data.signedUrl;
   }
 
   async function uploadPublic(file, { userId, folder = 'post-media' } = {}) {
     if (!window.SPIKE_CLOUDINARY) throw new Error('Cloudinary media service is not ready.');
-    return window.SPIKE_CLOUDINARY.upload(file, { userId, folder });
+    if (!isUuid(userId)) throw new Error('A valid signed-in user is required for public media uploads.');
+    const user = await currentUser();
+    if (user.id !== userId) throw new Error('Your session does not own this upload. Refresh and try again.');
+    return window.SPIKE_CLOUDINARY.upload(file, { userId: user.id, folder });
   }
 
   window.SPIKE_MEDIA = Object.freeze({ uploadPublic, uploadPrivate, createPrivateUrl, typeFor });

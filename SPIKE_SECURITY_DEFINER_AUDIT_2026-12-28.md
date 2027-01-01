@@ -39,3 +39,8 @@ This is a source/catalog audit and a prepared migration, not a production patch.
 - After applying the migration in staging, verify all 95 app `SECURITY DEFINER` routines have explicit `pg_temp` last.
 - Exercise owner and non-owner accounts against admin RPCs in a staging environment.
 - Keep password-leak protection and the broader Security Advisor findings as separate platform-hardening tasks.
+
+
+## Later production verification — 1 January 2027
+
+The original local-only migration source is retained under `supabase/migrations-unapplied-review/` because its version is absent from the live migration ledger. The live catalog has since been independently verified to satisfy the pinned `pg_catalog`-first, `pg_temp`-last invariant. Do not replay the archived migration to repair history. A separate live migration, `20270101182130_spike_storage_private_helper_execute_least_privilege_v1`, removed inherited PUBLIC execution from three private Storage path helpers while preserving authenticated execution.

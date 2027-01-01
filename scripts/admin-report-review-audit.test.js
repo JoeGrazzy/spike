@@ -34,7 +34,7 @@ test('Central owner authorization also enforces opt-in MFA for every admin RPC',
 });
 
 const repairMigration = await readFile(new URL('../supabase/migrations/20261229182757_spike_security_definer_search_path_repair_v2.sql', import.meta.url), 'utf8');
-const hardeningBaseline = await readFile(new URL('../supabase/migrations/20261228160000_spike_security_definer_search_path_hardening.sql', import.meta.url), 'utf8');
+const hardeningBaseline = await readFile(new URL('../supabase/migrations-unapplied-review/20261228160000_spike_security_definer_search_path_hardening.sql', import.meta.url), 'utf8');
 
 test('SECURITY DEFINER search paths quote schema identifiers individually and pin pg_temp last', () => {
   assert.match(repairMigration, /format\('%I',btrim\(v_item\)\)/);

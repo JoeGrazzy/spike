@@ -20,7 +20,7 @@ test('Backend migration drift is documented with exact remote-only and local-onl
   assert.match(report, /Leaked-password protection remains disabled \*\*by explicit user instruction\*\*/);
 });
 
-const unsafeLocalCallingMigration = await readFile(new URL('../supabase/migrations/20261228120000_spike_remove_calling_permanently.sql', import.meta.url), 'utf8');
+const unsafeLocalCallingMigration = await readFile(new URL('../supabase/migrations-unapplied-review/20261228120000_spike_remove_calling_permanently.sql', import.meta.url), 'utf8');
 
 test('Unreconciled local calling migration is explicitly blocked because its wildcard also matches caller presence functions', () => {
   assert.match(unsafeLocalCallingMigration, /p\.proname ilike '%call%'/);

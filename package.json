@@ -5,9 +5,10 @@
   "description": "SPIKE social platform \u2014 Cloudflare Workers static assets",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "deploy": "npm run check && npm run db:preflight && wrangler deploy",
     "check": "node scripts/validate-project.js",
-    "test": "node --test scripts/*.test.js && node tests/messages-pages-smoke.mjs"
+    "test": "node --test --test-concurrency=1 scripts/*.test.js && node tests/messages-pages-smoke.mjs",
+    "db:preflight": "node scripts/migration-safety.js"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
