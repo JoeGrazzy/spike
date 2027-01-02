@@ -10,11 +10,12 @@ const detail = controller.slice(detailStart, detailEnd > detailStart ? detailEnd
 test('owner account is excluded from all destructive account controls in the detail view', () => {
   assert.match(detail, /const isSelectedOwnerAccount\s*=\s*String\(user\.id[\s\S]*?String\(state\.user\?\.id/);
   assert.match(detail, /if\s*\(isOwner\s*&&\s*!isSelectedOwnerAccount\)/);
-  assert.match(detail, /Start permanent deletion review/);
-  assert.ok(detail.indexOf('if (isOwner && !isSelectedOwnerAccount)') < detail.indexOf('Start permanent deletion review'));
+  assert.match(detail, /Delete user permanently/);
+  assert.ok(detail.indexOf('if (isOwner && !isSelectedOwnerAccount)') < detail.indexOf('Delete user permanently'));
 });
 
-test('a pending deletion cannot be submitted again from the user detail actions', () => {
-  assert.match(detail, /if \(user\.account_status === 'deletion_pending'\)[\s\S]*?Deletion is pending/);
-  assert.match(detail, /if \(user\.account_status !== 'deletion_pending'\)[\s\S]*?Start permanent deletion review/);
+test('every non-owner account can use immediate delete without entering a pending or review state', () => {
+  assert.match(detail, /Delete user permanently[\s\S]*?functions\.invoke\('spike-account-erasure'/);
+  assert.match(detail, /pending_review_cleared/);
+  assert.doesNotMatch(detail, /Start permanent deletion review|spike_admin_request_account_deletion|Deletion is pending/);
 });

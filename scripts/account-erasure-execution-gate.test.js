@@ -5,16 +5,16 @@ import { readFileSync } from 'node:fs';
 const worker = readFileSync(new URL('../supabase/functions/spike-account-erasure/index.ts', import.meta.url), 'utf8');
 const inventory = readFileSync(new URL('../SPIKE_ACCOUNT_DELETION_DEPENDENCY_INVENTORY_2027-01-01.md', import.meta.url), 'utf8');
 
-test('server Edge Function is fail-closed and never deletes Auth, database rows or Storage objects', () => {
-  assert.match(worker, /const EXECUTION_ENABLED = false/);
-  assert.match(worker, /permanent_erasure_disabled_pending_release_gates/);
-  assert.doesNotMatch(worker, /\.auth\.admin\.deleteUser|storage\.from\([^)]*\)\.remove|method:\s*["']DELETE["']/i);
+test('server Edge Function performs immediate Auth deletion only after owner/MFA and database preflight', () => {
+  assert.match(worker, /auth\/v1\/admin\/users/);
   assert.match(worker, /SUPABASE_SERVICE_ROLE_KEY/);
   assert.match(worker, /auth\/v1\/user/);
   assert.match(worker, /auth\/v1\/factors/);
   assert.match(worker, /claims\.aal !== "aal2"/);
-  assert.match(worker, /approved_for_erasure/);
-  assert.match(worker, /spike_admin_account_erasure_preflight/);
+  assert.match(worker, /spike_admin_immediate_erasure_preflight/);
+  assert.match(worker, /safe_to_delete !== true/);
+  assert.match(worker, /spike_record_account_erasure_receipt/);
+  assert.doesNotMatch(worker, /approved_for_erasure|EXECUTION_ENABLED/);
 });
 
 test('live dependency inventory requires manual mapping of all FK, financial, audit, shared-content and Storage blockers', () => {
