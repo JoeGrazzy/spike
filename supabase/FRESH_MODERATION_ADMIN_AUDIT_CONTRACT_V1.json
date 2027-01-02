@@ -1,0 +1,48 @@
+{
+  "contract_version": 1,
+  "domain": "moderation_reports_and_admin_audit",
+  "status": "source_reconciled_remote_schema_absent",
+  "source_evidence": {
+    "report_submission_rpc": {
+      "name": "spike_submit_abuse_report",
+      "caller": "js/spike-social-connections.js",
+      "observed_arguments": ["p_source", "p_source_id", "p_subject_user_id", "p_category", "p_details"],
+      "signature_and_behavior": "unverified_no_definition_in_supplied_sql"
+    },
+    "legacy_direct_report_inserts": [
+      {"caller": "js/spike-messages.js", "target_type": "message"},
+      {"caller": "js/spike-social-actions.js", "target_type": "post"}
+    ],
+    "admin_report_queue": {
+      "caller": "js/spike-admin-controller.js",
+      "table": "reports",
+      "selected_columns": ["id", "reporter_id", "target_type", "target_id", "reason", "details", "status", "reviewed_by", "reviewed_at", "created_at"]
+    },
+    "review_rpcs": [
+      {"name": "spike_admin_review_report", "arguments": ["p_report_id", "p_next_status", "p_review_reason"], "observed_statuses": ["reviewing", "resolved", "dismissed"], "guards": ["private.is_admin()", "private.mfa_access_allowed()"], "locks_report_row": true, "writes_append_only_event": true},
+      {"name": "spike_admin_get_report_review_events", "arguments": ["p_report_id"], "guards": ["private.is_admin()", "private.mfa_access_allowed()"]}
+    ],
+    "review_event_table": {
+      "name": "private.spike_report_review_events",
+      "fields": ["id", "report_id", "actor_id", "previous_status", "new_status", "review_reason", "created_at"],
+      "access": "revoked from public anon authenticated"
+    }
+  },
+  "required_security_invariants": [
+    "reporter identity is derived from auth.uid(), never trusted from client input",
+    "duplicate submissions are handled idempotently without exposing another reporter's report",
+    "report target types and identifiers are validated server-side",
+    "ordinary users can submit reports but cannot enumerate other users' reports",
+    "only owner-authorized MFA-verified administrators can review reports or read review history",
+    "review transitions are row-locked and append an immutable audit event in the same transaction",
+    "report text is treated as untrusted content and safely rendered",
+    "message, post and profile report submission must converge on the same secured server-side path"
+  ],
+  "known_implementation_gaps": [
+    "reports base-table DDL is absent from supplied active migrations",
+    "spike_submit_abuse_report has no supplied SQL definition or verified signature",
+    "message and post report UI still insert directly into reports",
+    "fresh baseline has no reports table, review-event table, review RPCs or report policies"
+  ],
+  "deployment_gate": "NO_GO_until_base_schema_submission_rpc_RLS_and_all_report_callers_are_verified"
+}

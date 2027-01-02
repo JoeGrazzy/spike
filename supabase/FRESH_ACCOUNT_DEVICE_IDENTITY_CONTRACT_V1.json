@@ -1,0 +1,43 @@
+{
+  "contract_version": 1,
+  "date": "2027-01-02",
+  "status": "source_reviewed_fresh_database_unimplemented",
+  "account_manager": {
+    "storage_key": "spike.saved-accounts.v1",
+    "maximum_saved_labels": 5,
+    "stored_fields": ["email", "name", "provider", "avatar"],
+    "stores_auth_tokens_or_passwords": false,
+    "switch_requires_fresh_authentication": true,
+    "remove_label_deletes_auth_account": false
+  },
+  "android_device_lock": {
+    "table": "public.spike_android_device_lock",
+    "primary_key": "user_id",
+    "user_reference": "auth.users.id",
+    "rls_enabled_in_source_migration": true,
+    "direct_client_table_privileges_revoked_in_source_migration": true,
+    "rpcs": ["spike_register_android_device", "spike_is_current_android_device"],
+    "platform_scope": ["android"],
+    "device_id_is_hardware_attestation": false
+  },
+  "identity_verification": {
+    "bucket": "identity-documents",
+    "private_bucket_required": true,
+    "accepted_mime_types": ["image/jpeg", "image/png", "application/pdf"],
+    "maximum_bytes": 10485760,
+    "upload_upsert": false,
+    "submission_rpc": "spike_submit_identity_verification",
+    "admin_signed_url_ttl_seconds": 300,
+    "paid_subscription_badge_is_separate": true
+  },
+  "account_erasure": {
+    "self_service_delay_working_days": 3,
+    "self_service_cancellable_before_execution": true,
+    "admin_immediate_path_separate": true,
+    "edge_function_execution_enabled": false,
+    "destructive_executor_implemented": false,
+    "auth_deletion_must_be_last": true
+  },
+  "excluded_tasks": ["leaked-password protection", "Cloudflare secrets/environment verification"],
+  "deployment_authorized": false
+}

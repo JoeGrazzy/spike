@@ -97,3 +97,12 @@ Added `supabase/SPIKE_FINANCIAL_DOMAIN_CONTRACT_V1.json`, `SPIKE_PHASE2_FINANCIA
 The contract reconciles wallet account and ledger reads, verified subscriptions, creator earnings, withdrawal intake/status, room gift settlement, and the active purchase/review SQL evidence. It records append-only ledger, atomic settlement, idempotency, concurrency, restricted payout details, owner review, and private identity-document requirements. It deliberately does not invent unresolved SQL types or claim the financial schema is complete.
 
 Verification: 434 automated tests passed; Messages page smoke test passed; project validation passed. A read-only remote check returned zero wallet tables, zero purchase/subscription tables, zero relevant financial RPCs, and zero related public policies. No remote schema changes were made. Financial deployment remains NO-GO pending the typed fresh schema, complete RPCs, RLS/grants, and concurrency/replay/isolation tests.
+
+## Account, device and identity contract continuation — 2027-01-02
+
+- Added `SPIKE_PHASE2_ACCOUNT_DEVICE_IDENTITY_CONTRACT_2027-01-02.md` and `supabase/FRESH_ACCOUNT_DEVICE_IDENTITY_CONTRACT_V1.json`.
+- Reconciled the five-label local account manager, Android-only device binding, private identity-document upload/review, and separate self-service/admin erasure paths against current source.
+- Added four regression tests in `scripts/account-device-identity-contract.test.js`.
+- Full suite: **441 tests passed, 0 failed**; Messages smoke test passed; project validation passed.
+- Read-only fresh-project catalog check: device-lock table, identity-verification table, deletion-request table, erasure-hold table and the four checked lifecycle routines all absent (zero). No remote changes were made.
+- Account erasure remains fail-closed. No physical deletion was enabled or attempted. Leaked-password protection and Cloudflare secrets/environment verification remain excluded and are not actionable tasks.
