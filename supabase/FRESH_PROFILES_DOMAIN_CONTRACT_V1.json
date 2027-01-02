@@ -1,0 +1,61 @@
+{
+  "contract_version": 1,
+  "domain": "public.profiles",
+  "status": "SOURCE_CONTRACT_REVIEWED_SQL_NOT_APPROVED",
+  "source_of_truth": "Current SPIKE frontend call sites and existing fresh-baseline source inventories",
+  "identity": {
+    "primary_key_column": "id",
+    "expected_identity_relation": "auth.users.id",
+    "type_confidence": "STRONGLY_IMPLIED_NOT_VERIFIED",
+    "signup_creation": "REQUIRES_TRANSACTIONAL_AUTH_SIGNUP_DESIGN",
+    "user_may_change_id": false
+  },
+  "write_contract": {
+    "self_service_editable_columns": ["username", "display_name", "bio", "website", "location"],
+    "self_service_privacy_columns": ["is_private", "presence_visible", "message_privacy"],
+    "server_managed_columns": ["created_at", "updated_at", "spike_id"],
+    "privileged_columns": ["role", "account_status", "is_verified", "suspension_started_at", "suspension_expires_at", "suspension_reason", "suspension_issued_by"],
+    "immutable_identity_columns": ["id"]
+  },
+  "validated_application_rules": {
+    "username": {"normalization": "lowercase in current editor", "pattern": "^[a-z0-9._-]{2,40}$", "database_case_insensitive_unique": "REQUIRED_NOT_IMPLEMENTED"},
+    "display_name": {"min_length": 1, "max_length": 80},
+    "bio": {"max_length": 500},
+    "location": {"max_length": 100},
+    "website": {"accepted_protocols": ["http", "https"], "nullable_when_empty": true},
+    "message_privacy": {"allowed_values": ["everyone", "followers", "nobody"]},
+    "is_private": {"application_type": "boolean"},
+    "presence_visible": {"application_type": "boolean"},
+    "account_status": {"observed_values": ["active", "suspended", "banned", "deletion_pending"], "write_access": "PRIVILEGED_ONLY"}
+  },
+  "public_read_security": {
+    "broad_profiles_select_policy": "PROHIBITED",
+    "public_projection": "REQUIRED_BEFORE_RELEASE",
+    "public_profile_page_fails_closed_without_protected_rpc": true,
+    "admin_read_boundary": "SERVER_SIDE_OWNER_AND_REQUIRED_MFA_CHECK",
+    "direct_read_inventory": {"reads": 28, "projections": 15, "public_facing": 12, "administrative": 3, "self_or_session": 13, "wildcard_reads": 0}
+  },
+  "unresolved_before_sql": [
+    "Exact PostgreSQL types and nullability for every column",
+    "Default values and timestamp trigger implementation",
+    "Signup trigger/function transaction and metadata allowlist",
+    "SPIKE ID generation format, collision handling and mutability",
+    "Meaning and valid values of the separate status column",
+    "Exact account_status state machine and deletion transitions",
+    "Storage object-key format and avatar/cover bucket policies",
+    "Public profile projection fields and privacy filtering",
+    "Admin RPC signatures, grants, authorization and audit semantics",
+    "Primary/foreign keys, check constraints and supporting indexes",
+    "Disposable clean-install and cross-user integration tests"
+  ],
+  "deployment_gate": "BLOCKED_UNTIL_ALL_UNRESOLVED_ITEMS_ARE_RESOLVED_AND_TESTED",
+  "evidence_files": [
+    "supabase/FRESH_PROFILES_DOMAIN_CONTRACT.md",
+    "supabase/FRESH_PROFILES_READ_CONTRACT.json",
+    "supabase/FRESH_DATABASE_COLUMN_CONTRACT.json",
+    "js/spike-profile-editor.js",
+    "js/spike-settings-controller.js",
+    "js/spike-auth.js",
+    "js/spike-admin-controller.js"
+  ]
+}

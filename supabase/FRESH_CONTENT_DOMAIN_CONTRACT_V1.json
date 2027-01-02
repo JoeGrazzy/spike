@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "domain": "posts_comments_engagement_media_locations",
+  "status": "SOURCE_CONTRACT_REVIEWED_SQL_NOT_APPROVED",
+  "source_files": [
+    "js/spike-post-publisher.js",
+    "js/spike-feed-features.js",
+    "js/spike-feed-supabase.js",
+    "js/spike-profile-runtime.js",
+    "js/spike-social-actions.js",
+    "js/spike-universal-search.js",
+    "js/spike-header-menu.js",
+    "user-profile.html"
+  ],
+  "tables": {
+    "posts": {
+      "observed_columns": ["id", "author_id", "body", "visibility", "comments_enabled", "status", "created_at"],
+      "observed_operations": ["insert", "select", "update", "delete_via_rpc"],
+      "observed_values": {"status": ["published"], "visibility": ["public", "followers", "private"]},
+      "security_requirements": ["author identity must derive from auth.uid()", "insert must constrain author_id to the authenticated user", "update must preserve author ownership", "select must enforce visibility and account safety rules", "deletion must cascade or explicitly clean dependent rows and media objects"]
+    },
+    "comments": {
+      "observed_columns": ["id", "post_id", "author_id", "body", "status", "created_at"],
+      "observed_operations": ["select", "insert (source callsite to be confirmed in full inventory)"],
+      "security_requirements": ["only published comments appear in feed counts and detail views", "comment creation requires an accessible post and comments_enabled", "author ownership required for edit/delete", "post visibility and blocks must be enforced"]
+    },
+    "post_likes": {
+      "observed_columns": ["post_id", "user_id"],
+      "observed_operations": ["select", "insert", "delete"],
+      "security_requirements": ["user_id must equal auth.uid()", "unique (post_id,user_id)", "post must be visible and eligible for engagement"]
+    },
+    "saved_posts": {
+      "observed_columns": ["post_id", "user_id", "created_at"],
+      "observed_operations": ["select", "insert", "delete"],
+      "security_requirements": ["user_id must equal auth.uid()", "unique (post_id,user_id)", "saved post reads restricted to owner"]
+    },
+    "post_media": {
+      "observed_columns": ["id", "post_id", "owner_id", "object_path", "media_type", "mime_type", "byte_size", "position", "created_at"],
+      "observed_operations": ["select", "insert"],
+      "observed_values": {"media_type": ["image", "video"]},
+      "security_requirements": ["owner_id must equal auth.uid() on insert", "object_path must be constrained to owner/post namespace", "chat and post media remain private objects with authorized signed URL access", "validate MIME type and byte size server-side", "media rows must reference the owning post"]
+    },
+    "post_locations": {
+      "observed_columns": ["post_id", "author_id", "latitude", "longitude"],
+      "observed_operations": ["insert", "delete"],
+      "security_requirements": ["author_id must equal auth.uid()", "latitude in [-90,90] and longitude in [-180,180]", "location disclosure must follow post visibility and explicit user consent", "deletion must remove location data"]
+    }
+  },
+  "observed_rpc_contracts": {
+    "delete_own_post": {"arguments": {"p_post_id": "uuid (inferred from UUID post id callsite; verify SQL type)"}, "returns": "not inferred"},
+    "get_public_profile_posts_v4": {"arguments": "not fully inferred", "returns": "not inferred"},
+    "spike_nearby_posts": {"arguments": "not fully inferred", "returns": "not inferred"}
+  },
+  "integrity_requirements": [
+    "posts.author_id references profiles.id/auth.users.id according to the approved identity contract",
+    "post_likes and saved_posts have composite uniqueness on (post_id,user_id)",
+    "comments, post_media and post_locations reference posts with explicit deletion behavior",
+    "post_media position is deterministic within a post",
+    "coordinates are range-checked and never inferred from client-provided labels",
+    "post creation with media/location needs an atomic server-side workflow or compensating cleanup that cannot leave orphaned rows or objects"
+  ],
+  "not_inferred": [
+    "Exact PostgreSQL types, nullability, defaults and enum definitions for every column",
+    "Complete comment insertion/update/delete callsites and RPC signatures",
+    "Exact visibility semantics for every profile privacy state",
+    "Storage object policy expressions and signed URL authorization implementation",
+    "Full-text search indexes and geographic index strategy",
+    "Final RLS policy SQL, grants, triggers and cascade constraints"
+  ],
+  "deployment_gate": "BLOCKED_UNTIL_TYPED_SCHEMA_RLS_STORAGE_AND_CLEAN_INSTALL_VERIFIED"
+}

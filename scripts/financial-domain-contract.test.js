@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+const root=process.cwd();
+const c=JSON.parse(fs.readFileSync(path.join(root,'supabase/SPIKE_FINANCIAL_DOMAIN_CONTRACT_V1.json'),'utf8'));
+test('financial contract remains explicitly non-deployable until schema and security gates pass',()=>{assert.equal(c.status,'SOURCE_CONTRACT_ONLY_NOT_DEPLOYABLE');assert.equal(c.deployment_decision,'NO_GO');assert.ok(c.unresolved_before_deployment.length>=5);});
+test('wallet frontend contract is read-only and includes required account and ledger fields',()=>{const s=fs.readFileSync(path.join(root,'js/spike-wallet-readonly.js'),'utf8');assert.match(s,/from\('wallet_accounts'\)\.select\('currency,available_balance,pending_balance,updated_at'\)/);assert.match(s,/from\('wallet_ledger'\)\.select\('id,entry_type,amount,currency,reference,description,status,created_at'\)/);assert.doesNotMatch(s,/\.from\(['"]wallet_(?:accounts|ledger)['"]\)\.(?:insert|update|upsert|delete)/);});
+test('withdrawal intake calls only the server-owned RPC with the evidenced argument names',()=>{const s=fs.readFileSync(path.join(root,'js/spike-financial-requests.js'),'utf8');assert.match(s,/rpc\('spike_submit_withdrawal_request',\{p_amount_ngn:available,p_payout_details:payout,p_user_note:/);});
+test('gift settlement request carries an idempotency key',()=>{const s=fs.readFileSync(path.join(root,'js/spike-room-features.js'),'utf8');assert.match(s,/rpc\('spike_send_room_gift',\{p_room_id:state\.room\.id,p_recipient_id:recipientId,p_gift_id:giftId,p_idempotency_key:requestId\}\)/);});

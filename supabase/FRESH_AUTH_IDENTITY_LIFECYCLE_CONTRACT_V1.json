@@ -1,0 +1,63 @@
+{
+  "contract_version": 1,
+  "domain": "auth.users_to_public.profiles_identity_lifecycle",
+  "status": "SOURCE_CONTRACT_REVIEWED_SQL_NOT_APPROVED",
+  "source_of_truth": "Current SPIKE frontend authentication call sites, profiles domain contract, and account-erasure requirements",
+  "identity_mapping": {
+    "canonical_auth_identity": "auth.users.id",
+    "profile_identity_column": "public.profiles.id",
+    "required_relation": "public.profiles.id references auth.users.id",
+    "client_may_choose_or_change_identity_id": false,
+    "identity_type": "UUID_EXPECTED_NOT_VERIFIED"
+  },
+  "signup_observed_behavior": {
+    "email": "trimmed_and_lowercased_before_password_signup",
+    "password_minimum_length": 8,
+    "metadata_allowlist_observed": ["display_name"],
+    "signup_api": "supabase.auth.signUp",
+    "client_profile_insert": "NOT_OBSERVED_IN_PASSWORD_SIGNUP_FLOW",
+    "post_signup_profile_read": "select spike_id from profiles where id = auth user id",
+    "session_required_by_current_ui": true,
+    "email_confirmation_behavior": "UI currently treats missing immediate session as an error; project setting must be reconciled rather than assumed",
+    "evidence": [
+      {"file": "js/spike-auth.js", "lines": [299, 304]},
+      {"file": "js/spike-auth.js", "lines": [251, 252]},
+      {"file": "js/spike-auth.js", "lines": [305, 311]}
+    ]
+  },
+  "required_database_behavior": {
+    "profile_creation": "TRANSACTIONAL_WITH_AUTH_SIGNUP_OR_EQUIVALENT_TRUSTED_SERVER_FLOW",
+    "profile_owner_id": "MUST_EQUAL_AUTH_USERS_ID",
+    "metadata_handling": "ALLOWLIST_ONLY; NEVER TRUST CLIENT METADATA FOR ROLE OR PRIVILEGE",
+    "spike_id": "SERVER_GENERATED_UNIQUE_NON_NULL_AFTER_SUCCESSFUL_PROFILE_CREATION",
+    "username": "MUST_SATISFY_PROFILE_CONTRACT_AND_CASE_INSENSITIVE_UNIQUENESS",
+    "timestamps": "DATABASE_MANAGED",
+    "failure_atomicity": "NO_AUTH_USER_WITHOUT_REQUIRED_PROFILE; NO_ORPHAN_PROFILE",
+    "retry_behavior": "IDEMPOTENT_OR_CONFLICT_SAFE; EXACT IMPLEMENTATION NOT YET SPECIFIED"
+  },
+  "lifecycle_security": {
+    "role_and_account_status": "SERVER_OR_ADMIN_ONLY; NEVER ACCEPT FROM SIGNUP_METADATA",
+    "profile_id_mutation": "PROHIBITED",
+    "self_service_deletion": "USER_REQUESTS_IN_SETTINGS; SCHEDULED_AFTER_THREE_WORKING_DAYS; USER_CAN_CANCEL_BEFORE_EXECUTION",
+    "admin_deletion": "SEPARATE_IMMEDIATE_PERMANENT_DELETE_PATH_WITHIN_USER_MANAGEMENT",
+    "deletion_executor": "NOT_APPROVED_OR_IMPLEMENTED_IN_THIS_BASELINE",
+    "session_revocation": "REQUIRED_FOR_STRICT_POST_DELETION_ACCESS_INVALIDATION; DELETE ALONE DOES NOT INVALIDATE EXISTING JWTs"
+  },
+  "not_inferred": [
+    "Exact UUID and SQL column types",
+    "Trigger/function names and signatures",
+    "Whether OAuth signup shares the same profile creation path",
+    "Username bootstrap or reservation strategy",
+    "SPIKE ID format and collision algorithm",
+    "Email-confirmation project setting",
+    "Retry and duplicate-event implementation",
+    "Deletion queue schema, executor schedule, and cancellation RPC signatures"
+  ],
+  "deployment_gate": "BLOCKED_UNTIL_AUTH_TRIGGER_OR_TRUSTED_SERVER_FLOW_IS_DESIGNED_AND_TESTED",
+  "evidence_files": [
+    "js/spike-auth.js",
+    "js/spike-identity.js",
+    "supabase/FRESH_PROFILES_DOMAIN_CONTRACT_V1.json",
+    "SPIKE_ACCOUNT_DELETION_REQUIREMENTS"
+  ]
+}

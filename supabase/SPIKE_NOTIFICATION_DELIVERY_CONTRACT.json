@@ -1,0 +1,53 @@
+{
+  "contract_version": 1,
+  "domain": "notifications_delivery_preferences",
+  "status": "source_reconciled_not_deployable_as_standalone_baseline",
+  "source_evidence": [
+    "js/spike-notifications.js",
+    "js/spike-notification-badges.js",
+    "js/spike-web-push.js",
+    "js/spike-settings-controller.js",
+    "supabase/migrations/20261124102041_spike_friend_request_notification_language_v1.sql",
+    "supabase/migrations/20261124110000_spike_friend_request_notification_type_constraint_v1.sql",
+    "supabase/migrations/20261229092548_spike_web_push_notifications_rebuild_v2.sql",
+    "supabase/migrations/20261229092811_spike_push_subscription_single_account_v1.sql"
+  ],
+  "tables": {
+    "notifications": {
+      "status": "frontend_dependency_and_existing_migration_dependency; base_definition_not_included_in_this_domain_slice",
+      "observed_columns": ["id", "user_id", "actor_id", "type", "entity_type", "entity_id", "title", "body", "is_read", "created_at"],
+      "operations": ["select_own_latest_100", "mark_one_read", "mark_all_read", "delete_selected_own", "realtime_insert_update_delete"],
+      "required_invariants": ["user_id_is_recipient", "all_client_mutations_are_recipient_scoped", "unread_badges_count_only_own_unread_rows", "created_at_is_server_managed", "realtime_payloads_must_not_disclose_other_users_rows"]
+    },
+    "spike_notification_preferences": {
+      "definition_source": "supabase/migrations/20261229092548_spike_web_push_notifications_rebuild_v2.sql",
+      "columns": {"user_id": "uuid primary key references auth.users(id) on delete cascade", "preferences": "jsonb not null default {} and object-only", "updated_at": "timestamptz not null default now()"},
+      "client_access": "authenticated user may manage only own row; RLS enabled",
+      "preference_keys": ["likes", "comments", "mentions", "follows", "friend_requests", "messages", "coins", "purchases", "announcements", "system"],
+      "storage_semantics": "cloud preference record is authoritative for push delivery; local storage is a UI fallback/cache"
+    },
+    "spike_push_subscriptions": {
+      "definition_source": "supabase/migrations/20261229092548_spike_web_push_notifications_rebuild_v2.sql",
+      "columns": {"id": "uuid primary key", "user_id": "uuid references auth.users(id) on delete cascade", "endpoint": "https URL, globally unique after follow-up migration", "p256dh": "text not null", "auth": "text not null", "content_encoding": "aes128gcm or aesgcm", "user_agent": "nullable text", "created_at": "server timestamp", "updated_at": "server timestamp", "last_success_at": "nullable timestamp", "failure_count": "nonnegative integer", "disabled_at": "nullable timestamp"},
+      "client_access": "RLS enabled; authenticated user CRUD limited to own user_id",
+      "uniqueness": "endpoint is globally unique so one browser subscription belongs to one SPIKE account at a time",
+      "security_invariants": ["never expose private VAPID key or webhook token to browser", "endpoint must be HTTPS", "subscription keys are sensitive credentials", "account switch must not leave endpoint associated with previous account"]
+    }
+  },
+  "notification_type_allowlist_observed_in_migration": ["follow_request", "friend_request", "follow_accepted", "like", "comment", "mention", "message", "room_invite", "wallet", "system", "announcement"],
+  "delivery": {
+    "trigger": "after insert on public.notifications",
+    "dispatcher": "private.dispatch_spike_web_push()",
+    "edge_function": "send-web-push",
+    "provisioning": "server-side Vault values are a deployment prerequisite; values must never be committed or disclosed",
+    "failure_behavior": "notification row remains saved if push provisioning is absent; database trigger emits warning",
+    "authorization": "secret retrieval function executable by service_role only; dispatcher not executable by anon/authenticated"
+  },
+  "known_gaps": [
+    "The base notifications table DDL is not present in the active migration set inspected for this contract.",
+    "The full notification producer matrix and every emitted type require reconciliation before a strict type constraint can be finalized.",
+    "The Edge Function implementation and deployment configuration require a separate source and runtime verification pass.",
+    "No complete fresh-install baseline can be declared from these additive migrations alone."
+  ],
+  "deployment_decision": "NO_GO"
+}

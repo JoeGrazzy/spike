@@ -1,0 +1,143 @@
+{
+  "contract_version": 1,
+  "generated_on": "2027-01-02",
+  "project_ref": "becydkeobeascweqagde",
+  "domain": "financial_accounts_purchases_gifts_creator_earnings_withdrawals_identity_requests",
+  "status": "SOURCE_CONTRACT_ONLY_NOT_DEPLOYABLE",
+  "purpose": "Evidence-backed requirements derived from frontend callsites and retained active SQL. This document does not assert unresolved database types, constraints, or complete server implementation.",
+  "frontend_evidence": {
+    "wallet_accounts": {
+      "reads": [
+        "user_id",
+        "currency",
+        "available_balance",
+        "pending_balance",
+        "updated_at"
+      ],
+      "sources": [
+        "js/spike-wallet-readonly.js:50",
+        "js/spike-admin-controller.js:521",
+        "js/spike-room-features.js:49"
+      ]
+    },
+    "wallet_ledger": {
+      "reads": [
+        "id",
+        "entry_type",
+        "amount",
+        "currency",
+        "reference",
+        "description",
+        "status",
+        "created_at"
+      ],
+      "sources": [
+        "js/spike-wallet-readonly.js:51",
+        "js/spike-admin-controller.js:522"
+      ]
+    },
+    "spike_verified_subscriptions": {
+      "reads": [
+        "plan_sku",
+        "status",
+        "starts_at",
+        "valid_until",
+        "updated_at"
+      ],
+      "sources": [
+        "js/spike-admin-controller.js:529",
+        "js/spike-purchase-flow.js:61"
+      ]
+    },
+    "rpcs": {
+      "spike_my_creator_earnings": {
+        "args": [],
+        "response_fields": [
+          "available_ngn",
+          "reserved_ngn",
+          "paid_ngn",
+          "total_earned_ngn",
+          "entries",
+          "gift_count",
+          "coins_received",
+          "gift_value_ngn"
+        ],
+        "sources": [
+          "js/spike-wallet-readonly.js:91",
+          "js/spike-financial-requests.js:16"
+        ]
+      },
+      "spike_submit_withdrawal_request": {
+        "args": [
+          "p_amount_ngn",
+          "p_payout_details",
+          "p_user_note"
+        ],
+        "payout_details_keys": [
+          "bank_name",
+          "account_name",
+          "account_number"
+        ],
+        "sources": [
+          "js/spike-financial-requests.js:32"
+        ]
+      },
+      "spike_user_get_request_status": {
+        "args": [],
+        "response_fields": [
+          "withdrawals",
+          "identity_verification"
+        ],
+        "sources": [
+          "js/spike-financial-requests.js:9"
+        ]
+      },
+      "spike_send_room_gift": {
+        "args": [
+          "p_room_id",
+          "p_recipient_id",
+          "p_gift_id",
+          "p_idempotency_key"
+        ],
+        "sources": [
+          "js/spike-room-features.js:87"
+        ]
+      }
+    }
+  },
+  "server_side_requirements": [
+    "All balance mutations and ledger writes are server-owned; the wallet UI is read-only.",
+    "Use an immutable append-only ledger with idempotent references for every credit, debit, hold, release, and reversal.",
+    "A balance change and its ledger entry must commit atomically; enforce non-negative spendable balances under row locks or equivalent serializable concurrency control.",
+    "Never accept client-supplied user_id, balance, currency conversion, gift value, or settlement status as authority.",
+    "Gift settlement must be idempotent and debit sender/credit recipient or creator earnings atomically, with auditable fee and reversal handling.",
+    "Withdrawal submission must reserve the full eligible available amount atomically and store payout details in a restricted private schema/table; never expose account numbers in ordinary user/admin list responses.",
+    "Admin review and payment confirmation must be owner-authorized, audited, and idempotent; payment references must be unique after normalization.",
+    "Verified subscription activation must be based on verified payment review and update subscription plus profile projection atomically.",
+    "Identity documents remain in a private storage bucket with per-user object path authorization and restricted reviewer access.",
+    "Creator earnings response must expose only the authenticated user aggregate and that user\u2019s entries."
+  ],
+  "known_active_sql_evidence": [
+    {
+      "file": "supabase/migrations/20261119081130_spike_verified_purchase_badge_activation_v1.sql",
+      "covers": "Admin purchase approval; locks purchase row; coin credit and ledger insert; verified subscription activation; profile verified projection; payment reference uniqueness check."
+    },
+    {
+      "file": "supabase/migrations/20261119095028_spike_financial_request_review_history_v1.sql",
+      "covers": "Owner-only financial request listing and review-event projection for private withdrawal and identity request records."
+    },
+    {
+      "file": "supabase/migrations/20261118230538_secure_purchase_event_reads_and_index_purchase_foreign_keys.sql",
+      "covers": "Purchase event access control and purchase foreign-key indexes."
+    }
+  ],
+  "unresolved_before_deployment": [
+    "Complete typed DDL for wallet_accounts, wallet_ledger, purchase orders/events, verified subscriptions, withdrawal requests, identity verification requests, and financial request events.",
+    "Authoritative definitions and security review for spike_my_creator_earnings, spike_submit_withdrawal_request, spike_user_get_request_status, spike_send_room_gift, and all admin review RPCs.",
+    "Exact numeric precision, currency enum/check constraints, unique indexes, foreign keys, retention rules, and ledger immutability enforcement.",
+    "RLS and grants for each table and private schema; no broad client writes to financial tables.",
+    "Concurrency, duplicate-request, replay, insufficient-funds, reversal, and cross-user isolation integration tests.",
+    "Payment-provider reconciliation and payout execution are not inferred from frontend request intake."
+  ],
+  "deployment_decision": "NO_GO"
+}

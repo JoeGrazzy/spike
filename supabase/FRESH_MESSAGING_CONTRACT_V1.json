@@ -1,0 +1,228 @@
+{
+  "contract_version": 1,
+  "domain": "messaging.direct_group_conversations_and_room_chat",
+  "status": "SOURCE_CONTRACT_REVIEWED_SQL_NOT_APPROVED",
+  "source_of_truth": "Current frontend query and mutation callsites. Historical migration material is corroborating evidence only and is not approved for the fresh baseline.",
+  "scope": {
+    "direct_and_group_chat": true,
+    "room_chat": true,
+    "attachments_storage_bucket": "chat-attachments",
+    "presence_and_typing": true
+  },
+  "tables": {
+    "conversations": {
+      "purpose": "Direct and group conversation container.",
+      "observed_columns": [
+        "id",
+        "kind",
+        "title",
+        "updated_at"
+      ],
+      "invariants": [
+        "id is a stable conversation identifier",
+        "kind distinguishes direct and group conversations",
+        "membership controls visibility",
+        "updated_at is maintained on relevant activity"
+      ]
+    },
+    "conversation_members": {
+      "purpose": "Membership and per-user read state for conversations.",
+      "observed_columns": [
+        "conversation_id",
+        "user_id",
+        "last_read_at"
+      ],
+      "invariants": [
+        "one membership per conversation and user",
+        "both foreign keys reference their parent records",
+        "read state is scoped to the member",
+        "conversation reads require membership"
+      ]
+    },
+    "messages": {
+      "purpose": "Messages and attachment metadata within a conversation.",
+      "observed_columns": [
+        "id",
+        "conversation_id",
+        "sender_id",
+        "body",
+        "reply_to_id",
+        "attachment_path",
+        "attachment_type",
+        "is_edited",
+        "deleted_at",
+        "created_at"
+      ],
+      "invariants": [
+        "sender must be a member of the conversation at send time",
+        "reply_to_id, when present, references a message in the same conversation",
+        "soft deletion uses deleted_at and preserves message identity",
+        "edits and deletes are sender-authorized unless a separately reviewed moderator path applies",
+        "attachment paths are private Storage object paths, not public URLs",
+        "stable pagination uses created_at plus id"
+      ]
+    },
+    "message_reactions": {
+      "purpose": "Per-user reactions attached to messages.",
+      "observed_columns": [
+        "message_id",
+        "user_id",
+        "reaction"
+      ],
+      "invariants": [
+        "one row per message, user and reaction tuple",
+        "reactor must have conversation access",
+        "message and user references are enforced"
+      ]
+    },
+    "room_messages": {
+      "purpose": "Chat messages in live rooms; separate from direct/group conversations.",
+      "observed_columns": [
+        "id",
+        "room_id",
+        "sender_id",
+        "body",
+        "created_at",
+        "edited_at",
+        "reply_to_id",
+        "deleted_at",
+        "pinned_at"
+      ],
+      "invariants": [
+        "room_id references rooms.id",
+        "sender authorization follows active room membership and room chat settings",
+        "reply target belongs to the same room",
+        "deleted messages are excluded from ordinary room history"
+      ]
+    },
+    "room_members": {
+      "purpose": "Room membership and role lifecycle.",
+      "observed_columns": [
+        "room_id",
+        "user_id",
+        "member_role",
+        "joined_at",
+        "left_at"
+      ],
+      "invariants": [
+        "membership is unique per room and user lifecycle",
+        "active membership has left_at null",
+        "role is constrained to reviewed room roles",
+        "room access is checked for every read and write"
+      ]
+    },
+    "rooms": {
+      "purpose": "Live room metadata used by room chat.",
+      "observed_columns": [
+        "id",
+        "title",
+        "status",
+        "chat_enabled",
+        "active_host_id"
+      ],
+      "invariants": [
+        "room lifecycle status gates chat",
+        "chat_enabled gates message creation",
+        "active_host_id references an eligible room member"
+      ]
+    }
+  },
+  "observed_rpc_contracts": {
+    "can_message_spike_user": {
+      "arguments": {
+        "p_sender": "uuid",
+        "p_recipient": "uuid"
+      },
+      "returns": "boolean (caller compares to true)",
+      "evidence": "js/spike-messages.js canMessage"
+    },
+    "create_conversation": {
+      "arguments": {
+        "participant_ids": "uuid[]",
+        "conversation_title": "text or null"
+      },
+      "returns": "conversation UUID (validated by frontend)",
+      "evidence": "js/spike-messages.js createConversation"
+    },
+    "spike_get_messaging_presence": {
+      "arguments": {},
+      "returns": "rows with user_id, is_online, last_seen_at (frontend mapping)",
+      "evidence": "js/spike-messages.js loadPresence"
+    },
+    "get_public_profiles": {
+      "arguments": {
+        "p_user_ids": "uuid[]"
+      },
+      "returns": "profile rows consumed by room chat; exact full row type not inferred",
+      "evidence": "js/spike-room-chat.js profile lookup"
+    },
+    "spike_room_get_reactions": {
+      "arguments": {
+        "p_message_ids": "uuid[]"
+      },
+      "returns": "reaction rows; exact full row type not inferred",
+      "evidence": "js/spike-room-chat.js reaction refresh"
+    },
+    "spike_room_send_message": {
+      "arguments": {
+        "p_room_id": "uuid",
+        "p_body": "text and additional args require source review"
+      },
+      "returns": "not inferred",
+      "evidence": "js/spike-room-chat.js sendMessage"
+    },
+    "spike_room_send_reply": {
+      "arguments": {
+        "p_room_id": "uuid",
+        "p_body": "text and p_reply_to_message_id uuid; exact full args require source review"
+      },
+      "returns": "not inferred",
+      "evidence": "js/spike-room-chat.js sendReply"
+    },
+    "spike_room_react_message": {
+      "arguments": {
+        "p_message_id": "uuid",
+        "p_reaction": "text"
+      },
+      "returns": "not inferred",
+      "evidence": "js/spike-room-chat.js reactMessage"
+    }
+  },
+  "security_requirements": [
+    "Enable RLS on every exposed messaging and room-chat table.",
+    "Conversation rows and messages are readable only by active conversation members.",
+    "A client cannot add another user to a conversation or create a message as another sender.",
+    "Message inserts, edits, deletes, reactions and membership changes must be authorized against current membership and relevant block/privacy rules.",
+    "UPDATE policies require both USING and WITH CHECK ownership/member predicates.",
+    "Room chat requires active room membership, room status and chat_enabled checks; host/moderator privileges are explicit and least-privilege.",
+    "All privileged RPCs derive caller identity from auth.uid(), use fixed search_path, revoke PUBLIC execute, and grant only intended roles.",
+    "Typing and presence broadcasts must use private channels and must not expose message contents or private presence to non-members.",
+    "chat-attachments remains private; Storage object policies must prove conversation membership and bind object paths to the intended conversation.",
+    "Realtime publication membership is reviewed separately from RLS; only tables needed for realtime are published."
+  ],
+  "source_conflicts_and_gaps": [
+    "Fresh Supabase project has no conversations, conversation_members, messages, message_reactions, room_messages, room_members or rooms tables.",
+    "Frontend writes last_read_at directly to conversation_members; the final grant and RLS policy must restrict updates to the caller's own membership row and only that column.",
+    "Frontend writes message_reactions directly; insert/delete grants and RLS must enforce authenticated member identity and membership.",
+    "The message sender soft-delete path updates only deleted_at; preserve column-level least privilege and sender ownership.",
+    "The complete room RPC argument lists and return schemas need reconciliation with retained SQL source before SQL implementation.",
+    "No authenticated two-account live test is available in this run for delivery, typing, presence, reactions, attachments and read receipts."
+  ],
+  "not_inferred": [
+    "Exact SQL types, defaults, nullability, foreign-key delete actions and constraint/index names.",
+    "Complete RLS policy predicates, grants and RPC function bodies.",
+    "Complete room RPC arguments and return types where noted.",
+    "Notification fan-out, retention and moderation side effects.",
+    "Realtime publication and private Broadcast authorization configuration.",
+    "Final Storage object key format and lifecycle cleanup guarantees."
+  ],
+  "deployment_gate": "BLOCKED_UNTIL_BASE_TABLES_FOREIGN_KEYS_CHECKS_INDEXES_RLS_GRANTS_RPC_IMPLEMENTATIONS_STORAGE_AND_REALTIME_CONTRACTS_ARE_RECONCILED_AND_TESTED",
+  "evidence_files": [
+    "js/spike-messages.js",
+    "js/spike-room-chat.js",
+    "SPIKE_MESSAGES_V1_AUDIT.md",
+    "SPIKE_MESSAGES_FRIENDS_RUNTIME_DEPENDENCY_TRACE_2027-01-01.md",
+    "supabase/FRESH_DATABASE_COLUMN_CONTRACT.json",
+    "supabase/SPIKE_DATABASE_CONTRACT_INVENTORY.json"
+  ]
+}

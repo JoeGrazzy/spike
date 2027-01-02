@@ -1,0 +1,37 @@
+{
+  "contract_version": 1,
+  "domain": "rooms_live_sessions_moderation",
+  "status": "source_reconciled_not_deployable",
+  "source_files": [
+    "rooms.html", "room.html", "js/spike-rooms-controller.js",
+    "js/spike-room-bootstrap.js", "js/spike-room-chat.js",
+    "js/spike-room-features.js", "js/spike-session-launch.js"
+  ],
+  "tables": {
+    "rooms": ["id", "owner_id", "title", "description", "category", "visibility", "status", "capacity", "chat_enabled", "scheduled_at", "started_at", "ended_at", "active_host_id", "appearance", "created_at"],
+    "room_members": ["room_id", "user_id", "member_role", "joined_at", "left_at"],
+    "room_messages": ["id", "room_id", "sender_id", "body", "created_at", "edited_at", "reply_to_id", "pinned_at", "deleted_at"],
+    "room_invites": ["room_id", "invitee_id", "status"]
+  },
+  "rpcs": {
+    "spike_room_accept_invite": ["p_room_id"],
+    "spike_room_get_reactions": ["p_message_ids"],
+    "spike_room_moderate_member": ["p_room_id", "p_user_id", "p_action"],
+    "spike_room_react_message": ["p_message_id", "p_reaction"],
+    "spike_room_report": ["p_room_id", "p_reason", "p_details"],
+    "spike_room_send_invites": ["p_room_id", "p_invitee_ids"],
+    "spike_room_send_message": ["callsite args captured in source; confirm in rpc argument evidence"],
+    "spike_room_send_reply": ["callsite args captured in source; confirm in rpc argument evidence", "p_reply_to_message_id"],
+    "spike_room_transfer_host": ["p_room_id", "p_user_id"],
+    "spike_room_update_appearance": ["p_room_id", "p_appearance"],
+    "spike_room_update_settings_v2": ["p_room_id", "p_title", "p_description", "p_visibility", "p_allow_chat", "p_allow_speaker_requests", "p_max_participants"],
+    "spike_rooms_end": ["p_room_id"],
+    "spike_rooms_leave": ["p_room_id"],
+    "spike_rooms_start": ["p_room_id"],
+    "spike_get_room_gift_catalog": [],
+    "spike_send_room_gift": ["p_room_id", "p_recipient_id", "p_gift_id", "p_idempotency_key"]
+  },
+  "realtime": {"topic_pattern": "spike-room:<room-id>", "private": true, "presence_is_ephemeral": true, "authorization": "active room membership required; enforce in Realtime policies"},
+  "unverified": ["PostgreSQL types", "foreign keys", "unique/check constraints", "indexes", "RLS expressions", "function signatures/returns", "grants", "Realtime authorization SQL", "atomic capacity enforcement", "wallet ledger semantics"],
+  "deployment_allowed": false
+}
