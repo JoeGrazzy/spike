@@ -10,13 +10,14 @@
     try {
       const parsed = JSON.parse(localStorage.getItem(KEY) || '[]');
       if (!Array.isArray(parsed)) return [];
-      return parsed.filter((item) => item && typeof item.email === 'string' && item.email.length <= 254)
+      const cleaned = parsed.filter((item) => item && typeof item.email === 'string' && item.email.length <= 254)
         .slice(0, LIMIT).map((item) => ({
           email: item.email.trim().toLowerCase(),
           name: String(item.name || '').slice(0, 80),
-          provider: ['google', 'github', 'email'].includes(item.provider) ? item.provider : 'email',
-          avatar: /^https:\/\//i.test(String(item.avatar || '')) ? String(item.avatar).slice(0, 500) : ''
+          provider: ['google', 'github', 'email'].includes(item.provider) ? item.provider : 'email'
         }));
+      if (JSON.stringify(cleaned) !== JSON.stringify(parsed)) { try { localStorage.setItem(KEY, JSON.stringify(cleaned)); } catch (_) {} }
+      return cleaned;
     } catch (_) { return []; }
   };
   const write = (items) => {
@@ -33,8 +34,7 @@
     const account = {
       email,
       name: String(metadata.full_name || metadata.name || metadata.user_name || '').slice(0, 80),
-      provider,
-      avatar: String(metadata.avatar_url || metadata.picture || '').slice(0, 500)
+      provider
     };
     const items = read().filter((item) => item.email !== email);
     items.unshift(account);

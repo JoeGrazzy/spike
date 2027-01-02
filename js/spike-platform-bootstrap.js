@@ -351,14 +351,7 @@
       const session = await window.SPIKE_PLATFORM.getSession();
       if (!session?.user) throw new Error('Sign in to manage friends.');
       const { data, error } = await db.rpc('spike_unfriend', { p_target_user_id: targetId });
-      if (error) {
-        // Fallback if RPC not yet applied: delete both directions client-side
-        const me = session.user.id;
-        const del = await db.from('follows').delete()
-          .or(`and(follower_id.eq.${me},following_id.eq.${targetId}),and(follower_id.eq.${targetId},following_id.eq.${me})`);
-        if (del.error) throw del.error;
-        return { ok: true, friend_id: targetId };
-      }
+      if (error) throw error;
       return { ok: true, friend_id: String(data?.friend_id || targetId) };
     },
 

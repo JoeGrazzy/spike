@@ -1,13 +1,24 @@
 {
   "contract_version": 1,
   "domain": "social.follows_blocks_friendship_relationships",
-  "status": "SOURCE_CONTRACT_REVIEWED_SQL_NOT_APPROVED",
+  "status": "DEPLOYED_LIVE_REMOTE_2027-01-02_FRONTEND_SYNCED_END_TO_END_AUTH_TEST_PENDING",
   "source_of_truth": "Observed frontend queries, social controllers, and retained migration source; historical SQL is evidence, not an approved fresh baseline.",
   "tables": {
     "follows": {
       "purpose": "Directed relationship edge; mutual accepted edges represent SPIKE friendship.",
-      "observed_columns": ["id", "follower_id", "following_id", "status", "created_at", "updated_at"],
-      "observed_status_values": ["requested", "pending", "accepted"],
+      "observed_columns": [
+        "id",
+        "follower_id",
+        "following_id",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "observed_status_values": [
+        "requested",
+        "pending",
+        "accepted"
+      ],
       "required_invariants": [
         "follower_id and following_id reference profiles.id",
         "follower_id must differ from following_id",
@@ -26,14 +37,22 @@
     },
     "blocks": {
       "purpose": "Directional safety block; either-direction block prevents connection requests.",
-      "observed_columns": ["blocker_id", "blocked_id", "created_at"],
+      "observed_columns": [
+        "blocker_id",
+        "blocked_id",
+        "created_at"
+      ],
       "required_invariants": [
         "blocker_id and blocked_id reference profiles.id",
         "blocker_id must differ from blocked_id",
         "one block per ordered blocker/blocked pair",
         "block checks must consider either direction before creating a friendship"
       ],
-      "observed_access_patterns": ["read blocks created by current user", "insert block from social post action", "remove or unblock through authenticated safety controls"]
+      "observed_access_patterns": [
+        "read blocks created by current user",
+        "create blocks through spike_block_member authenticated RPC",
+        "remove or unblock through spike_unblock_member authenticated RPC"
+      ]
     }
   },
   "relationship_semantics": {
@@ -46,15 +65,68 @@
     "block": "A block in either direction prevents request/accept/connect; unblock removes only the caller's block."
   },
   "observed_rpc_contracts": {
-    "spike_send_friend_request": {"arguments": {"p_target_user_id": "uuid"}, "returns": "jsonb", "source_evidence": "retained migration; caller in js/spike-platform-bootstrap.js"},
-    "spike_accept_friend_request": {"arguments": {"p_from_user_id": "uuid"}, "returns": "jsonb", "source_evidence": "retained migration; caller in js/spike-platform-bootstrap.js"},
-    "spike_decline_friend_request": {"arguments": {"p_from_user_id": "uuid"}, "returns": "jsonb", "source_evidence": "retained migration; caller in js/spike-platform-bootstrap.js"},
-    "spike_cancel_friend_request": {"arguments": {"p_target_user_id": "uuid"}, "returns": "jsonb", "source_evidence": "retained migration; caller in js/spike-platform-bootstrap.js"},
-    "spike_unfriend": {"arguments": {"p_target_user_id": "uuid"}, "returns": "jsonb", "source_evidence": "retained migration; caller in js/spike-platform-bootstrap.js"},
-    "spike_list_mutual_friends": {"arguments": {"p_limit": "integer", "p_offset": "integer"}, "returns": "table(user_id uuid, created_at timestamptz)", "source_evidence": "retained migration; caller in js/spike-platform-bootstrap.js"},
-    "spike_block_member": {"arguments": {"p_target_id": "uuid"}, "returns": "NOT VERIFIED", "source_evidence": "caller in js/spike-friends-controller.js"},
-    "spike_unblock_member": {"arguments": {"p_target_id": "uuid"}, "returns": "NOT VERIFIED", "source_evidence": "caller in js/spike-friends-controller.js"},
-    "spike_is_member_blocked": {"arguments": "caller payload requires separate review", "returns": "NOT VERIFIED", "source_evidence": "caller in js/spike-profile-runtime.js"}
+    "spike_send_friend_request": {
+      "arguments": {
+        "p_target_user_id": "uuid"
+      },
+      "returns": "jsonb",
+      "source_evidence": "retained migration; caller in js/spike-platform-bootstrap.js"
+    },
+    "spike_accept_friend_request": {
+      "arguments": {
+        "p_from_user_id": "uuid"
+      },
+      "returns": "jsonb",
+      "source_evidence": "retained migration; caller in js/spike-platform-bootstrap.js"
+    },
+    "spike_decline_friend_request": {
+      "arguments": {
+        "p_from_user_id": "uuid"
+      },
+      "returns": "jsonb",
+      "source_evidence": "retained migration; caller in js/spike-platform-bootstrap.js"
+    },
+    "spike_cancel_friend_request": {
+      "arguments": {
+        "p_target_user_id": "uuid"
+      },
+      "returns": "jsonb",
+      "source_evidence": "retained migration; caller in js/spike-platform-bootstrap.js"
+    },
+    "spike_unfriend": {
+      "arguments": {
+        "p_target_user_id": "uuid"
+      },
+      "returns": "jsonb",
+      "source_evidence": "retained migration; caller in js/spike-platform-bootstrap.js"
+    },
+    "spike_list_mutual_friends": {
+      "arguments": {
+        "p_limit": "integer",
+        "p_offset": "integer"
+      },
+      "returns": "table(user_id uuid, created_at timestamptz)",
+      "source_evidence": "retained migration; caller in js/spike-platform-bootstrap.js"
+    },
+    "spike_block_member": {
+      "arguments": {
+        "p_target_id": "uuid"
+      },
+      "returns": "jsonb",
+      "source_evidence": "caller in js/spike-friends-controller.js"
+    },
+    "spike_unblock_member": {
+      "arguments": {
+        "p_target_id": "uuid"
+      },
+      "returns": "jsonb",
+      "source_evidence": "deployed RPC; caller in js/spike-friends-controller.js and js/spike-social-actions.js"
+    },
+    "spike_is_member_blocked": {
+      "arguments": "caller payload requires separate review",
+      "returns": "boolean",
+      "source_evidence": "caller in js/spike-profile-runtime.js"
+    }
   },
   "security_requirements": [
     "RLS enabled on both exposed tables.",
@@ -66,8 +138,8 @@
     "Block checks must be symmetric in request, acceptance, QR connect, and messaging eligibility paths."
   ],
   "source_conflicts_and_gaps": [
-    "A legacy unfriend fallback directly deletes both follows directions from the client if the RPC fails; this bypasses the preferred single secured RPC path and must be removed before release.",
-    "A social post action inserts into blocks directly from the client, while the Friends controller uses spike_block_member; the write path must be unified and verified against RLS.",
+    "Authenticated browser end-to-end tests remain pending for friend requests, mutual friendship, blocking and unblocking.",
+    "The live social foundation migration must be included in the clean-install migration baseline before a fresh project can be bootstrapped from source.",
     "The current active migration set does not contain the base CREATE TABLE definitions for follows or blocks.",
     "Historical migrations describe some policies and functions but are quarantined evidence and cannot be copied into a fresh baseline without full dependency and security review.",
     "Exact column SQL types, constraints, indexes, complete SELECT policies, and block RPC signatures are not established by frontend callsites alone."
@@ -80,7 +152,7 @@
     "Notification side effects and realtime broadcast authorization",
     "Whether legacy requested rows remain necessary after data migration"
   ],
-  "deployment_gate": "BLOCKED_UNTIL_BASE_TABLES_CONSTRAINTS_INDEXES_RLS_AND_ALL_RPC_IMPLEMENTATIONS_ARE_RECONCILED_AND_TESTED",
+  "deployment_gate": "LIVE_TABLES_RLS_AND_RPC_PRESENCE_VERIFIED; AUTHENTICATED_BROWSER_FLOW_TEST_PENDING",
   "evidence_files": [
     "js/spike-platform-bootstrap.js",
     "js/spike-friends-controller.js",

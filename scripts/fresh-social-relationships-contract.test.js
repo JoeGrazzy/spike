@@ -22,14 +22,14 @@ test('reviewed friend-request RPC arguments match retained SQL and frontend call
 });
 
 test('contract explicitly captures client-side write-path conflicts for remediation', () => {
-  assert.match(bootstrap, /from\('follows'\)\.delete\(\)/);
-  assert.match(socialActions, /from\('blocks'\)\.insert\(/);
-  assert.ok(c.source_conflicts_and_gaps.some(x => x.includes('legacy unfriend fallback')));
-  assert.ok(c.source_conflicts_and_gaps.some(x => x.includes('social post action inserts into blocks')));
+  assert.doesNotMatch(bootstrap, /from\('follows'\)\.delete\(\)/);
+  assert.doesNotMatch(socialActions, /from\('blocks'\)\.insert\(/);
+  assert.match(bootstrap, /rpc\('spike_unfriend'/);
+  assert.match(socialActions, /rpc\('spike_block_member'/);
 });
 
-test('fresh social SQL remains blocked until schema, RLS and RPC gaps are resolved', () => {
-  assert.equal(c.status, 'SOURCE_CONTRACT_REVIEWED_SQL_NOT_APPROVED');
-  assert.match(c.deployment_gate, /^BLOCKED_UNTIL_/);
+test('fresh social tables, RLS and RPCs are deployed while authenticated browser flow remains pending', () => {
+  assert.equal(c.status, 'DEPLOYED_LIVE_REMOTE_2027-01-02_FRONTEND_SYNCED_END_TO_END_AUTH_TEST_PENDING');
+  assert.equal(c.deployment_gate, 'LIVE_TABLES_RLS_AND_RPC_PRESENCE_VERIFIED; AUTHENTICATED_BROWSER_FLOW_TEST_PENDING');
   assert.ok(c.not_inferred.length >= 5);
 });

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const accountManager = read('js/spike-account-manager.js');
+const headerMenu = read('js/spike-header-menu.js');
 const bootstrap = read('js/spike-platform-bootstrap.js');
 const identity = read('js/spike-financial-requests.js');
 const admin = read('js/spike-admin-controller.js');
@@ -15,8 +16,12 @@ const contract = JSON.parse(read('supabase/FRESH_ACCOUNT_DEVICE_IDENTITY_CONTRAC
 test('saved account manager stores labels only and caps list at five', () => {
   assert.match(accountManager, /const LIMIT = 5/);
   assert.match(accountManager, /spike\.saved-accounts\.v1/);
-  assert.match(accountManager, /const account = \{[\s\S]*?email,[\s\S]*?name:[\s\S]*?provider,[\s\S]*?avatar:/);
+  assert.match(accountManager, /const account = \{[\s\S]*?email,[\s\S]*?name:[\s\S]*?provider[\s\S]*?\};/);
+  assert.doesNotMatch(accountManager, /metadata\.(avatar_url|picture)|avatar:/);
+  assert.match(accountManager, /JSON\.stringify\(cleaned\)/);
   assert.match(accountManager, /JSON\.stringify\(items\.slice\(0, LIMIT\)\)/);
+  assert.doesNotMatch(headerMenu, /user_metadata\?\.(avatar_url|picture)|profile\.avatar_url \|\|/);
+  assert.match(headerMenu, /Never reuse profile media from legacy Auth metadata/);
   assert.match(accountManager, /signInWithOAuth/);
   assert.equal(contract.account_manager.stores_auth_tokens_or_passwords, false);
 });

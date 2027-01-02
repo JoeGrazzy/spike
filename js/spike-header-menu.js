@@ -36,19 +36,19 @@
       if (error) throw error;
       const user = data?.user;
       if (!user) return;
-      let profile = { id:user.id, username:user.user_metadata?.username || user.user_metadata?.user_name || '', display_name:user.user_metadata?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || '', avatar_path:user.user_metadata?.avatar_url || user.user_metadata?.picture || '' };
+      let profile = { id:user.id, username:'', display_name:'', avatar_path:'' }; // Never reuse profile media from legacy Auth metadata.
       try {
         const result = await client.from('profiles').select('id,username,display_name,avatar_path').eq('id', user.id).maybeSingle();
         if (!result.error && result.data) profile = { ...profile, ...result.data };
       } catch (_) {}
       const displayName = String(profile.display_name || profile.username || user.email?.split('@')[0] || 'SPIKE member').trim();
-      const username = String(profile.username || user.user_metadata?.username || user.email?.split('@')[0] || '').replace(/^@/, '');
+      const username = String(profile.username || user.email?.split('@')[0] || '').replace(/^@/, '');
       if (title) title.textContent = displayName;
       if (handle) handle.textContent = username ? `@${username} · SPIKE member` : 'SPIKE member';
       if (avatar) {
         avatar.replaceChildren();
         const identity = window.SPIKE_IDENTITY;
-        if (identity?.avatarMarkup) avatar.innerHTML = identity.avatarMarkup({ ...profile, id:user.id, display_name:displayName, avatar_url:profile.avatar_path || profile.avatar_url || '' }, 'menu-identity-photo', displayName);
+        if (identity?.avatarMarkup) avatar.innerHTML = identity.avatarMarkup({ ...profile, id:user.id, display_name:displayName, avatar_url:profile.avatar_path || '' }, 'menu-identity-photo', displayName);
         else { const fallback = document.createElement('span'); fallback.className='menu-identity-fallback'; fallback.textContent=displayName.slice(0,1).toUpperCase() || 'S'; avatar.append(fallback); }
         avatar.setAttribute('aria-label', `${displayName} profile avatar`);
       }

@@ -33,7 +33,7 @@ test('friend request lifecycle uses the deployed authenticated RPC contract', ()
     const body = platform.slice(start, platform.indexOf('\n    },', start));
     assert.ok(body.includes(`'${rpc}'`), `${method} must call ${rpc}`);
     assert.ok(body.includes(`${argument}:`), `${method} must pass ${argument}`);
-    if (method === 'unfriend') assert.match(body, /if \(del\.error\) throw del\.error/);
+    if (method === 'unfriend') assert.match(body, /if \(error\) throw error/);
     else assert.match(body, /if \(error\) throw error/);
   }
   assert.match(controller, /rpc\('spike_block_member', \{ p_target_id: userId \}\)/);
