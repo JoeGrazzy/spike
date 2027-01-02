@@ -1,3 +1,5 @@
+> **Historical record only:** This document describes an earlier backend environment. Its project identity, remote migration state, deployment claims, and live-catalog observations are not configuration or evidence for a newly provisioned Supabase project. Re-verify every requirement against the fresh project before deployment.
+
 # SPIKE private Admin table RLS hardening — 1 January 2027
 
 ## Change implemented
@@ -13,7 +15,7 @@ It explicitly revokes all direct table privileges from `PUBLIC`, `anon`, and `au
 
 ## Production status — applied and catalog-verified
 
-Migration `20270101195508` (`spike_private_admin_tables_rls_v1`) was applied to connected production project `veagqanfilmbchlvlpcc` on 2027-01-01. Supabase migration history records version `20270101195508` with the expected name. A post-deployment catalog query confirmed for both tables:
+Migration `20270101195508` (`spike_private_admin_tables_rls_v1`) was applied to historical backend project (not authoritative for fresh provisioning) `[historical project reference redacted]` on 2027-01-01. Supabase migration history records version `20270101195508` with the expected name. A post-deployment catalog query confirmed for both tables:
 
 - `relrowsecurity = true` and `relforcerowsecurity = false`.
 - `anon` and `authenticated` have no `SELECT` or `INSERT` privileges.

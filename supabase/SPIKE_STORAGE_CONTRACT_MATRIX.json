@@ -1,0 +1,109 @@
+{
+  "purpose": "Evidence-backed Storage bucket inventory; policy semantics intentionally not inferred.",
+  "bucket_count": 4,
+  "buckets": [
+    {
+      "bucket": "avatars",
+      "reference_count": 3,
+      "call_sites": [
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 195,
+          "context": ".storage.from('avatars').getPublicUrl(raw).data.publicUrl || '';     } catch (_) {       return '';     }   }    async function openConnectPreview(userId) {     if (!userId) throw new Error('Invalid SPIKE member.');     stopScanner();     if (state.user?.id &&"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 85,
+          "context": ".storage.from('avatars').getPublicUrl(raw).data.publicUrl || ''; } catch { return ''; }   };    const say = (message, type = false) => {     const node = $('notice');     if (!message) { if (node) { node.textContent=''; node.hidden=true; } return; }     const "
+        },
+        {
+          "file": "js/spike-friends-controller.js",
+          "line": 19,
+          "context": ".storage.from('avatars').getPublicUrl(raw).data.publicUrl || ''; } catch { return ''; }   };   const setNotice = (message, type = 'info') => {     const node = $('notice');     if (!node) return;     node.textContent = message;     node.className = `notice ${t"
+        }
+      ],
+      "policy_status": "blocked_pending_owner_path_mime_size_and_publication_review"
+    },
+    {
+      "bucket": "chat-attachments",
+      "reference_count": 5,
+      "call_sites": [
+        {
+          "file": "js/spike-media-routing.js",
+          "line": 194,
+          "context": ".storage.from('chat-attachments').remove([asset.path]).catch(() => {});           throw error;         }         if (window.SPIKE_MESSAGING?.appendMessage) {           try { await window.SPIKE_MESSAGING.appendMessage(row); }           catch (renderError) { con"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 763,
+          "context": ".storage.from('chat-attachments').createSignedUrl(attachmentPath, 300);         if (error || !data?.signedUrl) throw error || new Error('A secure audio link could not be created.');         audio.pause(); audio.src = data.signedUrl; audio.load();         playe"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 825,
+          "context": ".storage.from('chat-attachments').createSignedUrls([...paths], 300);       if (error) throw error;       const urls = new Map((data || []).filter(item => item.path && item.signedUrl && !item.error).map(item => [item.path, item.signedUrl]));       await Promise"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 834,
+          "context": ".storage.from('chat-attachments').createSignedUrl(path, 300); url = result.data?.signedUrl || ''; } catch (signError) { console.warn('[SPIKE messages] audio/media URL refresh failed', signError); }         }         if (!url) { holder.textContent = 'Attachment"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 1496,
+          "context": ".storage.from('chat-attachments').createSignedUrls(paths, 300);       if (signError) throw signError;       const urls = new Map((signed || []).filter(item => item.path && item.signedUrl).map(item => [item.path, item.signedUrl]));       conversationFileRows = "
+        }
+      ],
+      "policy_status": "blocked_pending_owner_path_mime_size_and_publication_review"
+    },
+    {
+      "bucket": "identity-documents",
+      "reference_count": 3,
+      "call_sites": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 624,
+          "context": ".storage.from('identity-documents').createSignedUrl(row.document_storage_path,300);if(error)throw error;const a=document.createElement('a');a.href=data.signedUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open identity document (5-minute secu"
+        },
+        {
+          "file": "js/spike-financial-requests.js",
+          "line": 25,
+          "context": ".storage.from('identity-documents').upload(path,file,{contentType:file.type,upsert:false});if(upload.error)throw upload.error;  const submitted=await supabase.rpc('spike_submit_identity_verification',{p_document_type:$('identityDocumentType').value,p_document_"
+        },
+        {
+          "file": "js/spike-financial-requests.js",
+          "line": 28,
+          "context": ".storage.from('identity-documents').remove([path]).catch(()=>{});set('identityVerificationStatus',err.message||'Could not submit identity application.',true);}finally{button.disabled=submittedOk;} }); $('creatorWithdrawForm')?.addEventListener('submit',async e"
+        }
+      ],
+      "policy_status": "blocked_pending_owner_path_mime_size_and_publication_review"
+    },
+    {
+      "bucket": "post-media",
+      "reference_count": 4,
+      "call_sites": [
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 35,
+          "context": ".storage.from('post-media').createSignedUrl(item.object_path, 600);     if (error) throw error;     return data.signedUrl;   };   const profileLoaderController = window.SpikeLoader?.register($('loader'), {     minVisibleMs: 280,     stallMs: 9500,     stallMes"
+        },
+        {
+          "file": "js/spike-feed-features.js",
+          "line": 95,
+          "context": ".storage.from('post-media').createSignedUrls(paths, 300);       if (error) throw error;       (signedRows || []).forEach((row) => {         if (row?.path && row?.signedUrl) signedByPath.set(row.path, row.signedUrl);       });     }     const signed = media.map"
+        },
+        {
+          "file": "js/spike-feed-supabase.js",
+          "line": 80,
+          "context": ".storage.from('post-media').createSignedUrls(paths,3600),8000,'Post attachment links timed out.');           if(signedResult.error)throw signedResult.error;           (signedResult.data||[]).forEach(row=>{if(row?.path&&row?.signedUrl)signedByPath.set(row.path,"
+        },
+        {
+          "file": "user-profile.html",
+          "line": 240,
+          "context": ".storage.from('post-media').createSignedUrl(item.object_path,600);if(signed.error)throw signed.error;byPost.get(item.post_id)?.push({url:signed.data.signedUrl,type:item.media_type||'image',id:item.id});}   catch(error){console.warn('[SPIKE VIEW PROFILE] media "
+        }
+      ],
+      "policy_status": "blocked_pending_owner_path_mime_size_and_publication_review"
+    }
+  ]
+}

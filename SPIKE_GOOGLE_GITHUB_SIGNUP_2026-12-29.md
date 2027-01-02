@@ -10,7 +10,7 @@
 The front end cannot create third-party OAuth client credentials. In the Supabase Dashboard for the SPIKE project:
 1. Open **Authentication → Sign In / Providers** and enable Google and GitHub.
 2. Add each provider's Client ID and Client Secret from its developer console.
-3. In each provider's OAuth application, set the Supabase callback URL shown by Supabase (normally `https://veagqanfilmbchlvlpcc.supabase.co/auth/v1/callback`) as its authorized callback/redirect URI.
+3. In each provider's OAuth application, set the Supabase callback URL shown by Supabase (normally `https://<NEW_PROJECT_REF>.supabase.co/auth/v1/callback`) as its authorized callback/redirect URI.
 4. Under **Authentication → URL Configuration**, allow `https://spike.mediachat.workers.dev/` as a redirect URL. Keep the site's production URL set to `https://spike.mediachat.workers.dev`.
 
 Provider credentials must be configured before real-world OAuth sign-up can complete. No credentials are embedded in the frontend, and no database migration is included.

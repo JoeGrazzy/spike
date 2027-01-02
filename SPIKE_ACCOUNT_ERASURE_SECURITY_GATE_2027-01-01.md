@@ -1,12 +1,14 @@
+> **Historical record only:** This document describes an earlier backend environment. Its project identity, remote migration state, deployment claims, and live-catalog observations are not configuration or evidence for a newly provisioned Supabase project. Re-verify every requirement against the fresh project before deployment.
+
 # SPIKE account erasure security gate — 1 January 2027
 
 ## Current decision
 
-**Do not deploy or expose a physical-erasure action yet.** The connected production project has no account-erasure Edge Function or permanent-erasure RPC. The current owner action starts a deletion review; approval is not physical erasure. The existing review-only wording must remain until the complete workflow passes disposable-account integration tests.
+**Do not deploy or expose a physical-erasure action yet.** The historical backend project (not authoritative for fresh provisioning) has no account-erasure Edge Function or permanent-erasure RPC. The current owner action starts a deletion review; approval is not physical erasure. The existing review-only wording must remain until the complete workflow passes disposable-account integration tests.
 
 ## Fresh live checks
 
-Project: `veagqanfilmbchlvlpcc` (`Spikemediachat`, `eu-west-1`). All checks in this pass were read-only.
+Project: `[historical project reference redacted]` (`[historical project name redacted]`, `[historical region redacted]`). All checks in this pass were read-only.
 
 - The project is active and healthy.
 - Deployed Edge Functions are `send-web-push` and `metered-turn-credentials`; neither is an account-erasure worker.

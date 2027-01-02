@@ -1,3 +1,5 @@
+> **Historical record only:** This document describes an earlier backend environment. Its project identity, remote migration state, deployment claims, and live-catalog observations are not configuration or evidence for a newly provisioned Supabase project. Re-verify every requirement against the fresh project before deployment.
+
 # SPIKE Web Push v2 setup
 
 This source package adds opt-in standards-based Web Push to the existing SPIKE PWA. It keeps Supabase as the database/auth/backend and does not add Firebase.
@@ -11,7 +13,7 @@ This source package adds opt-in standards-based Web Push to the existing SPIKE P
 
 ## One-time Vault setup still required
 
-The Supabase tools available during this build did not permit writing secret values into Vault directly. Run the separate private SQL file `SPIKE_WEB_PUSH_VAULT_SETUP_PRIVATE.sql` once in the Supabase SQL Editor for project `veagqanfilmbchlvlpcc`.
+The Supabase tools available during this build did not permit writing secret values into Vault directly. Run the separate private SQL file `SPIKE_WEB_PUSH_VAULT_SETUP_PRIVATE.sql` once in the Supabase SQL Editor for project `[historical project reference redacted]`.
 
 That file stores the project URL, publishable key, private webhook token, and VAPID key pair in Supabase Vault. It is intentionally separate from the source ZIP and must never be committed to a public repository or shared.
 

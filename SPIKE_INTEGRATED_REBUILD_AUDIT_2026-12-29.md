@@ -25,7 +25,7 @@ This package consolidates the six agreed rebuild areas into one application sour
 
 ## Live Supabase advisor findings — not silently changed
 
-The connected Supabase project currently reports:
+The historical backend environment (not authoritative for fresh provisioning) currently reports:
 
 - 20 tables with RLS enabled and no policies (including private-schema tables and several public audit/control tables).
 - 49 `SECURITY DEFINER` functions executable by `authenticated`, flagged by the security advisor.

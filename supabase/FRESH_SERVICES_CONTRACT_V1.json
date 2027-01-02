@@ -1,0 +1,110 @@
+{
+  "contract_version": 1,
+  "generated_on": "2027-01-02",
+  "project_ref": "becydkeobeascweqagde",
+  "purpose": "Evidence-backed Storage, Realtime, and Edge Function readiness contracts.",
+  "storage_buckets": {
+    "avatars": {
+      "referenced_by_frontend": true,
+      "observed_access": "getPublicUrl used for avatar_path values",
+      "upload_path_contract": "NOT_FOUND_IN_CURRENT_SUPABASE_STORAGE_UPLOAD_CALLS",
+      "public_read": "LIKELY_REQUIRED_BY_CURRENT_GETPUBLICURL_CALLS_BUT_NOT_APPROVED",
+      "owner_write": "UNRESOLVED",
+      "max_size_mime": "UNRESOLVED",
+      "status": "BLOCKED_CONTRACT_INCOMPLETE"
+    },
+    "chat-attachments": {
+      "referenced_by_frontend": true,
+      "visibility": "PRIVATE",
+      "observed_object_path": "{auth.uid()}/{conversation_id}/{uuid}-{safe_filename}",
+      "upload_max_bytes": 52428800,
+      "upload_mime_types": "Explicit allowlist in js/spike-media-routing.js",
+      "write_rule": "Authenticated user owns first path segment AND is a member of conversation_id",
+      "read_rule": "Only current conversation members; signed URLs expire after 300 seconds in app flows",
+      "delete_rule": "Owner cleanup plus controlled retention/erasure cleanup",
+      "status": "POLICY_DESIGN_READY_SQL_AND_MEMBERSHIP_TESTS_PENDING"
+    },
+    "identity-documents": {
+      "referenced_by_frontend": true,
+      "visibility": "PRIVATE",
+      "observed_object_path": "{auth.uid()}/{uuid}.{jpg|png|pdf}",
+      "upload_max_bytes": 10485760,
+      "upload_mime_types": [
+        "image/jpeg",
+        "image/png",
+        "application/pdf"
+      ],
+      "write_rule": "Only authenticated owner may upload to own uid prefix",
+      "read_rule": "No public read; privileged reviewer access must be server-side authorized and audited; signed URLs currently 300 seconds",
+      "delete_rule": "Retention/erasure policy required",
+      "status": "POLICY_DESIGN_READY_REVIEW_AUTH_AND_RETENTION_PENDING"
+    },
+    "post-media": {
+      "referenced_by_frontend": true,
+      "observed_reads": "createSignedUrl/createSignedUrls in feed/profile",
+      "observed_writes": "Current publisher/media routing writes public media through Cloudinary, not Supabase Storage",
+      "ownership_path": "UNRESOLVED",
+      "visibility_rule": "Must follow parent post visibility and block/privacy filtering",
+      "status": "CONFLICTING_STORAGE_VS_CLOUDINARY_CONTRACT_BLOCKED"
+    }
+  },
+  "edge_functions": {
+    "send-web-push": {
+      "source_present": true,
+      "verify_jwt": "Should remain true only if request auth mode is compatible; function currently uses webhook bearer token checked against Vault secret",
+      "dependencies": [
+        "public.notifications",
+        "public.spike_notification_preferences",
+        "public.spike_push_subscriptions",
+        "public.spike_web_push_get_secrets()",
+        "Vault secrets: spike_web_push_vapid_public, spike_web_push_vapid_private, spike_web_push_webhook_token",
+        "npm:web-push@3.6.7"
+      ],
+      "deployment_status": "BLOCKED_DEPENDENCIES_NOT_DEPLOYED",
+      "security_notes": [
+        "CORS currently wildcard; tighten to actual trusted origins if invocation browser-accessible.",
+        "Webhook secret must be rotated and stored in Vault, never in source.",
+        "Verify webhook invocation mode with platform JWT enforcement before deployment."
+      ]
+    },
+    "spike-account-erasure": {
+      "source_present": true,
+      "execution_enabled": false,
+      "dependencies": [
+        "public.profiles",
+        "public.spike_account_deletion_requests",
+        "public.spike_account_erasure_holds",
+        "public.spike_admin_account_erasure_preflight(uuid)",
+        "Auth user/factor endpoints",
+        "server-only service credential"
+      ],
+      "deployment_status": "DO_NOT_DEPLOY_AS_WORKING_ERASURE_SERVICE",
+      "security_notes": [
+        "Source deliberately fails closed; destructive executor is not implemented.",
+        "Do not enable deletion until retention/legal holds, FK graph, object inventory, retry/idempotency, and disposable-account tests pass."
+      ]
+    }
+  },
+  "realtime": {
+    "required_domains": [
+      "messages",
+      "conversation membership",
+      "presence",
+      "private DM typing",
+      "rooms"
+    ],
+    "publication": "NOT_CONFIGURED",
+    "channel_authorization": "NOT_IMPLEMENTED_ON_FRESH_PROJECT",
+    "gate": "Configure only after table/RLS contracts and cross-user channel tests pass."
+  },
+  "secrets": {
+    "status": "NOT_PROVISIONED",
+    "required": [
+      "Web Push VAPID public/private keys",
+      "Web Push webhook token",
+      "project URL and publishable key if retained by trigger design"
+    ],
+    "rule": "Store in Supabase Vault/secret manager only; never commit values."
+  },
+  "deployment_gate": "BLOCKED_UNTIL_DATABASE_RPC_AND_SECURITY_DEPENDENCIES_EXIST"
+}

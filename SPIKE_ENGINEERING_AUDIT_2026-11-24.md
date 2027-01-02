@@ -1,8 +1,10 @@
+> **Historical record only:** This document describes an earlier backend environment. Its project identity, remote migration state, deployment claims, and live-catalog observations are not configuration or evidence for a newly provisioned Supabase project. Re-verify every requirement against the fresh project before deployment.
+
 # SPIKE Engineering Audit — 24 November 2026
 
 ## Release summary
 
-This release is based on `SPIKE_PHASE1_FRIENDSHIP_LOCK_CANDIDATE.zip` and was reconciled against the connected Supabase project `Spikemediachat` (`veagqanfilmbchlvlpcc`). It is a source-and-database audit build; it has not been deployed to the public Cloudflare site and has not been physically tested on Android/iOS devices.
+This release is based on `SPIKE_PHASE1_FRIENDSHIP_LOCK_CANDIDATE.zip` and was reconciled against the historical backend environment (not authoritative for fresh provisioning) `[historical project name redacted]` (`[historical project reference redacted]`). It is a source-and-database audit build; it has not been deployed to the public Cloudflare site and has not been physically tested on Android/iOS devices.
 
 ## Changes made
 
@@ -61,7 +63,7 @@ These are explicitly not marked complete.
 
 ## Supabase advisories to review separately
 
-The connected project's advisors still report:
+The historical backend environment (not authoritative for fresh provisioning)'s advisors still report:
 
 - 52 warnings for authenticated execution of `SECURITY DEFINER` functions. The friendship RPCs are intentionally privileged and are granted to authenticated users only; other functions should be reviewed individually rather than blanket-converted.
 - 19 informational RLS-enabled tables without policies. With RLS enabled and no policy, access is default-deny; each table should be checked against its intended access model.
@@ -72,4 +74,4 @@ No critical/error-level security advisor findings were returned in this audit. T
 
 ## Deployment note
 
-The two original friendship migrations and the two follow-up alignment migrations are already applied to the connected Supabase project. Do not re-run them manually. Deploy the contents of this ZIP to the existing Cloudflare Pages/Workers static-assets project when ready, then perform the outstanding two-account and device tests.
+The two original friendship migrations and the two follow-up alignment migrations are already applied to the historical backend environment (not authoritative for fresh provisioning). Do not re-run them manually. Deploy the contents of this ZIP to the existing Cloudflare Pages/Workers static-assets project when ready, then perform the outstanding two-account and device tests.

@@ -33,7 +33,7 @@ No speculative script/style concatenation, minification, database changes, or ca
 1. Capture real browser performance traces for Feed, Profile, Notifications, and Messages on desktop and Android.
 2. Build a dependency graph for scripts and styles before deferring or consolidating any assets.
 3. Measure LCP, INP, CLS, TTFB, transfer size, and long tasks.
-4. Inspect Supabase query count, payload size, duplicate subscriptions, and index usage using the connected production project's read-only diagnostics.
+4. Inspect Supabase query count, payload size, duplicate subscriptions, and index usage using the historical backend project (not authoritative for fresh provisioning)'s read-only diagnostics.
 5. Apply one low-risk optimization at a time and rerun all regression tests plus real-device checks.
 
 ## Not claimed

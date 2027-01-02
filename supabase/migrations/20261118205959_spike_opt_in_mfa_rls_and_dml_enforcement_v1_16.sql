@@ -126,7 +126,7 @@ begin
   return query
   select p.id,p.username,p.display_name,
     case when p.avatar_path is null then null when p.avatar_path like 'http%' then p.avatar_path
-      else 'https://veagqanfilmbchlvlpcc.supabase.co/storage/v1/object/public/avatars/'||p.avatar_path end,
+      else '/storage/v1/object/public/avatars/'||p.avatar_path end,
     p.spike_id,p.created_at
   from public.profiles p
   where p.account_status='active'

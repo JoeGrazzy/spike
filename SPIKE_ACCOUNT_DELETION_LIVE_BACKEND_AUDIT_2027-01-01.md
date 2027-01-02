@@ -1,13 +1,15 @@
+> **Historical record only:** This document describes an earlier backend environment. Its project identity, remote migration state, deployment claims, and live-catalog observations are not configuration or evidence for a newly provisioned Supabase project. Re-verify every requirement against the fresh project before deployment.
+
 # SPIKE account deletion live backend audit — 2027-01-01
 
 ## Scope
-Inspected the latest source archive and the connected Supabase project `veagqanfilmbchlvlpcc` in read-only mode. No production rows, policies, functions, migrations, users, or storage objects were modified.
+Inspected the latest source archive and the historical backend environment (not authoritative for fresh provisioning) `[historical project reference redacted]` in read-only mode. No production rows, policies, functions, migrations, users, or storage objects were modified.
 
 ## Confirmed implementation gap
 - The Admin Control Center currently exposes **Start permanent deletion review** only.
 - `spike_admin_request_account_deletion(uuid,text)` changes `profiles.account_status` to `deletion_pending`, writes a request and audit event, and explicitly returns `permanent_erasure=false`.
 - `spike_admin_review_account_deletion(uuid,text,text)` can approve a request as `approved_for_erasure` or cancel it. Approval explicitly returns `permanent_erasure=false`; it does not erase anything.
-- The connected project has no permanent-deletion RPC and no deployed account-deletion Edge Function. Its deployed Edge Functions are `metered-turn-credentials` and `send-web-push`.
+- The historical backend environment (not authoritative for fresh provisioning) has no permanent-deletion RPC and no deployed account-deletion Edge Function. Its deployed Edge Functions are `metered-turn-credentials` and `send-web-push`.
 - Therefore, a frontend-only permanent-delete button would be misleading and unsafe. It must not be presented as successful until a protected server-side erasure workflow exists and is verified.
 
 ## Live authorization review

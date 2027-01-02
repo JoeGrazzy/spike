@@ -1,8 +1,10 @@
+> **Historical record only:** This document describes an earlier backend environment. Its project identity, remote migration state, deployment claims, and live-catalog observations are not configuration or evidence for a newly provisioned Supabase project. Re-verify every requirement against the fresh project before deployment.
+
 # SPIKE production private Admin RLS deployment — 1 January 2027
 
 ## Deployment result
 
-Applied Supabase migration `20270101195508_spike_private_admin_tables_rls_v1` to project `veagqanfilmbchlvlpcc` using the Supabase migration deployment operation. The operation returned success. A subsequent `list_migrations` check returned:
+Applied Supabase migration `20270101195508_spike_private_admin_tables_rls_v1` to project `[historical project reference redacted]` using the Supabase migration deployment operation. The operation returned success. A subsequent `list_migrations` check returned:
 
 - Version: `20270101195508`
 - Name: `spike_private_admin_tables_rls_v1`

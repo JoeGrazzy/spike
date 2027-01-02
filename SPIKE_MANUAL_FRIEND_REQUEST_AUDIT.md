@@ -1,7 +1,9 @@
+> **Historical record only:** This document describes an earlier backend environment. Its project identity, remote migration state, deployment claims, and live-catalog observations are not configuration or evidence for a newly provisioned Supabase project. Re-verify every requirement against the fresh project before deployment.
+
 # SPIKE Manual Friend Request Audit
 
 Date: 2026-11-24
-Supabase project: Spikemediachat (`veagqanfilmbchlvlpcc`)
+Supabase project: [historical project name redacted] (`[historical project reference redacted]`)
 Input archive: `SPIKE_STANDARDIZED_ENGINEERING_AUDIT_BUILD.zip`
 
 ## Scope and file resolution
@@ -19,7 +21,7 @@ The supplied archive contains `friends.html`; it does not contain `frames.html`.
 
 ## Supabase changes applied live
 
-Two additive migrations were applied to the connected Supabase project:
+Two additive migrations were applied to the historical backend environment (not authoritative for fresh provisioning):
 
 1. `20261124101914_spike_manual_friend_request_policy_v1`
    - `follows_insert_self` now allows only the caller's own `pending` request rows.
@@ -33,7 +35,7 @@ PostgREST schema reload was requested after the policy changes.
 
 ## Live verification
 
-The connected project is `ACTIVE_HEALTHY`. The following checks passed:
+The historical backend environment (not authoritative for fresh provisioning) is `ACTIVE_HEALTHY`. The following checks passed:
 
 - Required friend/discovery/block RPCs exist.
 - All 12 checked RPCs are executable by `authenticated` and not executable by `anon`.

@@ -1,8 +1,10 @@
+> **Historical record only:** This document describes an earlier backend environment. Its project identity, remote migration state, deployment claims, and live-catalog observations are not configuration or evidence for a newly provisioned Supabase project. Re-verify every requirement against the fresh project before deployment.
+
 # SPIKE backend migration and security review — 29 December 2026
 
 ## Production changes applied in this continuation
 
-The connected Supabase project is `Spikemediachat`. The user explicitly asked to skip leaked-password protection and fix the other identified backend items. The following additive migrations were applied successfully:
+The historical backend environment (not authoritative for fresh provisioning) is `[historical project name redacted]`. The user explicitly asked to skip leaked-password protection and fix the other identified backend items. The following additive migrations were applied successfully:
 
 - `20261229182646_spike_security_moderation_room_hardening_v1`
 - `20261229182757_spike_security_definer_search_path_repair_v2`
@@ -74,7 +76,7 @@ Supabase migration application and catalog checks above were live. Frontend sour
 
 ## 1 January 2027 — live history and advisor recheck
 
-The connected project `Spikemediachat` was re-read using the Supabase project tools on 1 January 2027. The project is `ACTIVE_HEALTHY`.
+The historical backend environment (not authoritative for fresh provisioning) `[historical project name redacted]` was re-read using the Supabase project tools on 1 January 2027. The project is `ACTIVE_HEALTHY`.
 
 - Live migration history: **109 versions**.
 - Current archive: **106 SQL migration files**.

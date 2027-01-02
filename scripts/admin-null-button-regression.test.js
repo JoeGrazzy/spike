@@ -13,14 +13,13 @@ test('owner verification action captures its button before awaiting the reason d
   assert.doesNotMatch(handler, /await window\.spikeDialog\.prompt[\s\S]*?event\.currentTarget/);
 });
 
-test('immediate deletion captures its button before awaiting exact username confirmation', () => {
-  const start = controller.indexOf("addAction('Delete user permanently'");
+test('deletion review captures its button before awaiting the reason dialog', () => {
+  const start = controller.indexOf("addAction('Start permanent deletion review'");
   const end = controller.indexOf("const profileLink", start);
   const handler = controller.slice(start, end);
-  assert.ok(start >= 0 && end > start, 'immediate deletion handler exists');
+  assert.ok(start >= 0 && end > start, 'deletion review handler exists');
   assert.match(handler, /const button\s*=\s*event\.currentTarget;[\s\S]*?await window\.spikeDialog\.prompt/);
   assert.doesNotMatch(handler, /await window\.spikeDialog\.prompt[\s\S]*?event\.currentTarget/);
-  assert.match(handler, /supabase\.functions\.invoke\('spike-account-erasure'/);
 });
 
 test('optional gift controls are checked before setting disabled state', () => {

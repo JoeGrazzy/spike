@@ -1,8 +1,10 @@
+> **Historical record only:** This document describes an earlier backend environment. Its project identity, remote migration state, deployment claims, and live-catalog observations are not configuration or evidence for a newly provisioned Supabase project. Re-verify every requirement against the fresh project before deployment.
+
 # SPIKE Full Platform Audit — 24 November 2026
 
 ## Scope and source
 
-Audited the latest `SPIKE_NOTIFICATION_SOUND_ENABLED_BUILD.zip` source archive. The project contains 28 HTML pages, 62 JavaScript files and 64 CSS files. The connected Supabase project is `Spikemediachat` (`veagqanfilmbchlvlpcc`), status `ACTIVE_HEALTHY`.
+Audited the latest `SPIKE_NOTIFICATION_SOUND_ENABLED_BUILD.zip` source archive. The project contains 28 HTML pages, 62 JavaScript files and 64 CSS files. The historical backend environment (not authoritative for fresh provisioning) is `[historical project name redacted]` (`[historical project reference redacted]`), status `ACTIVE_HEALTHY`.
 
 ## Verification completed
 

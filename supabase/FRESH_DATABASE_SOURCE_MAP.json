@@ -1,0 +1,1579 @@
+{
+  "generated_at": "2027-01-02T07:11:53.385Z",
+  "source_files_scanned": 226,
+  "counts": {
+    "table": 26,
+    "rpc": 74,
+    "storage": 4
+  },
+  "inventory_diff": {
+    "table": {
+      "missing_from_source_scan": [],
+      "missing_from_inventory": []
+    },
+    "rpc": {
+      "missing_from_source_scan": [],
+      "missing_from_inventory": []
+    },
+    "storage": {
+      "missing_from_source_scan": [],
+      "missing_from_inventory": []
+    }
+  },
+  "references": {
+    "table": {
+      "profiles": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 374,
+          "source": "let query = supabase.from('profiles')"
+        },
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 745,
+          "source": "const result = await withTimeout(supabase.from('profiles').select('id,username,display_name,spike_id').in('id', reporterIds));"
+        },
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 996,
+          "source": "const { data: profile, error: profileError } = await withTimeout(supabase.from('profiles')"
+        },
+        {
+          "file": "js/spike-auth.js",
+          "line": 251,
+          "source": "const { data } = await supabase.from('profiles').select('spike_id').eq('id', user.id).maybeSingle();"
+        },
+        {
+          "file": "js/spike-cover-service.js",
+          "line": 28,
+          "source": "const { data: row, error: rowError } = await db.from('profiles').update({ cover_path: asset.secure_url, updated_at: new Date().toISOString() }).eq('id', userId).select('id,cover_path').single();"
+        },
+        {
+          "file": "js/spike-cover-service.js",
+          "line": 35,
+          "source": "const rollback = await db.from('profiles').update({ cover_path: previousPath || null, updated_at: new Date().toISOString() }).eq('id', userId).select('id').single();"
+        },
+        {
+          "file": "js/spike-feed-features.js",
+          "line": 84,
+          "source": "db().from('profiles').select('id,username,display_name,avatar_path').in('id', ids),"
+        },
+        {
+          "file": "js/spike-feed-features.js",
+          "line": 166,
+          "source": "db().from('profiles').select('id,username,display_name,avatar_path').ilike('username', `%${safeTerm}%`).limit(20),"
+        },
+        {
+          "file": "js/spike-feed-features.js",
+          "line": 167,
+          "source": "db().from('profiles').select('id,username,display_name,avatar_path').ilike('display_name', `%${safeTerm}%`).limit(20)"
+        },
+        {
+          "file": "js/spike-feed-supabase.js",
+          "line": 66,
+          "source": "withTimeout(db().from('profiles').select('id,username,display_name,avatar_path,is_verified').in('id',ids),8000,'Author profiles timed out.'),"
+        },
+        {
+          "file": "js/spike-friends-controller.js",
+          "line": 152,
+          "source": "const result = await state.db.from('profiles').select('id,username,display_name,avatar_path').in('id', ids);"
+        },
+        {
+          "file": "js/spike-header-menu.js",
+          "line": 41,
+          "source": "const result = await client.from('profiles').select('id,username,display_name,avatar_path').eq('id', user.id).maybeSingle();"
+        },
+        {
+          "file": "js/spike-media-routing.js",
+          "line": 107,
+          "source": "const { error } = await db.from('profiles').update({ avatar_path: asset.secure_url, updated_at: new Date().toISOString() }).eq('id', user.id);"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 142,
+          "source": "const { data, error } = await db().from('profiles').select('id,username,display_name,avatar_path,spike_id').in('id', unique);"
+        },
+        {
+          "file": "js/spike-owner-admin-entry.js",
+          "line": 99,
+          "source": "client.from('profiles').select('role,account_status').eq('id', user.id).maybeSingle(),"
+        },
+        {
+          "file": "js/spike-profile-editor.js",
+          "line": 72,
+          "source": "const { data, error } = await db().from('profiles').update(patch)"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 106,
+          "source": "async function loadPeople(kind,host){let rows=[];if(kind==='blocked'||kind==='muted'){const table=kind==='blocked'?'blocks':'spike_muted_users';const ownerColumn=kind==='blocked'?'blocker_id':'user_id';const targetColumn=kind==='blocked'?'b"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 245,
+          "source": "const { data, error } = await db().from('profiles')"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 634,
+          "source": "const {error}=await db().from('profiles').update({avatar_path:asset.secure_url,updated_at:new Date().toISOString()}).eq('id',state.user.id);if(error)throw error;"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 653,
+          "source": "if(state.loading){state.retryRequested=true;return;}state.loading=true;let bootSucceeded=false;try{const client=db();if(!client?.auth?.getUser)throw new Error('SPIKE database is not ready.');const {data,error}=await withTimeout(client.auth."
+        },
+        {
+          "file": "js/spike-purchase-flow.js",
+          "line": 60,
+          "source": "db().from('profiles').select('is_verified').eq('id', currentUser.id).maybeSingle(),"
+        },
+        {
+          "file": "js/spike-settings-controller.js",
+          "line": 38,
+          "source": "const {data,error}=await client.from('profiles').select('id,username,display_name,is_private,presence_visible,message_privacy,account_status').eq('id',session.user.id).maybeSingle();"
+        },
+        {
+          "file": "js/spike-settings-controller.js",
+          "line": 71,
+          "source": "const update=await client.from('profiles').update(privacy).eq('id',session.user.id).select('id').maybeSingle();"
+        },
+        {
+          "file": "js/spike-settings-restrictions.js",
+          "line": 38,
+          "source": "if(ids.length){const people=await state.client.from('profiles').select('id,username,display_name,avatar_path').in('id',ids);if(people.error)throw people.error;const byId=new Map((people.data||[]).map(person=>[String(person.id),person]));sta"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 23,
+          "source": "if(rows.length){const ids=[...new Set(rows.map(x=>x.author_id))];const people=await db().from('profiles').select('id,username,display_name,is_verified').in('id',ids);if(people.error)throw people.error;const map=Object.fromEntries((people.da"
+        },
+        {
+          "file": "js/spike-supabase-guard.js",
+          "line": 123,
+          "source": "supabase.from('profiles').select('role,account_status').eq('id', session.user.id).maybeSingle(),"
+        },
+        {
+          "file": "js/spike-universal-search.js",
+          "line": 137,
+          "source": "db().from('profiles').select('id,username,display_name,avatar_path').ilike('display_name', pattern).limit(20),"
+        },
+        {
+          "file": "js/spike-universal-search.js",
+          "line": 138,
+          "source": "db().from('profiles').select('id,username,display_name,avatar_path').ilike('username', pattern).limit(20),"
+        },
+        {
+          "file": "js/spike-universal-search.js",
+          "line": 154,
+          "source": "if (authorIds.length) { const result = await db().from('profiles').select('id,username,display_name').in('id', authorIds); if (result.error) throw result.error; profiles = result.data || []; }"
+        },
+        {
+          "file": "js/spike-universal-search.js",
+          "line": 185,
+          "source": "if (ids.length) { const people = await db().from('profiles').select('id,username,display_name').in('id', ids); if (people.error) throw people.error; profiles = people.data || []; }"
+        }
+      ],
+      "wallet_accounts": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 521,
+          "source": "supabase.from('wallet_accounts').select('currency,available_balance,pending_balance').eq('user_id',user.id).maybeSingle(),"
+        },
+        {
+          "file": "js/spike-room-features.js",
+          "line": 49,
+          "source": "state.client.from('wallet_accounts').select('available_balance').eq('user_id',state.user.id).eq('currency','SPIKE_COIN').maybeSingle()"
+        },
+        {
+          "file": "js/spike-wallet-readonly.js",
+          "line": 50,
+          "source": "withTimeout(client.from('wallet_accounts').select('currency,available_balance,pending_balance,updated_at').eq('user_id', user.id).maybeSingle(), 'Wallet balance request'),"
+        }
+      ],
+      "wallet_ledger": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 522,
+          "source": "supabase.from('wallet_ledger').select('entry_type,amount,currency,status,description,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(15),"
+        },
+        {
+          "file": "js/spike-wallet-readonly.js",
+          "line": 51,
+          "source": "withTimeout(client.from('wallet_ledger').select('id,entry_type,amount,currency,reference,description,status,created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(100), 'Wallet history request')"
+        }
+      ],
+      "reports": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 523,
+          "source": "supabase.from('reports').select('id',{count:'exact',head:true}).eq('reporter_id',user.id),"
+        },
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 524,
+          "source": "supabase.from('reports').select('id',{count:'exact',head:true}).eq('target_id',user.id),"
+        },
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 726,
+          "source": "let query = supabase.from('reports')"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 1051,
+          "source": "const { error } = await db().from('reports').insert({ reporter_id: user.id, target_type: 'message', target_id: messageId, reason: trimmed.slice(0, 100), details: '' });"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 69,
+          "source": "else if(action==='report'){const reason=await premiumPrompt('Why are you reporting this post?',{title:'Report post',confirmText:'Submit report',cancelText:'Cancel'});if(reason===null||reason===undefined)return;const value=String(reason).tri"
+        }
+      ],
+      "spike_verified_subscriptions": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 529,
+          "source": "supabase.from('spike_verified_subscriptions').select('plan_sku,status,starts_at,valid_until,updated_at').eq('user_id',user.id).order('updated_at',{ascending:false}).limit(1).maybeSingle()"
+        },
+        {
+          "file": "js/spike-purchase-flow.js",
+          "line": 61,
+          "source": "db().from('spike_verified_subscriptions').select('plan_sku,status,starts_at,valid_until').eq('user_id', currentUser.id).maybeSingle()"
+        }
+      ],
+      "post_media": [
+        {
+          "file": "js/spike-feed-features.js",
+          "line": 85,
+          "source": "db().from('post_media').select('id,post_id,object_path,media_type,position').in('post_id', postIds).order('position')"
+        },
+        {
+          "file": "js/spike-feed-features.js",
+          "line": 133,
+          "source": "const { data: videos, error: mediaError } = await db().from('post_media').select('post_id').in('post_id', ids).eq('media_type', 'video');"
+        },
+        {
+          "file": "js/spike-feed-supabase.js",
+          "line": 67,
+          "source": "withTimeout(db().from('post_media').select('id,post_id,object_path,media_type,position').in('post_id',postIds).order('position'),8000,'Post attachments timed out.')"
+        },
+        {
+          "file": "js/spike-post-publisher.js",
+          "line": 112,
+          "source": "const { data: media, error: mediaError } = await db.from('post_media').insert(uploaded)"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 86,
+          "source": "if(ids.length){const result=await db().from('post_media').select('id,post_id,object_path,media_type,position').in('post_id',ids).order('position',{ascending:true});if(result.error)throw result.error;state.media=await Promise.all((result.dat"
+        },
+        {
+          "file": "user-profile.html",
+          "line": 235,
+          "source": "const media=await db.from('post_media').select('id,post_id,object_path,media_type,position').in('post_id',ids).order('position',{ascending:true});"
+        }
+      ],
+      "posts": [
+        {
+          "file": "js/spike-feed-features.js",
+          "line": 121,
+          "source": "let query = db().from('posts')"
+        },
+        {
+          "file": "js/spike-feed-supabase.js",
+          "line": 46,
+          "source": "let query=db().from('posts').select('id,author_id,body,visibility,comments_enabled,status,created_at').eq('status','published').order('created_at',{ascending:false}).order('id',{ascending:false}).range(feedOffset,feedOffset+19); // Fast fir"
+        },
+        {
+          "file": "js/spike-header-menu.js",
+          "line": 73,
+          "source": "const { data: posts, error: postsError } = ids.length ? await db.from('posts').select('id,body,created_at').in('id', ids) : { data: [], error: null };"
+        },
+        {
+          "file": "js/spike-post-publisher.js",
+          "line": 87,
+          "source": "const { error: postError } = await db.from('posts').insert(post);"
+        },
+        {
+          "file": "js/spike-post-publisher.js",
+          "line": 125,
+          "source": "try { await db.from('posts').delete().eq('id', postId).eq('author_id', user.id); }"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 74,
+          "source": "db().from('posts').select('id',{count:'exact',head:true}).eq('author_id',state.user.id).eq('status','published'),"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 83,
+          "source": "const {data,error}=await db().from('posts').select('id,author_id,body,visibility,comments_enabled,status,created_at').eq('author_id',state.user.id).eq('status','published').order('created_at',{ascending:false}).limit(100);"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 111,
+          "source": "async function editPost(post){const value=await window.SPIKEPremiumDialog.prompt('Edit your post',{title:'Edit your post',value:post.body||'',confirmText:'Save changes',cancelText:'Cancel'});if(value===null)return;if(value.length>10000){not"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 62,
+          "source": "else if(action==='edit'){const body=await premiumPrompt('Edit your post', {title:'Edit post',confirmText:'Save changes',cancelText:'Cancel',value:post.body||''});if(body===null||body===undefined)return;const value=String(body).trim();if(!va"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 63,
+          "source": "else if(action==='audience'){const selected=await premiumPrompt('Choose audience: public, followers, or private', {title:'Change audience',confirmText:'Update audience',cancelText:'Cancel',value:post.visibility||'public'});if(selected===nul"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 64,
+          "source": "else if(action==='delete'){const confirmed=await premiumConfirm({title:'Delete this post?',message:'This post will be removed from the feed. This action cannot be undone.',confirmText:'Delete post',cancelText:'Keep post',danger:true,icon:'d"
+        },
+        {
+          "file": "js/spike-universal-search.js",
+          "line": 139,
+          "source": "db().from('posts').select('id,author_id,body,visibility,status,created_at').eq('status', 'published').ilike('body', pattern).order('created_at', { ascending: false }).range(0, 29)"
+        },
+        {
+          "file": "js/spike-universal-search.js",
+          "line": 179,
+          "source": "const result = await db().from('posts').select('id,author_id,body,visibility,status,created_at').eq('status', 'published').ilike('body', `%${needle}%`).order('created_at', { ascending: false }).range(offset, offset + 29);"
+        }
+      ],
+      "post_likes": [
+        {
+          "file": "js/spike-feed-features.js",
+          "line": 145,
+          "source": "db().from('post_likes').select('post_id').in('post_id', ids),"
+        },
+        {
+          "file": "js/spike-feed-supabase.js",
+          "line": 62,
+          "source": "if(mode==='forYou'&&rows.length>1){try{const ids=rows.map(x=>x.id);const [likes,comments,saves]=await withTimeout(Promise.all([db().from('post_likes').select('post_id').in('post_id',ids),db().from('comments').select('post_id').in('post_id',"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 87,
+          "source": "if(ids.length){const [likes,comments,saves]=await Promise.all([db().from('post_likes').select('post_id,user_id').in('post_id',ids),db().from('comments').select('post_id').in('post_id',ids).eq('status','published'),db().from('saved_posts').s"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 109,
+          "source": "async function toggleLike(post){const liked=state.likes.has(post.id);const result=liked?await db().from('post_likes').delete().eq('post_id',post.id).eq('user_id',state.user.id):await db().from('post_likes').insert({post_id:post.id,user_id:s"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 109,
+          "source": "async function toggleLike(post){const liked=state.likes.has(post.id);const result=liked?await db().from('post_likes').delete().eq('post_id',post.id).eq('user_id',state.user.id):await db().from('post_likes').insert({post_id:post.id,user_id:s"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 9,
+          "source": "db().from('post_likes').select('user_id',{count:'exact',head:true}).eq('post_id',postId),"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 14,
+          "source": "const own=await db().from('post_likes').select('post_id').eq('post_id',postId).eq('user_id',userId).maybeSingle();if(own.error)throw own.error;"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 85,
+          "source": "like.addEventListener('click',async()=>{if(state.busy)return;state.busy=true;like.disabled=true;try{if(state.liked){const r=await db().from('post_likes').delete().eq('post_id',post.id).eq('user_id',userId);if(r.error)throw r.error;state.lik"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 85,
+          "source": "like.addEventListener('click',async()=>{if(state.busy)return;state.busy=true;like.disabled=true;try{if(state.liked){const r=await db().from('post_likes').delete().eq('post_id',post.id).eq('user_id',userId);if(r.error)throw r.error;state.lik"
+        }
+      ],
+      "comments": [
+        {
+          "file": "js/spike-feed-features.js",
+          "line": 146,
+          "source": "db().from('comments').select('post_id').in('post_id', ids).eq('status', 'published')"
+        },
+        {
+          "file": "js/spike-feed-supabase.js",
+          "line": 62,
+          "source": "if(mode==='forYou'&&rows.length>1){try{const ids=rows.map(x=>x.id);const [likes,comments,saves]=await withTimeout(Promise.all([db().from('post_likes').select('post_id').in('post_id',ids),db().from('comments').select('post_id').in('post_id',"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 87,
+          "source": "if(ids.length){const [likes,comments,saves]=await Promise.all([db().from('post_likes').select('post_id,user_id').in('post_id',ids),db().from('comments').select('post_id').in('post_id',ids).eq('status','published'),db().from('saved_posts').s"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 10,
+          "source": "db().from('comments').select('id',{count:'exact',head:true}).eq('post_id',postId).eq('status','published'),"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 19,
+          "source": "const {data,error}=await db().from('comments').select('id,author_id,body,created_at').eq('post_id',postId).eq('status','published').order('created_at',{ascending:true}).limit(40);"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 24,
+          "source": "const form=el('form','spike-social-comment-form');const input=el('textarea','');input.maxLength=2000;input.rows=2;input.placeholder='Write a comment…';input.required=true;input.setAttribute('aria-label','Write a comment');const send=el('but"
+        }
+      ],
+      "post_locations": [
+        {
+          "file": "js/spike-feed-features.js",
+          "line": 315,
+          "source": "const { error } = await db().from('post_locations').delete().eq('author_id', state.user.id);"
+        },
+        {
+          "file": "js/spike-post-publisher.js",
+          "line": 108,
+          "source": "const { error: locationError } = await db.from('post_locations').insert({ post_id: postId, author_id: user.id, latitude: sharedLocation.latitude, longitude: sharedLocation.longitude });"
+        },
+        {
+          "file": "js/spike-post-publisher.js",
+          "line": 124,
+          "source": "try { await db.from('post_locations').delete().eq('post_id', postId).eq('author_id', user.id); } catch (cleanupError) { console.error('[SPIKE post location] cleanup failed', cleanupError); }"
+        }
+      ],
+      "follows": [
+        {
+          "file": "js/spike-feed-supabase.js",
+          "line": 50,
+          "source": "const {data,error}=await withTimeout(db().from('follows').select('following_id').eq('follower_id',user.id).eq('status','accepted').limit(2000),7000,'Your Following list timed out. Try the For You feed or reconnect.');if(error)throw error;"
+        },
+        {
+          "file": "js/spike-friends-controller.js",
+          "line": 78,
+          "source": "const outgoing = await state.db.from('follows').select('following_id,created_at')"
+        },
+        {
+          "file": "js/spike-friends-controller.js",
+          "line": 83,
+          "source": "const incoming = await state.db.from('follows').select('follower_id')"
+        },
+        {
+          "file": "js/spike-friends-controller.js",
+          "line": 107,
+          "source": "const inc = await state.db.from('follows').select('follower_id,created_at')"
+        },
+        {
+          "file": "js/spike-friends-controller.js",
+          "line": 111,
+          "source": "const out = await state.db.from('follows').select('following_id,created_at')"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 402,
+          "source": "const { data, error } = await db().from('follows')"
+        },
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 267,
+          "source": "const { data, error } = await db.from('follows').select('following_id').eq('follower_id', userId).eq('status', 'accepted').limit(5000);"
+        },
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 276,
+          "source": "const { data, error } = await db.from('follows').select('id,follower_id,following_id,status').or(filter);"
+        },
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 357,
+          "source": "const del = await db.from('follows').delete()"
+        },
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 377,
+          "source": "const outgoing = await db.from('follows').select('following_id,created_at')"
+        },
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 382,
+          "source": "const incoming = await db.from('follows').select('follower_id,created_at')"
+        },
+        {
+          "file": "js/spike-rooms-controller.js",
+          "line": 76,
+          "source": "const following=await state.client.from('follows').select('following_id').eq('follower_id',state.user.id).eq('status','accepted').limit(5000);"
+        }
+      ],
+      "spike_muted_users": [
+        {
+          "file": "js/spike-feed-supabase.js",
+          "line": 59,
+          "source": "try{const mutedResult=await withTimeout(db().from('spike_muted_users').select('muted_user_id').eq('user_id',user.id).limit(500),5000,'Muted-account preferences timed out.');if(mutedResult.error)throw mutedResult.error;cloudMuted=mutedResult"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 102,
+          "source": "async function loadSafetyCounts(){const [muted,blocked]=await Promise.all([db().from('spike_muted_users').select('muted_user_id',{count:'exact',head:true}).eq('user_id',state.user.id),db().from('blocks').select('blocked_id',{count:'exact',h"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 103,
+          "source": "async function migrateLocalMutes(){try{const prefs=JSON.parse(localStorage.getItem('spike-settings-local-v1')||'{}');const ids=[...new Set((prefs.feedMutedUsers||[]).map(String).filter(id=>id&&id!==String(state.user.id)))];if(!ids.length)re"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 103,
+          "source": "async function migrateLocalMutes(){try{const prefs=JSON.parse(localStorage.getItem('spike-settings-local-v1')||'{}');const ids=[...new Set((prefs.feedMutedUsers||[]).map(String).filter(id=>id&&id!==String(state.user.id)))];if(!ids.length)re"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 106,
+          "source": "async function loadPeople(kind,host){let rows=[];if(kind==='blocked'||kind==='muted'){const table=kind==='blocked'?'blocks':'spike_muted_users';const ownerColumn=kind==='blocked'?'blocker_id':'user_id';const targetColumn=kind==='blocked'?'b"
+        },
+        {
+          "file": "js/spike-settings-restrictions.js",
+          "line": 44,
+          "source": "const [muted,blocked]=await Promise.all([state.client.from('spike_muted_users').select('muted_user_id',{count:'exact',head:true}).eq('user_id',state.user.id),state.client.from('blocks').select('blocked_id',{count:'exact',head:true}).eq('blo"
+        },
+        {
+          "file": "js/spike-settings-restrictions.js",
+          "line": 56,
+          "source": "const result=await state.client.from('spike_muted_users').delete().eq('user_id',state.user.id).eq('muted_user_id',person.id);if(result.error)throw result.error;"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 67,
+          "source": "else if(action==='mute'){const result=await db().from('spike_muted_users').insert({user_id:userId,muted_user_id:post.author_id});if(result.error&&result.error.code!=='23505')throw result.error;const muted=new Set(readPrefs().feedMutedUsers|"
+        }
+      ],
+      "saved_posts": [
+        {
+          "file": "js/spike-feed-supabase.js",
+          "line": 62,
+          "source": "if(mode==='forYou'&&rows.length>1){try{const ids=rows.map(x=>x.id);const [likes,comments,saves]=await withTimeout(Promise.all([db().from('post_likes').select('post_id').in('post_id',ids),db().from('comments').select('post_id').in('post_id',"
+        },
+        {
+          "file": "js/spike-header-menu.js",
+          "line": 70,
+          "source": "const { data, error } = await db.from('saved_posts').select('post_id,created_at').eq('user_id', auth.user.id).order('created_at', { ascending: false }).limit(50);"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 87,
+          "source": "if(ids.length){const [likes,comments,saves]=await Promise.all([db().from('post_likes').select('post_id,user_id').in('post_id',ids),db().from('comments').select('post_id').in('post_id',ids).eq('status','published'),db().from('saved_posts').s"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 110,
+          "source": "async function toggleSave(post){const saved=state.saves.has(post.id);const result=saved?await db().from('saved_posts').delete().eq('post_id',post.id).eq('user_id',state.user.id):await db().from('saved_posts').insert({post_id:post.id,user_id"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 110,
+          "source": "async function toggleSave(post){const saved=state.saves.has(post.id);const result=saved?await db().from('saved_posts').delete().eq('post_id',post.id).eq('user_id',state.user.id):await db().from('saved_posts').insert({post_id:post.id,user_id"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 11,
+          "source": "db().from('saved_posts').select('post_id').eq('post_id',postId).eq('user_id',userId).maybeSingle()"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 86,
+          "source": "save.addEventListener('click',async()=>{if(state.busy)return;state.busy=true;save.disabled=true;try{if(state.saved){const r=await db().from('saved_posts').delete().eq('post_id',post.id).eq('user_id',userId);if(r.error)throw r.error;state.sa"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 86,
+          "source": "save.addEventListener('click',async()=>{if(state.busy)return;state.busy=true;save.disabled=true;try{if(state.saved){const r=await db().from('saved_posts').delete().eq('post_id',post.id).eq('user_id',userId);if(r.error)throw r.error;state.sa"
+        }
+      ],
+      "blocks": [
+        {
+          "file": "js/spike-friends-controller.js",
+          "line": 146,
+          "source": "const { data, error } = await state.db.from('blocks').select('blocked_id,created_at')"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 102,
+          "source": "async function loadSafetyCounts(){const [muted,blocked]=await Promise.all([db().from('spike_muted_users').select('muted_user_id',{count:'exact',head:true}).eq('user_id',state.user.id),db().from('blocks').select('blocked_id',{count:'exact',h"
+        },
+        {
+          "file": "js/spike-settings-restrictions.js",
+          "line": 44,
+          "source": "const [muted,blocked]=await Promise.all([state.client.from('spike_muted_users').select('muted_user_id',{count:'exact',head:true}).eq('user_id',state.user.id),state.client.from('blocks').select('blocked_id',{count:'exact',head:true}).eq('blo"
+        },
+        {
+          "file": "js/spike-social-actions.js",
+          "line": 68,
+          "source": "else if(action==='block'){const confirmed=await premiumConfirm({title:'Block this member?',message:'You will no longer see this member in your feed. You can manage blocked members from your profile.',confirmText:'Block member',cancelText:'C"
+        }
+      ],
+      "messages": [
+        {
+          "file": "js/spike-media-routing.js",
+          "line": 185,
+          "source": "const { data: row, error } = await db.from('messages').insert({"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 202,
+          "source": "const { data, error } = await db().from('messages')"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 854,
+          "source": "const { data: anchor, error: anchorError } = await db().from('messages').select(MESSAGE_FIELDS)"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 858,
+          "source": "const beforeQuery = db().from('messages').select(MESSAGE_FIELDS).eq('conversation_id', conversationId)"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 861,
+          "source": "const afterQuery = db().from('messages').select(MESSAGE_FIELDS).eq('conversation_id', conversationId)"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 875,
+          "source": "let query = db().from('messages').select(MESSAGE_FIELDS)"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 896,
+          "source": "replyIds.length ? db().from('messages').select('id,body,deleted_at').in('id', replyIds).eq('conversation_id', conversationId) : { data: [], error: null }"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 944,
+          "source": "const { data, error } = await db().from('messages').select('id,body,deleted_at').eq('id', replyId).eq('conversation_id', conversationId).maybeSingle();"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 1060,
+          "source": "const { data, error } = await db().from('messages').update({ deleted_at: new Date().toISOString() }).eq('id', row.id).eq('sender_id', user.id).select('id').maybeSingle();"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 1155,
+          "source": "const { data, error } = await db().from('messages').insert({ conversation_id: conversationId, sender_id: user.id, body, reply_to_id: replyToId }).select(MESSAGE_FIELDS).single();"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 1443,
+          "source": "const { data, error } = await db().from('messages')"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 1482,
+          "source": "const { data, error } = await db().from('messages')"
+        },
+        {
+          "file": "js/spike-notifications.js",
+          "line": 46,
+          "source": "const {data,error}=await db().from('messages').select('id,conversation_id').eq('id',entityId).maybeSingle();"
+        }
+      ],
+      "conversation_members": [
+        {
+          "file": "js/spike-messages.js",
+          "line": 220,
+          "source": "const { data: memberships, error } = await db().from('conversation_members').select('conversation_id,last_read_at').eq('user_id', user.id);"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 229,
+          "source": "fetchInBatches(conversationIds, batch => db().from('conversation_members').select('conversation_id,user_id').in('conversation_id', batch).neq('user_id', user.id)),"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 560,
+          "source": "const { data: mine, error } = await db().from('conversation_members').select('conversation_id').eq('user_id', user.id);"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 564,
+          "source": "const { data: theirs, error: theirsError } = await db().from('conversation_members').select('conversation_id').eq('user_id', otherId).in('conversation_id', ids);"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 580,
+          "source": "const { data, error } = await db().from('conversation_members').select('conversation_id').eq('conversation_id', requested).eq('user_id', user.id).maybeSingle();"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 978,
+          "source": "const { error } = await db().from('conversation_members').update({ last_read_at: new Date().toISOString() }).eq('conversation_id', conversationId).eq('user_id', user.id);"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 984,
+          "source": "const { data, error } = await db().from('conversation_members').select('last_read_at').eq('conversation_id', conversationId).neq('user_id', user.id).maybeSingle();"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 1364,
+          "source": "db().from('conversation_members').select('user_id,last_read_at').eq('conversation_id', conversationId),"
+        }
+      ],
+      "conversations": [
+        {
+          "file": "js/spike-messages.js",
+          "line": 224,
+          "source": "? await db().from('conversations').select('id,kind,title,updated_at').in('id', ids).order('updated_at', { ascending: false })"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 568,
+          "source": "const { data: direct, error: directError } = await db().from('conversations').select('id').in('id', candidates).eq('kind', 'direct').limit(1);"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 1365,
+          "source": "db().from('conversations').select('id,kind,title').eq('id', conversationId).maybeSingle()"
+        }
+      ],
+      "message_reactions": [
+        {
+          "file": "js/spike-messages.js",
+          "line": 895,
+          "source": "messageIds.length ? db().from('message_reactions').select('message_id,user_id,reaction').in('message_id', messageIds) : { data: [], error: null },"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 970,
+          "source": "const { data, error } = await db().from('message_reactions').select('message_id,user_id,reaction').eq('message_id', messageId);"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 1032,
+          "source": "const { data: existing, error: readError } = await db().from('message_reactions').select('message_id').eq('message_id', messageId).eq('user_id', user.id).eq('reaction', HEART).maybeSingle();"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 1035,
+          "source": "const { error } = await db().from('message_reactions').delete().eq('message_id', messageId).eq('user_id', user.id).eq('reaction', HEART);"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 1039,
+          "source": "const { error } = await db().from('message_reactions').insert({ message_id: messageId, user_id: user.id, reaction: HEART });"
+        }
+      ],
+      "notifications": [
+        {
+          "file": "js/spike-notification-badges.js",
+          "line": 31,
+          "source": "const { count, error: queryError } = await client.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('is_read', false);"
+        },
+        {
+          "file": "js/spike-notifications.js",
+          "line": 90,
+          "source": "async function setRead(id){const {error}=await db().from('notifications').update({is_read:true}).eq('id',id).eq('user_id',user.id);if(error)throw error;const row=rows.find(x=>x.id===id);if(row)row.is_read=true;render();}"
+        },
+        {
+          "file": "js/spike-notifications.js",
+          "line": 133,
+          "source": "async function load(){if(!user)return;if(busy){loadAgain=true;return;}busy=true;$('statusSub').textContent='Syncing your activity…';try{const client=db();if(!client)throw new Error('SPIKE database is not ready. Refresh this page and try aga"
+        },
+        {
+          "file": "js/spike-notifications.js",
+          "line": 134,
+          "source": "async function markAll(){const ids=rows.filter(x=>!x.is_read).map(x=>x.id);if(!ids.length)return;const {error}=await db().from('notifications').update({is_read:true}).in('id',ids).eq('user_id',user.id);if(error)throw error;rows.forEach(x=>x"
+        },
+        {
+          "file": "js/spike-notifications.js",
+          "line": 135,
+          "source": "async function removeWhere(predicate,message){const ids=rows.filter(predicate).map(x=>x.id);if(!ids.length){toast('There is nothing to delete.','info');return;}if(!await window.SPIKEPremiumDialog.confirm({title:'Confirm notification removal"
+        }
+      ],
+      "room_invites": [
+        {
+          "file": "js/spike-room-bootstrap.js",
+          "line": 19,
+          "source": "const inviteResult=await client.from('room_invites').select('status').eq('room_id',roomId).eq('invitee_id',user.id).maybeSingle();"
+        },
+        {
+          "file": "js/spike-room-features.js",
+          "line": 35,
+          "source": "async function showInvites(){openFeature('Invite members','BRING PEOPLE IN');if(!state.canInvite){content().innerHTML='<p class=\"feature-note\">Only the room host or a co-host can invite friends to this room.</p>';return}content().innerHTML="
+        }
+      ],
+      "rooms": [
+        {
+          "file": "js/spike-room-bootstrap.js",
+          "line": 21,
+          "source": "let result=await client.from('rooms').select('id,owner_id,title,description,category,visibility,status,capacity,chat_enabled,scheduled_at,started_at,ended_at,active_host_id,appearance').eq('id',roomId).maybeSingle();"
+        },
+        {
+          "file": "js/spike-room-bootstrap.js",
+          "line": 26,
+          "source": "result=await client.from('rooms').select('id,owner_id,title,description,category,visibility,status,capacity,chat_enabled,scheduled_at,started_at,ended_at,active_host_id,appearance').eq('id',roomId).maybeSingle();"
+        },
+        {
+          "file": "js/spike-room-chat.js",
+          "line": 110,
+          "source": "const r=await timeout(state.client.from('rooms').select('title,status,allow_chat:chat_enabled,active_host_id').eq('id',state.room.id).maybeSingle(),10000,'Room status refresh');"
+        },
+        {
+          "file": "js/spike-rooms-controller.js",
+          "line": 16,
+          "source": "const {data,error}=await state.client.from('rooms').select('id,owner_id,title,description,category,visibility,status,capacity,chat_enabled,scheduled_at,started_at,created_at').or(`visibility.eq.public,owner_id.eq.${state.user.id}`).in('stat"
+        },
+        {
+          "file": "js/spike-rooms-controller.js",
+          "line": 63,
+          "source": "const {data,error:insertError}=await state.client.from('rooms').insert(payload).select('id').single();"
+        },
+        {
+          "file": "scripts/rooms-dependency-trace.test.js",
+          "line": 71,
+          "source": "const roomLookup = position(roomBootstrap, \"client.from('rooms').select(\");"
+        }
+      ],
+      "room_members": [
+        {
+          "file": "js/spike-room-bootstrap.js",
+          "line": 32,
+          "source": "const member=await client.from('room_members').select('room_id,user_id,member_role,left_at').eq('room_id',roomId).eq('user_id',user.id).maybeSingle();"
+        },
+        {
+          "file": "js/spike-room-bootstrap.js",
+          "line": 36,
+          "source": "const joined=await client.from('room_members').insert({room_id:roomId,user_id:user.id,member_role:'listener'});"
+        },
+        {
+          "file": "js/spike-room-bootstrap.js",
+          "line": 39,
+          "source": "const rejoined=await client.from('room_members').update({left_at:null}).eq('room_id',roomId).eq('user_id',user.id);"
+        },
+        {
+          "file": "js/spike-room-chat.js",
+          "line": 58,
+          "source": "const r=await timeout(state.client.from('room_members').select('room_id,user_id,member_role,joined_at,left_at').eq('room_id',state.room.id).is('left_at',null).order('joined_at',{ascending:true}).limit(200),12000,'Member list refresh');"
+        },
+        {
+          "file": "js/spike-room-features.js",
+          "line": 26,
+          "source": "async function loadMembers(){const r=await state.client.from('room_members').select('room_id,user_id,member_role,joined_at,left_at').eq('room_id',state.room.id).is('left_at',null).order('joined_at',{ascending:true}).limit(200);if(r.error)th"
+        },
+        {
+          "file": "scripts/rooms-dependency-trace.test.js",
+          "line": 72,
+          "source": "const memberLookup = position(roomBootstrap, \"client.from('room_members').select(\");"
+        }
+      ],
+      "room_messages": [
+        {
+          "file": "js/spike-room-chat.js",
+          "line": 25,
+          "source": "const r=await timeout(state.client.from('room_messages').select('id,room_id,sender_id,body,created_at,edited_at,reply_to_message_id:reply_to_id,pinned_at').eq('room_id',state.room.id).is('deleted_at',null).order('created_at',{ascending:fals"
+        }
+      ],
+      "spike_notification_preferences": [
+        {
+          "file": "js/spike-web-push.js",
+          "line": 45,
+          "source": "const { data, error } = await db.from('spike_notification_preferences').select('preferences').eq('user_id', user.id).maybeSingle();"
+        },
+        {
+          "file": "js/spike-web-push.js",
+          "line": 49,
+          "source": "const { error: saveError } = await db.from('spike_notification_preferences').upsert({ user_id: user.id, preferences: readPreferences(), updated_at: new Date().toISOString() }, { onConflict: 'user_id' });"
+        },
+        {
+          "file": "js/spike-web-push.js",
+          "line": 53,
+          "source": "const { error } = await db.from('spike_notification_preferences').upsert({ user_id: user.id, preferences: readPreferences(), updated_at: new Date().toISOString() }, { onConflict: 'user_id' });"
+        }
+      ],
+      "spike_push_subscriptions": [
+        {
+          "file": "js/spike-web-push.js",
+          "line": 71,
+          "source": "const { error } = await db.from('spike_push_subscriptions').upsert({"
+        },
+        {
+          "file": "js/spike-web-push.js",
+          "line": 95,
+          "source": "const { error } = await db.from('spike_push_subscriptions').delete().eq('user_id', user.id).eq('endpoint', subscription.endpoint);"
+        },
+        {
+          "file": "js/spike-web-push.js",
+          "line": 121,
+          "source": "const { error } = await db.from('spike_push_subscriptions').upsert({ user_id: user.id, endpoint: value.endpoint, p256dh: value.keys?.p256dh, auth: value.keys?.auth, content_encoding: 'aes128gcm', user_agent: navigator.userAgent.slice(0, 500"
+        }
+      ],
+      "app_documents": [
+        {
+          "file": "user-profile.html",
+          "line": 192,
+          "source": "async function getDoc(path){const r=await db.from('app_documents').select('data,created_at').eq('path',path).maybeSingle();if(r.error)throw r.error;return r.data?.data||null}"
+        }
+      ]
+    },
+    "rpc": {
+      "spike_admin_get_audit_centre": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 163,
+          "source": "const {data,error}=await withTimeout(supabase.rpc('spike_admin_get_audit_centre',{p_source:$('auditSource')?.value||'all',p_search:$('auditSearch')?.value?.trim()||'',p_days:Number($('auditDays')?.value||90),p_limit:250}));"
+        }
+      ],
+      "spike_admin_get_enforcement_dashboard": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 201,
+          "source": "const {data,error}=await withTimeout(supabase.rpc('spike_admin_get_enforcement_dashboard',{p_status:$('enforcementStatusFilter')?.value||'all',p_search:$('enforcementSearch')?.value?.trim()||'',p_expiring_hours:Number($('enforcementWindow')"
+        }
+      ],
+      "spike_admin_get_platform_overview": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 284,
+          "source": "supabase.rpc('spike_admin_get_platform_overview', { p_today_start: todayStart, p_today_end: todayEnd }),"
+        }
+      ],
+      "spike_admin_set_user_verified": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 429,
+          "source": "try { const {data,error}=await withTimeout(supabase.rpc('spike_admin_set_user_verified',{p_user_id:user.id,p_verified:!user.is_verified,p_reason:reason.trim()})); if(error) throw error; if(data?.ok!==true) throw new Error('The server did no"
+        },
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 592,
+          "source": "const b=document.createElement('button');b.type='button';b.className='admin-refresh';b.textContent=user.is_verified?'Remove verified badge':'Grant verified badge';b.addEventListener('click',async()=>{const reason=await window.spikeDialog.pr"
+        }
+      ],
+      "spike_admin_set_account_status": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 447,
+          "source": "const {data,error}=await withTimeout(supabase.rpc('spike_admin_set_account_status',{p_user_id:user.id,p_status:next,p_reason:reason.trim(),p_duration_hours:durationHours}));"
+        }
+      ],
+      "spike_admin_request_account_deletion": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 475,
+          "source": "try { const {data,error}=await withTimeout(supabase.rpc('spike_admin_request_account_deletion',{p_user_id:user.id,p_reason:reason.trim()})); if(error)throw error;if(data?.ok!==true)throw new Error('The server did not confirm the deletion re"
+        }
+      ],
+      "spike_admin_get_user_activity": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 517,
+          "source": "supabase.rpc('spike_admin_get_user_activity',{p_user_id:user.id}),"
+        }
+      ],
+      "spike_admin_get_account_actions": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 525,
+          "source": "supabase.rpc('spike_admin_get_account_actions',{p_user_id:user.id}),"
+        }
+      ],
+      "spike_admin_get_verification_actions": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 526,
+          "source": "supabase.rpc('spike_admin_get_verification_actions',{p_user_id:user.id}),"
+        }
+      ],
+      "spike_admin_get_user_timeline": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 527,
+          "source": "supabase.rpc('spike_admin_get_user_timeline',{p_user_id:user.id,p_limit:150}),"
+        },
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 534,
+          "source": "const timelineHead=document.createElement('div');timelineHead.className='admin-detail-heading';const timelineTitle=document.createElement('h4');timelineTitle.textContent='Latest account events';const timelineRefresh=document.createElement('"
+        }
+      ],
+      "spike_admin_get_suspension_history": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 528,
+          "source": "supabase.rpc('spike_admin_get_suspension_history',{p_user_id:user.id,p_limit:50}),"
+        }
+      ],
+      "spike_admin_get_verified_activity": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 554,
+          "source": "const {data,error}=await withTimeout(supabase.rpc('spike_admin_get_verified_activity',{p_limit:150,p_search:escapeLike($('verifiedActivitySearch')?.value||''),p_category:$('verifiedActivityCategory')?.value||'all'}));"
+        }
+      ],
+      "spike_admin_list_verification_users": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 576,
+          "source": "const {data,error}=await withTimeout(supabase.rpc('spike_admin_list_verification_users',{p_filter:$('verifyFilter')?.value||'all',p_search:escapeLike($('verifySearch')?.value||'')}));"
+        }
+      ],
+      "spike_admin_list_financial_requests": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 600,
+          "source": "const {data,error}=await withTimeout(supabase.rpc('spike_admin_list_financial_requests',{p_kind:'all',p_status:filter}),15000);"
+        }
+      ],
+      "spike_admin_review_financial_request": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 639,
+          "source": "choices.forEach(([decision,label])=>{const b=document.createElement('button');b.type='button';b.className=decision==='rejected'?'verify-danger':decision==='approved'?'verify-approve':'';b.textContent=label;b.addEventListener('click',async()"
+        }
+      ],
+      "spike_admin_get_report_review_events": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 801,
+          "source": "const { data, error } = await withTimeout(supabase.rpc('spike_admin_get_report_review_events', { p_report_id: reportId }));"
+        }
+      ],
+      "spike_admin_review_report": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 828,
+          "source": "const { data, error } = await withTimeout(supabase.rpc('spike_admin_review_report', {"
+        }
+      ],
+      "spike_admin_approve_purchase": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 877,
+          "source": "const { data, error } = await withTimeout(supabase.rpc('spike_admin_approve_purchase', { p_order_id: order.id, p_payment_reference: null }), 15000, 'Approval timed out. Refresh the request before trying again; do not assume it failed.');"
+        }
+      ],
+      "spike_admin_reject_purchase": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 900,
+          "source": "const { data, error } = await withTimeout(supabase.rpc('spike_admin_reject_purchase', { p_order_id: order.id, p_reason: reason.trim() }));"
+        }
+      ],
+      "spike_admin_list_purchase_orders": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 912,
+          "source": "const { data, error } = await withTimeout(supabase.rpc('spike_admin_list_purchase_orders'), 12000, 'Purchase review backend is unavailable or timed out. Check that the owner purchase RPC migrations are deployed.');"
+        }
+      ],
+      "spike_admin_phase14_overview": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 963,
+          "source": "const {data,error}=await withTimeout(supabase.rpc('spike_admin_phase14_overview'),12000,'Owner gift controls timed out.');"
+        }
+      ],
+      "spike_admin_upsert_gift": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 976,
+          "source": "const {error}=await withTimeout(supabase.rpc('spike_admin_upsert_gift',args),12000);if(error)throw error;"
+        }
+      ],
+      "spike_admin_set_gifts_enabled": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 983,
+          "source": "const {data,error}=await withTimeout(supabase.rpc('spike_admin_set_gifts_enabled',{p_enabled:enabled}),12000);"
+        }
+      ],
+      "spike_nearby_posts": [
+        {
+          "file": "js/spike-feed-features.js",
+          "line": 266,
+          "source": "const { data, error } = await db().rpc('spike_nearby_posts', {"
+        }
+      ],
+      "spike_user_get_request_status": [
+        {
+          "file": "js/spike-financial-requests.js",
+          "line": 9,
+          "source": "const {data,error}=await supabase.rpc('spike_user_get_request_status');if(error)throw error;"
+        }
+      ],
+      "spike_my_creator_earnings": [
+        {
+          "file": "js/spike-financial-requests.js",
+          "line": 16,
+          "source": "const earnings=await supabase.rpc('spike_my_creator_earnings');if(earnings.error)throw earnings.error;available=Number(earnings.data?.available_ngn||0);"
+        },
+        {
+          "file": "js/spike-wallet-readonly.js",
+          "line": 91,
+          "source": "const result=await withTimeout(client.rpc('spike_my_creator_earnings'), 'Creator earnings request');"
+        }
+      ],
+      "spike_submit_identity_verification": [
+        {
+          "file": "js/spike-financial-requests.js",
+          "line": 26,
+          "source": "const submitted=await supabase.rpc('spike_submit_identity_verification',{p_document_type:$('identityDocumentType').value,p_document_storage_path:path,p_applicant_note:$('identityApplicantNote').value.trim()||null});if(submitted.error)throw "
+        }
+      ],
+      "spike_submit_withdrawal_request": [
+        {
+          "file": "js/spike-financial-requests.js",
+          "line": 32,
+          "source": "try{const payout={bank_name:$('withdrawBankName').value.trim(),account_name:$('withdrawAccountName').value.trim(),account_number:$('withdrawAccountNumber').value.trim()};const {error}=await supabase.rpc('spike_submit_withdrawal_request',{p_"
+        }
+      ],
+      "spike_get_friends_presence": [
+        {
+          "file": "js/spike-friends-controller.js",
+          "line": 137,
+          "source": "else { const result=await state.db.rpc('spike_get_friends_presence'); if(result.error)throw result.error; data=result.data; }"
+        },
+        {
+          "file": "user-profile.html",
+          "line": 248,
+          "source": "async function refreshProfilePresence(){try{let rows=window.SPIKE_PRESENCE?.getSnapshot?.()||[];if(window.SPIKE_PRESENCE&&!window.SPIKE_PRESENCE.isLoaded?.())rows=await window.SPIKE_PRESENCE.refresh();else if(!window.SPIKE_PRESENCE){const r"
+        }
+      ],
+      "spike_discover_public_members": [
+        {
+          "file": "js/spike-friends-controller.js",
+          "line": 176,
+          "source": "const { data, error } = await state.db.rpc('spike_discover_public_members', {"
+        }
+      ],
+      "spike_get_friend_recommendations": [
+        {
+          "file": "js/spike-friends-controller.js",
+          "line": 205,
+          "source": "const { data, error } = await state.db.rpc('spike_get_friend_recommendations', {"
+        }
+      ],
+      "spike_block_member": [
+        {
+          "file": "js/spike-friends-controller.js",
+          "line": 452,
+          "source": "const { error } = await state.db.rpc('spike_block_member', { p_target_id: userId });"
+        }
+      ],
+      "spike_unblock_member": [
+        {
+          "file": "js/spike-friends-controller.js",
+          "line": 456,
+          "source": "const { error } = await state.db.rpc('spike_unblock_member', { p_target_id: userId });"
+        }
+      ],
+      "spike_get_messaging_presence": [
+        {
+          "file": "js/spike-messages.js",
+          "line": 132,
+          "source": "const { data, error } = await db().rpc('spike_get_messaging_presence');"
+        },
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 166,
+          "source": "const { data, error } = await client.rpc('spike_get_messaging_presence');"
+        }
+      ],
+      "can_message_spike_user": [
+        {
+          "file": "js/spike-messages.js",
+          "line": 158,
+          "source": "const { data, error } = await db().rpc('can_message_spike_user', { p_sender: user.id, p_recipient: recipientId });"
+        }
+      ],
+      "create_conversation": [
+        {
+          "file": "js/spike-messages.js",
+          "line": 164,
+          "source": "const { data, error } = await db().rpc('create_conversation', { participant_ids: participantIds, conversation_title: title });"
+        }
+      ],
+      "spike_is_current_android_device": [
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 109,
+          "source": "const { data, error } = await client.rpc('spike_is_current_android_device', { p_device_id: getAndroidDeviceId() });"
+        }
+      ],
+      "spike_register_android_device": [
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 119,
+          "source": "const { error } = await client.rpc('spike_register_android_device', {"
+        }
+      ],
+      "spike_touch_activity": [
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 145,
+          "source": "const { error } = await client.rpc('spike_touch_activity');"
+        }
+      ],
+      "get_public_profiles": [
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 246,
+          "source": "const { data, error } = await db.rpc('get_public_profiles', { p_user_ids: clean });"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 653,
+          "source": "if(state.loading){state.retryRequested=true;return;}state.loading=true;let bootSucceeded=false;try{const client=db();if(!client?.auth?.getUser)throw new Error('SPIKE database is not ready.');const {data,error}=await withTimeout(client.auth."
+        },
+        {
+          "file": "js/spike-room-bootstrap.js",
+          "line": 42,
+          "source": "const profiles=await client.rpc('get_public_profiles',{p_user_ids:[row.owner_id,row.active_host_id||row.owner_id]});"
+        },
+        {
+          "file": "js/spike-room-chat.js",
+          "line": 19,
+          "source": "const r=await timeout(state.client.rpc('get_public_profiles',{p_user_ids:missing}),8000,'Member profile lookup');"
+        },
+        {
+          "file": "js/spike-room-features.js",
+          "line": 25,
+          "source": "async function profiles(ids){const missing=[...new Set(ids.map(String))].filter(id=>uuid.test(id)&&!state.profiles.has(id));if(!missing.length)return;const r=await state.client.rpc('get_public_profiles',{p_user_ids:missing});if(r.error)thro"
+        },
+        {
+          "file": "js/spike-rooms-controller.js",
+          "line": 20,
+          "source": "if(ids.length){const result=await state.client.rpc('get_public_profiles',{p_user_ids:ids});if(!result.error)(result.data||[]).forEach(p=>state.profiles.set(p.id,p));}"
+        }
+      ],
+      "get_spike_follow_counts": [
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 251,
+          "source": "const { data, error } = await db.rpc('get_spike_follow_counts', { p_owner: ownerId });"
+        }
+      ],
+      "get_spike_follow_list": [
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 257,
+          "source": "const { data, error } = await db.rpc('get_spike_follow_list', {"
+        }
+      ],
+      "spike_send_friend_request": [
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 300,
+          "source": "const { data, error } = await db.rpc('spike_send_friend_request', { p_target_user_id: targetId });"
+        }
+      ],
+      "spike_accept_friend_request": [
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 317,
+          "source": "const { data, error } = await db.rpc('spike_accept_friend_request', { p_from_user_id: fromUserId });"
+        }
+      ],
+      "spike_decline_friend_request": [
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 324,
+          "source": "const { data, error } = await db.rpc('spike_decline_friend_request', { p_from_user_id: fromUserId });"
+        }
+      ],
+      "spike_cancel_friend_request": [
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 331,
+          "source": "const { data, error } = await db.rpc('spike_cancel_friend_request', { p_target_user_id: targetId });"
+        }
+      ],
+      "spike_list_incoming_friend_requests": [
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 338,
+          "source": "const { data, error } = await db.rpc('spike_list_incoming_friend_requests', { p_limit: limit });"
+        }
+      ],
+      "spike_list_outgoing_friend_requests": [
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 344,
+          "source": "const { data, error } = await db.rpc('spike_list_outgoing_friend_requests', { p_limit: limit });"
+        }
+      ],
+      "spike_unfriend": [
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 353,
+          "source": "const { data, error } = await db.rpc('spike_unfriend', { p_target_user_id: targetId });"
+        }
+      ],
+      "spike_list_mutual_friends": [
+        {
+          "file": "js/spike-platform-bootstrap.js",
+          "line": 369,
+          "source": "const { data, error } = await db.rpc('spike_list_mutual_friends', { p_limit: limit, p_offset: offset });"
+        }
+      ],
+      "dm_unblock_user": [
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 106,
+          "source": "async function loadPeople(kind,host){let rows=[];if(kind==='blocked'||kind==='muted'){const table=kind==='blocked'?'blocks':'spike_muted_users';const ownerColumn=kind==='blocked'?'blocker_id':'user_id';const targetColumn=kind==='blocked'?'b"
+        },
+        {
+          "file": "js/spike-settings-restrictions.js",
+          "line": 54,
+          "source": "const result=await state.client.rpc('dm_unblock_user',{p_other_user_id:person.id});if(result.error)throw result.error;"
+        }
+      ],
+      "delete_own_post": [
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 112,
+          "source": "async function deletePost(post){if(!await window.SPIKEPremiumDialog.confirm({title:'Delete this post?',message:'This action cannot be undone.',confirmText:'Delete post',cancelText:'Keep post',danger:true}))return;const {error}=await db().rp"
+        }
+      ],
+      "spike_is_member_blocked": [
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 208,
+          "source": "const { data: blocked, error: blockError } = await db().rpc('spike_is_member_blocked', {"
+        }
+      ],
+      "spike_room_accept_invite": [
+        {
+          "file": "js/spike-room-bootstrap.js",
+          "line": 24,
+          "source": "const accepted=await client.rpc('spike_room_accept_invite',{p_room_id:roomId});"
+        }
+      ],
+      "spike_rooms_start": [
+        {
+          "file": "js/spike-room-bootstrap.js",
+          "line": 49,
+          "source": "if(row.status==='scheduled'&&row.owner_id===user.id){$('startRoomButton').hidden=false;$('startRoomButton').addEventListener('click',async()=>{const b=$('startRoomButton');b.disabled=true;const r=await client.rpc('spike_rooms_start',{p_room"
+        }
+      ],
+      "spike_room_get_reactions": [
+        {
+          "file": "js/spike-room-chat.js",
+          "line": 38,
+          "source": "const rr=await timeout(state.client.rpc('spike_room_get_reactions',{p_message_ids:ids}),10000,'Reaction refresh');"
+        }
+      ],
+      "spike_room_send_reply": [
+        {
+          "file": "js/spike-room-chat.js",
+          "line": 88,
+          "source": "const r=state.reply?await timeout(state.client.rpc('spike_room_send_reply',{...args,p_reply_to_message_id:state.reply.id}),15000,'Send reply'):await timeout(state.client.rpc('spike_room_send_message',args),15000,'Send message');"
+        }
+      ],
+      "spike_room_send_message": [
+        {
+          "file": "js/spike-room-chat.js",
+          "line": 88,
+          "source": "const r=state.reply?await timeout(state.client.rpc('spike_room_send_reply',{...args,p_reply_to_message_id:state.reply.id}),15000,'Send reply'):await timeout(state.client.rpc('spike_room_send_message',args),15000,'Send message');"
+        }
+      ],
+      "spike_room_react_message": [
+        {
+          "file": "js/spike-room-chat.js",
+          "line": 96,
+          "source": "try{const r=await timeout(state.client.rpc('spike_room_react_message',{p_message_id:message,p_reaction:reaction}),10000,'Reaction');if(r.error)throw r.error;await loadMessages(false);window.spikePremiumToast?.(`Reaction ${reaction} added.`,"
+        }
+      ],
+      "get_friends_public": [
+        {
+          "file": "js/spike-room-features.js",
+          "line": 35,
+          "source": "async function showInvites(){openFeature('Invite members','BRING PEOPLE IN');if(!state.canInvite){content().innerHTML='<p class=\"feature-note\">Only the room host or a co-host can invite friends to this room.</p>';return}content().innerHTML="
+        }
+      ],
+      "spike_room_send_invites": [
+        {
+          "file": "js/spike-room-features.js",
+          "line": 37,
+          "source": "async function sendInvites(){const ids=[...state.selected].slice(0,50);if(!ids.length)return;const b=$('featureInviteSend');b.disabled=true;try{const r=await state.client.rpc('spike_room_send_invites',{p_room_id:state.room.id,p_invitee_ids:"
+        }
+      ],
+      "spike_room_update_settings_v2": [
+        {
+          "file": "js/spike-room-features.js",
+          "line": 40,
+          "source": "async function saveSettings(e){e.preventDefault();const f=e.currentTarget,b=f.querySelector('button[type=\"submit\"]');b.disabled=true;const d=new FormData(f);try{const args={p_room_id:state.room.id,p_title:String(d.get('title')||'').trim(),p"
+        }
+      ],
+      "spike_room_report": [
+        {
+          "file": "js/spike-room-features.js",
+          "line": 42,
+          "source": "async function submitReport(e){e.preventDefault();const f=e.currentTarget,b=f.querySelector('button[type=\"submit\"]'),d=new FormData(f);b.disabled=true;try{const r=await state.client.rpc('spike_room_report',{p_room_id:state.room.id,p_reason:"
+        }
+      ],
+      "spike_get_room_gift_catalog": [
+        {
+          "file": "js/spike-room-features.js",
+          "line": 48,
+          "source": "state.client.rpc('spike_get_room_gift_catalog'),"
+        }
+      ],
+      "spike_send_room_gift": [
+        {
+          "file": "js/spike-room-features.js",
+          "line": 87,
+          "source": "const result=await state.client.rpc('spike_send_room_gift',{p_room_id:state.room.id,p_recipient_id:recipientId,p_gift_id:giftId,p_idempotency_key:requestId});"
+        }
+      ],
+      "spike_room_transfer_host": [
+        {
+          "file": "js/spike-room-features.js",
+          "line": 96,
+          "source": "async function moderate(id,action,button){if(!state.moderator||!uuid.test(id)||(action==='transfer'&&!state.owner)||(action==='cohost'&&!state.host))return;const labels={remove:'Remove this participant?',ban:'Ban this participant?',transfer"
+        }
+      ],
+      "spike_room_moderate_member": [
+        {
+          "file": "js/spike-room-features.js",
+          "line": 96,
+          "source": "async function moderate(id,action,button){if(!state.moderator||!uuid.test(id)||(action==='transfer'&&!state.owner)||(action==='cohost'&&!state.host))return;const labels={remove:'Remove this participant?',ban:'Ban this participant?',transfer"
+        }
+      ],
+      "spike_rooms_end": [
+        {
+          "file": "js/spike-room-features.js",
+          "line": 97,
+          "source": "async function endRoom(){if(!state.owner){notify('Only the room owner can end this room.','error');return}const ok=await window.SPIKEPremiumDialog?.confirm?.({title:'End this room for everyone?',message:'This permanently closes the live roo"
+        }
+      ],
+      "spike_rooms_leave": [
+        {
+          "file": "js/spike-room-features.js",
+          "line": 98,
+          "source": "async function leaveRoom(){const ok=await window.SPIKEPremiumDialog?.confirm?.({title:'Leave this room?',message:'You will leave the conversation, but the room will remain available. If you are hosting, SPIKE will hand hosting to an eligibl"
+        }
+      ],
+      "spike_room_update_appearance": [
+        {
+          "file": "js/spike-room-features.js",
+          "line": 105,
+          "source": "async function saveAppearance(e){e.preventDefault();const f=e.currentTarget,b=f.querySelector('button[type=\"submit\"]');b.disabled=true;const rawCover=f.elements.cover_url.value.trim();const coverUrl=safeImageUrl(rawCover);if(rawCover&&!cove"
+        }
+      ],
+      "dm_block_user": [
+        {
+          "file": "js/spike-social-connections.js",
+          "line": 352,
+          "source": "const { error } = await state.db.rpc('dm_block_user', { p_other_user_id: id });"
+        },
+        {
+          "file": "user-profile.html",
+          "line": 328,
+          "source": "try{const r=await db.rpc('dm_block_user',{p_other_user_id:state.uid});if(r.error)throw r.error;closeSheet();toast('User blocked','success');setTimeout(()=>location.href='feed.html',500)}"
+        }
+      ],
+      "spike_submit_abuse_report": [
+        {
+          "file": "js/spike-social-connections.js",
+          "line": 373,
+          "source": "const { data, error } = await state.db.rpc('spike_submit_abuse_report', {"
+        }
+      ],
+      "get_spike_view_profile": [
+        {
+          "file": "user-profile.html",
+          "line": 202,
+          "source": "const r=await db.rpc('get_spike_view_profile',{p_owner:state.uid});if(r.error)throw r.error;const p=Array.isArray(r.data)?r.data[0]:r.data;"
+        }
+      ],
+      "get_public_profile_posts_v4": [
+        {
+          "file": "user-profile.html",
+          "line": 231,
+          "source": "const r=await db.rpc('get_public_profile_posts_v4',{p_owner:state.uid,p_limit:30});if(r.error)throw r.error;"
+        }
+      ]
+    },
+    "storage": {
+      "identity-documents": [
+        {
+          "file": "js/spike-admin-controller.js",
+          "line": 624,
+          "source": "try{const {data,error}=await supabase.storage.from('identity-documents').createSignedUrl(row.document_storage_path,300);if(error)throw error;const a=document.createElement('a');a.href=data.signedUrl;a.target='_blank';a.rel='noopener norefer"
+        },
+        {
+          "file": "js/spike-financial-requests.js",
+          "line": 25,
+          "source": "try{const ext=file.type==='application/pdf'?'pdf':file.type==='image/png'?'png':'jpg';path=`${user.id}/${crypto.randomUUID()}.${ext}`;const upload=await supabase.storage.from('identity-documents').upload(path,file,{contentType:file.type,ups"
+        },
+        {
+          "file": "js/spike-financial-requests.js",
+          "line": 28,
+          "source": "}catch(err){if(path&&!submittedOk)await supabase.storage.from('identity-documents').remove([path]).catch(()=>{});set('identityVerificationStatus',err.message||'Could not submit identity application.',true);}finally{button.disabled=submitted"
+        }
+      ],
+      "post-media": [
+        {
+          "file": "js/spike-feed-features.js",
+          "line": 95,
+          "source": "const { data: signedRows, error } = await db().storage.from('post-media').createSignedUrls(paths, 300);"
+        },
+        {
+          "file": "js/spike-feed-supabase.js",
+          "line": 80,
+          "source": "try{const signedResult=await withTimeout(db().storage.from('post-media').createSignedUrls(paths,3600),8000,'Post attachment links timed out.');"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 35,
+          "source": "const { data, error } = await db().storage.from('post-media').createSignedUrl(item.object_path, 600);"
+        },
+        {
+          "file": "user-profile.html",
+          "line": 240,
+          "source": "try{const signed=await db.storage.from('post-media').createSignedUrl(item.object_path,600);if(signed.error)throw signed.error;byPost.get(item.post_id)?.push({url:signed.data.signedUrl,type:item.media_type||'image',id:item.id});}"
+        }
+      ],
+      "avatars": [
+        {
+          "file": "js/spike-friends-controller.js",
+          "line": 19,
+          "source": "try { return state.db.storage.from('avatars').getPublicUrl(raw).data.publicUrl || ''; } catch { return ''; }"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 85,
+          "source": "try { return db().storage.from('avatars').getPublicUrl(raw).data.publicUrl || ''; } catch { return ''; }"
+        },
+        {
+          "file": "js/spike-profile-runtime.js",
+          "line": 195,
+          "source": "return db().storage.from('avatars').getPublicUrl(raw).data.publicUrl || '';"
+        }
+      ],
+      "chat-attachments": [
+        {
+          "file": "js/spike-media-routing.js",
+          "line": 194,
+          "source": "await db.storage.from('chat-attachments').remove([asset.path]).catch(() => {});"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 763,
+          "source": "const { data, error } = await db().storage.from('chat-attachments').createSignedUrl(attachmentPath, 300);"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 825,
+          "source": "const { data, error } = await db().storage.from('chat-attachments').createSignedUrls([...paths], 300);"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 834,
+          "source": "try { const result = await db().storage.from('chat-attachments').createSignedUrl(path, 300); url = result.data?.signedUrl || ''; } catch (signError) { console.warn('[SPIKE messages] audio/media URL refresh failed', signError); }"
+        },
+        {
+          "file": "js/spike-messages.js",
+          "line": 1496,
+          "source": "const { data: signed, error: signError } = await db().storage.from('chat-attachments').createSignedUrls(paths, 300);"
+        }
+      ]
+    }
+  }
+}

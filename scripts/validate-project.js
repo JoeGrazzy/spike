@@ -77,13 +77,16 @@ if(wrangler.assets?.binding!=='ASSETS')errors.push('Wrangler assets binding must
 const migrationDir=path.join(root,'supabase','migrations');
 const versions=fs.readdirSync(migrationDir).filter(name=>name.endsWith('.sql')).map(name=>name.slice(0,14)).sort();
 if(new Set(versions).size!==versions.length)errors.push('Duplicate active Supabase migration versions detected');
-const expectedRemoteVersions=`
-20261118182458 20261118182603 20261118182628 20261118182902 20261118183107 20261118183158 20261118183405 20261118183414 20261118183706 20261118183728 20261118183749 20261118183944 20261118184329 20261118184342 20261118184507 20261118205843 20261118205959 20261118211133 20261118224629 20261118230201 20261118230538 20261119044607 20261119044619 20261119050842 20261119063522 20261119064905 20261119065029 20261119065139 20261119074429 20261119074503 20261119074546 20261119075042 20261119081130 20261119090209 20261119091740 20261119095009 20261119095028 20261119095202 20261119100135 20261119100349 20261119100416 20261119101227 20261119101333 20261119101510 20261119110754 20261119111029 20261119111036 20261119112435 20261119112616 20261119113516 20261119113552 20261119113639 20261119113856 20261119130823 20261119130844 20261119131019 20261119131222 20261119131758 20261119131823 20261119173201 20261119174015 20261119174345 20261119174436 20261119174552 20261122114755 20261122162047 20261122162317 20261123230119 20261123230328 20261123230519 20261123230619 20261123231104 20261123231108 20261123231157 20261123231216 20261123231416 20261123231607 20261123232806 20261123232852 20261123234241
-`.trim().split(/\s+/).sort();
-// Includes deployed additive migrations plus reviewed local-only hardening migrations.
-const expectedAdditionalVersions=['20261124001015','20261124002203','20261124002243','20261124002409','20261124044627','20261124094633','20261124094659','20261124095527','20261124095713','20261124101914','20261124102041','20261124110000','20261124110714','20261228064856','20261228070917','20261228071036','20261228075100','20261228120000','20261228160000','20261229072516','20261229092548','20261229092811','20261229182646','20261229182757','20261229182848','20261229183054','20270101195508','20270102000941'];
-const expectedLocalVersions=[...expectedRemoteVersions,...expectedAdditionalVersions].sort();
-if(versions.length!==expectedLocalVersions.length||versions.some((version,index)=>version!==expectedLocalVersions[index]))errors.push('Local Supabase migration versions do not match the known production baseline plus explicitly reviewed additive migrations');
+// Validate only the checked-in migration source set. A fresh Supabase project has
+// its own empty migration ledger; never compare this archive with a historical
+// remote project's applied-version list.
+const migrationFiles=fs.readdirSync(migrationDir).filter(name=>name.endsWith('.sql')).sort();
+for(const name of migrationFiles){
+  if(!/^\d{14}_[a-z0-9_]+\.sql$/i.test(name))errors.push(`Invalid migration filename: ${name}`);
+  const sql=fs.readFileSync(path.join(migrationDir,name),'utf8');
+  if(!sql.trim())errors.push(`Empty Supabase migration: ${name}`);
+}
+if(!migrationFiles.length)errors.push('No checked-in Supabase migrations found');
 const messagingSource=fs.readFileSync(path.join(root,'js','spike-messages.js'),'utf8');
 if(!/currentPeerId\s*=\s*!isGroup\s*&&\s*peerId/.test(messagingSource))errors.push('Direct-message setup must assign the resolved one-to-one presence recipient');
 if(/RTCPeerConnection|spike_call_sessions|voiceCallBtn|videoCallBtn|spikeCall/.test(messagingSource))errors.push('Call implementation references must be absent from messaging');
@@ -93,4 +96,4 @@ if(!pkg.scripts?.deploy||!pkg.devDependencies?.wrangler)errors.push('package.jso
 if(fs.existsSync(path.join(root,'node_modules')))errors.push('node_modules must never be included in the deployment archive');
 if(!fs.existsSync(path.join(root,'supabase','migrations')))errors.push('Supabase migrations are missing');
 if(errors.length){console.error(`SPIKE validation failed (${errors.length} issue(s))`);for(const error of errors)console.error(`\n- ${error}`);process.exit(1);}
-console.log(`SPIKE validation passed: ${jsFiles.length} JavaScript files, ${htmlFiles.length} HTML pages and ${cssFiles.length} CSS files checked; local references, Worker config and the checked-in migration manifest are consistent. This check does not compare live Supabase migration history.`);
+console.log(`SPIKE validation passed: ${jsFiles.length} JavaScript files, ${htmlFiles.length} HTML pages and ${cssFiles.length} CSS files checked; local references, Worker config and the checked-in migration source set is structurally consistent. This check does not compare or assume any remote Supabase migration history.`);

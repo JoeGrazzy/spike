@@ -1,3 +1,5 @@
+> **Historical record only:** This document describes an earlier backend environment. Its project identity, remote migration state, deployment claims, and live-catalog observations are not configuration or evidence for a newly provisioned Supabase project. Re-verify every requirement against the fresh project before deployment.
+
 # SPIKE Web Push implementation report — 2026-12-29
 
 ## Implemented in source
@@ -14,7 +16,7 @@
 
 ## Applied to the linked Supabase project
 
-Project: `veagqanfilmbchlvlpcc`
+Project: `[historical project reference redacted]`
 
 - Applied migrations `spike_web_push_notifications_rebuild_v2` and `spike_push_subscription_single_account_v1`.
 - Enabled `pg_net` and added one asynchronous `INSERT` dispatch trigger on `public.notifications`.

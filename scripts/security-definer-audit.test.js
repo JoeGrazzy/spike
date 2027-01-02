@@ -15,6 +15,9 @@ test('SECURITY DEFINER hardening preserves existing paths and appends pg_temp la
   assert.match(migration, /right\(rtrim\(split_part\(cfg.setting, '=', 2\)\), 7\) = 'pg_temp'/i, 'verification requires pg_temp at the end');
 });
 
-test('SECURITY DEFINER migration is explicitly included in the reviewed local migration baseline', () => {
-  assert.match(validator, /'20261228160000'/);
+test('SECURITY DEFINER hardening migration remains in the checked-in source set without a remote-account baseline', async () => {
+  const { access } = await import('node:fs/promises');
+  await access(new URL('../supabase/migrations/20261228160000_spike_security_definer_search_path_hardening.sql', import.meta.url));
+  assert.match(validator, /Validate only the checked-in migration source set/);
+  assert.doesNotMatch(validator, /expectedRemoteVersions|expectedLocalVersions|known production baseline/);
 });

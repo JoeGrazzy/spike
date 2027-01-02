@@ -1,8 +1,13 @@
 /* Classic-script bridge for the original SPIKE controllers and the new Supabase project. */
 (() => {
   'use strict';
-  const URL = 'https://veagqanfilmbchlvlpcc.supabase.co';
-  const KEY = 'sb_publishable_kf1MuQm41BREfWDIKWEXzg_jQlA7_mE';
+  const config = window.SPIKE_CONFIG || {};
+  const URL = String(config.supabaseUrl || '').trim().replace(/\/$/, '');
+  const KEY = String(config.supabasePublishableKey || '').trim();
+  if (!URL || !KEY) {
+    window.SPIKE_SUPABASE_CONFIGURED = false;
+    return;
+  }
   const sdk = window.supabase;
   if (!sdk || typeof sdk.createClient !== 'function') {
     console.error('[SPIKE] Supabase SDK did not load. Ensure js/supabase.min.js is present and reachable.');

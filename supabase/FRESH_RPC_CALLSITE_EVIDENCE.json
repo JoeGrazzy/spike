@@ -1,0 +1,613 @@
+{
+  "generated_on": "2027-01-02T07:11:54.703Z",
+  "purpose": "Raw frontend RPC callsite evidence only. Argument expressions are not verified PostgreSQL signatures or behavioral contracts.",
+  "distinct_rpc_count": 74,
+  "callsite_count": 86,
+  "inventory_name_count": 74,
+  "missing_from_callsite_scan": [],
+  "unexpected_in_callsite_scan": [],
+  "calls": [
+    {
+      "name": "can_message_spike_user",
+      "file": "js/spike-messages.js",
+      "line": 158,
+      "argument_expression": "{ p_sender: user.id, p_recipient: recipientId }",
+      "evidence_only": true
+    },
+    {
+      "name": "create_conversation",
+      "file": "js/spike-messages.js",
+      "line": 164,
+      "argument_expression": "{ participant_ids: participantIds, conversation_title: title }",
+      "evidence_only": true
+    },
+    {
+      "name": "delete_own_post",
+      "file": "js/spike-profile-runtime.js",
+      "line": 112,
+      "argument_expression": "{p_post_id:post.id}",
+      "evidence_only": true
+    },
+    {
+      "name": "dm_block_user",
+      "file": "js/spike-social-connections.js",
+      "line": 352,
+      "argument_expression": "{ p_other_user_id: id }",
+      "evidence_only": true
+    },
+    {
+      "name": "dm_block_user",
+      "file": "user-profile.html",
+      "line": 328,
+      "argument_expression": "{p_other_user_id:state.uid}",
+      "evidence_only": true
+    },
+    {
+      "name": "dm_unblock_user",
+      "file": "js/spike-profile-runtime.js",
+      "line": 106,
+      "argument_expression": "{p_other_user_id:person.id}",
+      "evidence_only": true
+    },
+    {
+      "name": "dm_unblock_user",
+      "file": "js/spike-settings-restrictions.js",
+      "line": 54,
+      "argument_expression": "{p_other_user_id:person.id}",
+      "evidence_only": true
+    },
+    {
+      "name": "get_friends_public",
+      "file": "js/spike-room-features.js",
+      "line": 35,
+      "argument_expression": "{p_limit:100,p_offset:offset}",
+      "evidence_only": true
+    },
+    {
+      "name": "get_public_profile_posts_v4",
+      "file": "user-profile.html",
+      "line": 231,
+      "argument_expression": "{p_owner:state.uid,p_limit:30}",
+      "evidence_only": true
+    },
+    {
+      "name": "get_public_profiles",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 246,
+      "argument_expression": "{ p_user_ids: clean }",
+      "evidence_only": true
+    },
+    {
+      "name": "get_public_profiles",
+      "file": "js/spike-profile-runtime.js",
+      "line": 653,
+      "argument_expression": "{p_user_ids:[state.user.id]}",
+      "evidence_only": true
+    },
+    {
+      "name": "get_public_profiles",
+      "file": "js/spike-room-bootstrap.js",
+      "line": 42,
+      "argument_expression": "{p_user_ids:[row.owner_id,row.active_host_id||row.owner_id]}",
+      "evidence_only": true
+    },
+    {
+      "name": "get_public_profiles",
+      "file": "js/spike-room-chat.js",
+      "line": 19,
+      "argument_expression": "{p_user_ids:missing}",
+      "evidence_only": true
+    },
+    {
+      "name": "get_public_profiles",
+      "file": "js/spike-room-features.js",
+      "line": 25,
+      "argument_expression": "{p_user_ids:missing}",
+      "evidence_only": true
+    },
+    {
+      "name": "get_public_profiles",
+      "file": "js/spike-rooms-controller.js",
+      "line": 20,
+      "argument_expression": "{p_user_ids:ids}",
+      "evidence_only": true
+    },
+    {
+      "name": "get_spike_follow_counts",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 251,
+      "argument_expression": "{ p_owner: ownerId }",
+      "evidence_only": true
+    },
+    {
+      "name": "get_spike_follow_list",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 257,
+      "argument_expression": "{\n        p_owner: ownerId, p_kind: kind, p_limit: options.limit || 30, p_offset: options.offset || 0\n      }",
+      "evidence_only": true
+    },
+    {
+      "name": "get_spike_view_profile",
+      "file": "user-profile.html",
+      "line": 202,
+      "argument_expression": "{p_owner:state.uid}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_accept_friend_request",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 317,
+      "argument_expression": "{ p_from_user_id: fromUserId }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_approve_purchase",
+      "file": "js/spike-admin-controller.js",
+      "line": 877,
+      "argument_expression": "{ p_order_id: order.id, p_payment_reference: null }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_get_account_actions",
+      "file": "js/spike-admin-controller.js",
+      "line": 525,
+      "argument_expression": "{p_user_id:user.id}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_get_audit_centre",
+      "file": "js/spike-admin-controller.js",
+      "line": 163,
+      "argument_expression": "{p_source:$('auditSource')?.value||'all',p_search:$('auditSearch')?.value?.trim()||'',p_days:Number($('auditDays')?.value||90),p_limit:250}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_get_enforcement_dashboard",
+      "file": "js/spike-admin-controller.js",
+      "line": 201,
+      "argument_expression": "{p_status:$('enforcementStatusFilter')?.value||'all',p_search:$('enforcementSearch')?.value?.trim()||'',p_expiring_hours:Number($('enforcementWindow')?.value||72),p_limit:250}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_get_platform_overview",
+      "file": "js/spike-admin-controller.js",
+      "line": 284,
+      "argument_expression": "{ p_today_start: todayStart, p_today_end: todayEnd }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_get_report_review_events",
+      "file": "js/spike-admin-controller.js",
+      "line": 801,
+      "argument_expression": "{ p_report_id: reportId }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_get_suspension_history",
+      "file": "js/spike-admin-controller.js",
+      "line": 528,
+      "argument_expression": "{p_user_id:user.id,p_limit:50}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_get_user_activity",
+      "file": "js/spike-admin-controller.js",
+      "line": 517,
+      "argument_expression": "{p_user_id:user.id}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_get_user_timeline",
+      "file": "js/spike-admin-controller.js",
+      "line": 527,
+      "argument_expression": "{p_user_id:user.id,p_limit:150}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_get_user_timeline",
+      "file": "js/spike-admin-controller.js",
+      "line": 534,
+      "argument_expression": "{p_user_id:user.id,p_limit:150}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_get_verification_actions",
+      "file": "js/spike-admin-controller.js",
+      "line": 526,
+      "argument_expression": "{p_user_id:user.id}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_get_verified_activity",
+      "file": "js/spike-admin-controller.js",
+      "line": 554,
+      "argument_expression": "{p_limit:150,p_search:escapeLike($('verifiedActivitySearch')?.value||''),p_category:$('verifiedActivityCategory')?.value||'all'}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_list_financial_requests",
+      "file": "js/spike-admin-controller.js",
+      "line": 600,
+      "argument_expression": "{p_kind:'all',p_status:filter}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_list_purchase_orders",
+      "file": "js/spike-admin-controller.js",
+      "line": 912,
+      "argument_expression": null,
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_list_verification_users",
+      "file": "js/spike-admin-controller.js",
+      "line": 576,
+      "argument_expression": "{p_filter:$('verifyFilter')?.value||'all',p_search:escapeLike($('verifySearch')?.value||'')}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_phase14_overview",
+      "file": "js/spike-admin-controller.js",
+      "line": 963,
+      "argument_expression": null,
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_reject_purchase",
+      "file": "js/spike-admin-controller.js",
+      "line": 900,
+      "argument_expression": "{ p_order_id: order.id, p_reason: reason.trim() }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_request_account_deletion",
+      "file": "js/spike-admin-controller.js",
+      "line": 475,
+      "argument_expression": "{p_user_id:user.id,p_reason:reason.trim()}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_review_financial_request",
+      "file": "js/spike-admin-controller.js",
+      "line": 639,
+      "argument_expression": "{p_kind:kind==='identity'?'identity':'withdrawal',p_request_id:id,p_decision:decision,p_admin_note:note||null,p_payment_reference:reference}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_review_report",
+      "file": "js/spike-admin-controller.js",
+      "line": 828,
+      "argument_expression": "{\n    p_report_id: reportId,\n    p_next_status: nextStatus,\n    p_review_reason: reviewReason\n  }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_set_account_status",
+      "file": "js/spike-admin-controller.js",
+      "line": 447,
+      "argument_expression": "{p_user_id:user.id,p_status:next,p_reason:reason.trim(),p_duration_hours:durationHours}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_set_gifts_enabled",
+      "file": "js/spike-admin-controller.js",
+      "line": 983,
+      "argument_expression": "{p_enabled:enabled}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_set_user_verified",
+      "file": "js/spike-admin-controller.js",
+      "line": 429,
+      "argument_expression": "{p_user_id:user.id,p_verified:!user.is_verified,p_reason:reason.trim()}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_set_user_verified",
+      "file": "js/spike-admin-controller.js",
+      "line": 592,
+      "argument_expression": "{p_user_id:user.id,p_verified:!user.is_verified,p_reason:reason.trim()}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_admin_upsert_gift",
+      "file": "js/spike-admin-controller.js",
+      "line": 976,
+      "argument_expression": "args",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_block_member",
+      "file": "js/spike-friends-controller.js",
+      "line": 452,
+      "argument_expression": "{ p_target_id: userId }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_cancel_friend_request",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 331,
+      "argument_expression": "{ p_target_user_id: targetId }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_decline_friend_request",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 324,
+      "argument_expression": "{ p_from_user_id: fromUserId }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_discover_public_members",
+      "file": "js/spike-friends-controller.js",
+      "line": 176,
+      "argument_expression": "{\n      p_query: state.discoverQuery || null,\n      p_limit: 40,\n      p_offset: start\n    }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_get_friend_recommendations",
+      "file": "js/spike-friends-controller.js",
+      "line": 205,
+      "argument_expression": "{\n      p_limit: 12,\n      p_offset: 0\n    }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_get_friends_presence",
+      "file": "js/spike-friends-controller.js",
+      "line": 137,
+      "argument_expression": null,
+      "evidence_only": true
+    },
+    {
+      "name": "spike_get_friends_presence",
+      "file": "user-profile.html",
+      "line": 248,
+      "argument_expression": null,
+      "evidence_only": true
+    },
+    {
+      "name": "spike_get_messaging_presence",
+      "file": "js/spike-messages.js",
+      "line": 132,
+      "argument_expression": null,
+      "evidence_only": true
+    },
+    {
+      "name": "spike_get_messaging_presence",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 166,
+      "argument_expression": null,
+      "evidence_only": true
+    },
+    {
+      "name": "spike_get_room_gift_catalog",
+      "file": "js/spike-room-features.js",
+      "line": 48,
+      "argument_expression": null,
+      "evidence_only": true
+    },
+    {
+      "name": "spike_is_current_android_device",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 109,
+      "argument_expression": "{ p_device_id: getAndroidDeviceId() }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_is_member_blocked",
+      "file": "js/spike-profile-runtime.js",
+      "line": 208,
+      "argument_expression": "{\n      p_target_user_id: userId\n    }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_list_incoming_friend_requests",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 338,
+      "argument_expression": "{ p_limit: limit }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_list_mutual_friends",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 369,
+      "argument_expression": "{ p_limit: limit, p_offset: offset }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_list_outgoing_friend_requests",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 344,
+      "argument_expression": "{ p_limit: limit }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_my_creator_earnings",
+      "file": "js/spike-financial-requests.js",
+      "line": 16,
+      "argument_expression": null,
+      "evidence_only": true
+    },
+    {
+      "name": "spike_my_creator_earnings",
+      "file": "js/spike-wallet-readonly.js",
+      "line": 91,
+      "argument_expression": null,
+      "evidence_only": true
+    },
+    {
+      "name": "spike_nearby_posts",
+      "file": "js/spike-feed-features.js",
+      "line": 266,
+      "argument_expression": "{\n        p_latitude: state.nearbyLocation.latitude,\n        p_longitude: state.nearbyLocation.longitude,\n        p_radius_meters: 25000,\n        p_limit: 50\n      }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_register_android_device",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 119,
+      "argument_expression": "{\n        p_device_id: getAndroidDeviceId(), p_user_agent: navigator.userAgent || 'Android'\n      }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_room_accept_invite",
+      "file": "js/spike-room-bootstrap.js",
+      "line": 24,
+      "argument_expression": "{p_room_id:roomId}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_room_get_reactions",
+      "file": "js/spike-room-chat.js",
+      "line": 38,
+      "argument_expression": "{p_message_ids:ids}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_room_moderate_member",
+      "file": "js/spike-room-features.js",
+      "line": 96,
+      "argument_expression": "{p_room_id:state.room.id,p_user_id:id,p_action:action}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_room_react_message",
+      "file": "js/spike-room-chat.js",
+      "line": 96,
+      "argument_expression": "{p_message_id:message,p_reaction:reaction}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_room_report",
+      "file": "js/spike-room-features.js",
+      "line": 42,
+      "argument_expression": "{p_room_id:state.room.id,p_reason:d.get('reason'),p_details:String(d.get('details')||'').trim()}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_room_send_invites",
+      "file": "js/spike-room-features.js",
+      "line": 37,
+      "argument_expression": "{p_room_id:state.room.id,p_invitee_ids:ids}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_room_send_message",
+      "file": "js/spike-room-chat.js",
+      "line": 88,
+      "argument_expression": "args",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_room_send_reply",
+      "file": "js/spike-room-chat.js",
+      "line": 88,
+      "argument_expression": "{...args,p_reply_to_message_id:state.reply.id}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_room_transfer_host",
+      "file": "js/spike-room-features.js",
+      "line": 96,
+      "argument_expression": "{p_room_id:state.room.id,p_user_id:id}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_room_update_appearance",
+      "file": "js/spike-room-features.js",
+      "line": 105,
+      "argument_expression": "{p_room_id:state.room.id,p_appearance:appearance}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_room_update_settings_v2",
+      "file": "js/spike-room-features.js",
+      "line": 40,
+      "argument_expression": "args",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_rooms_end",
+      "file": "js/spike-room-features.js",
+      "line": 97,
+      "argument_expression": "{p_room_id:state.room.id}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_rooms_leave",
+      "file": "js/spike-room-features.js",
+      "line": 98,
+      "argument_expression": "{p_room_id:state.room.id}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_rooms_start",
+      "file": "js/spike-room-bootstrap.js",
+      "line": 49,
+      "argument_expression": "{p_room_id:roomId}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_send_friend_request",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 300,
+      "argument_expression": "{ p_target_user_id: targetId }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_send_room_gift",
+      "file": "js/spike-room-features.js",
+      "line": 87,
+      "argument_expression": "{p_room_id:state.room.id,p_recipient_id:recipientId,p_gift_id:giftId,p_idempotency_key:requestId}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_submit_abuse_report",
+      "file": "js/spike-social-connections.js",
+      "line": 373,
+      "argument_expression": "{\n        p_source: 'profile', p_source_id: String(id), p_subject_user_id: id,\n        p_category: 'other', p_details: reason.trim().slice(0, 500)\n      }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_submit_identity_verification",
+      "file": "js/spike-financial-requests.js",
+      "line": 26,
+      "argument_expression": "{p_document_type:$('identityDocumentType').value,p_document_storage_path:path,p_applicant_note:$('identityApplicantNote').value.trim()||null}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_submit_withdrawal_request",
+      "file": "js/spike-financial-requests.js",
+      "line": 32,
+      "argument_expression": "{p_amount_ngn:available,p_payout_details:payout,p_user_note:$('withdrawUserNote').value.trim()||null}",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_touch_activity",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 145,
+      "argument_expression": null,
+      "evidence_only": true
+    },
+    {
+      "name": "spike_unblock_member",
+      "file": "js/spike-friends-controller.js",
+      "line": 456,
+      "argument_expression": "{ p_target_id: userId }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_unfriend",
+      "file": "js/spike-platform-bootstrap.js",
+      "line": 353,
+      "argument_expression": "{ p_target_user_id: targetId }",
+      "evidence_only": true
+    },
+    {
+      "name": "spike_user_get_request_status",
+      "file": "js/spike-financial-requests.js",
+      "line": 9,
+      "argument_expression": null,
+      "evidence_only": true
+    }
+  ]
+}

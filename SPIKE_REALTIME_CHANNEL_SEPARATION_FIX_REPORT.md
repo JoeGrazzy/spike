@@ -1,3 +1,5 @@
+> **Historical record only:** This document describes an earlier backend environment. Its project identity, remote migration state, deployment claims, and live-catalog observations are not configuration or evidence for a newly provisioned Supabase project. Re-verify every requirement against the fresh project before deployment.
+
 > **Current networking policy (28 December 2026):** historical notes below may describe STUN-only or TURN-relay configurations. They are superseded. The active call engine uses direct peer-to-peer ICE only, with no STUN, TURN, relay, or automatic fallback.
 
 # SPIKE Realtime Channel Separation — V9
@@ -15,7 +17,7 @@
 - Removed obsolete private call-event and old DM-topic policies. Private SDP/ICE signaling remains unchanged.
 
 ## Production Supabase
-Migration `20261124044627_spike_realtime_postgres_changes_channel_separation_v1` was applied and recorded in project `Spikemediachat` (`veagqanfilmbchlvlpcc`). The two new typing policies were verified; obsolete topic policies were absent. The relevant four tables were confirmed in `supabase_realtime` publication.
+Migration `20261124044627_spike_realtime_postgres_changes_channel_separation_v1` was applied and recorded in project `[historical project name redacted]` (`[historical project reference redacted]`). The two new typing policies were verified; obsolete topic policies were absent. The relevant four tables were confirmed in `supabase_realtime` publication.
 
 ## Tests
 - `npm test`: 31 passed, 0 failed.

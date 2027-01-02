@@ -1,8 +1,10 @@
+> **Historical record only:** This document describes an earlier backend environment. Its project identity, remote migration state, deployment claims, and live-catalog observations are not configuration or evidence for a newly provisioned Supabase project. Re-verify every requirement against the fresh project before deployment.
+
 # SPIKE account-erasure implementation and verification report
 
 **Date:** 1 January 2027  
 **Source archive:** `SPIKE_ACCOUNT_ERASURE_UPDATED_2027-01-01.zip`  
-**Supabase project inspected read-only:** `veagqanfilmbchlvlpcc`  
+**Supabase project inspected read-only:** `[historical project reference redacted]`  
 **Release state:** NOT READY — permanent erasure remains disabled.
 
 ## Executive result

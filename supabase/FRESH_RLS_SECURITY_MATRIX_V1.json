@@ -1,0 +1,254 @@
+{
+  "contract_version": 1,
+  "generated_on": "2027-01-02",
+  "project_ref": "becydkeobeascweqagde",
+  "purpose": "Conservative RLS/security design matrix. No policies are deployed by this artifact.",
+  "rules": [
+    "Enable RLS before granting Data API access.",
+    "No public blanket SELECT on profiles or other mixed-sensitivity rows.",
+    "UPDATE requires both USING and WITH CHECK plus intended SELECT rights.",
+    "Never authorize from user-editable raw_user_meta_data.",
+    "Default routines to SECURITY INVOKER.",
+    "SECURITY DEFINER requires pinned search_path, caller validation, non-exposed schema where possible, and explicit EXECUTE grants.",
+    "Never expose service-role or secret keys to browser clients.",
+    "Owner/admin actions require server-side trusted identity and MFA/AAL2 where specified."
+  ],
+  "tables": {
+    "app_documents": {
+      "policy_design": "REQUIRES_EXPLICIT_OWNERSHIP_AND_FEATURE_REVIEW",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "blocks": {
+      "policy_design": "Only blocker manages own block edges; blocked relationship must affect reads and actions.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "comments": {
+      "policy_design": "REQUIRES_EXPLICIT_OWNERSHIP_AND_FEATURE_REVIEW",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "conversation_members": {
+      "policy_design": "Read only within same conversation; clients must not self-add arbitrary participants.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "conversations": {
+      "policy_design": "Only members; membership changes must be controlled by RPC and membership invariants.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "follows": {
+      "policy_design": "REQUIRES_EXPLICIT_OWNERSHIP_AND_FEATURE_REVIEW",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "message_reactions": {
+      "policy_design": "REQUIRES_EXPLICIT_OWNERSHIP_AND_FEATURE_REVIEW",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "messages": {
+      "policy_design": "Only conversation members; sender identity must match auth.uid(); private attachment access follows membership.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "notifications": {
+      "policy_design": "Only recipient reads; inserts are server/trigger controlled, not arbitrary client inserts.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "post_likes": {
+      "policy_design": "REQUIRES_EXPLICIT_OWNERSHIP_AND_FEATURE_REVIEW",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "post_locations": {
+      "policy_design": "Only expose coordinates when parent post visibility and explicit location-sharing consent permit it.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "post_media": {
+      "policy_design": "Access must follow parent post visibility and owner; storage object authorization is not yet established.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "posts": {
+      "policy_design": "Visibility-aware reads; only author may create/update/delete own posts; block and privacy relationships must be enforced.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "profiles": {
+      "policy_design": "No broad SELECT. Separate self/private profile reads from minimal public projection; admin reads require server-side owner/AAL2 authorization.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "reports": {
+      "policy_design": "Submitter can create/read own submission only as required; moderation access is private admin only.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "room_invites": {
+      "policy_design": "Invite sender/recipient and room host rules; no arbitrary client creation.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "room_members": {
+      "policy_design": "Membership-scoped access; host/moderator changes via guarded RPC.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "room_messages": {
+      "policy_design": "Only room members; sender must match auth.uid(); moderation operations via guarded RPC.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "rooms": {
+      "policy_design": "Public/private visibility plus membership and host controls; mutation via reviewed RPC.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "saved_posts": {
+      "policy_design": "REQUIRES_EXPLICIT_OWNERSHIP_AND_FEATURE_REVIEW",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "spike_muted_users": {
+      "policy_design": "Only owner manages own mute edges.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "spike_notification_preferences": {
+      "policy_design": "Owner-only CRUD.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "spike_push_subscriptions": {
+      "policy_design": "Owner-only CRUD; server dispatch uses service role; never expose subscription secrets to other users.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "spike_verified_subscriptions": {
+      "policy_design": "REQUIRES_EXPLICIT_OWNERSHIP_AND_FEATURE_REVIEW",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "wallet_accounts": {
+      "policy_design": "Owner-scoped reads; no client direct balance writes.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    },
+    "wallet_ledger": {
+      "policy_design": "No client mutation; immutable append-only ledger; owner-scoped read with financial retention controls.",
+      "rls_enabled_before_grants": true,
+      "anon_access": "DENY_UNLESS_EXPLICITLY_APPROVED",
+      "authenticated_access": "MINIMUM_REQUIRED_PER_OPERATION",
+      "policy_sql": "NOT_AUTHORED",
+      "cross_user_tests": "NOT_RUN",
+      "status": "BLOCKED_NOT_APPROVED"
+    }
+  },
+  "known_live_issue": "Supabase Auth leaked-password protection is disabled (warning).",
+  "deployment_gate": "BLOCKED_UNTIL_SCHEMA_APPROVED_AND_CROSS_USER_AAL2_TESTS_PASS"
+}

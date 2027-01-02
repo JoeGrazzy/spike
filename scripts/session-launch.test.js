@@ -19,7 +19,7 @@ async function runLaunch(href, sessionResult, mfaResult = null, timerApi = { set
     async getSession() { return sessionResult; },
     ...(mfaResult ? { mfa: { async getAuthenticatorAssuranceLevel() { return mfaResult; } } } : {})
   };
-  const window = { supabase: { createClient(_url, _key, config) { createdClientConfig = config; return { auth }; } } };
+  const window = { SPIKE_CONFIG: { supabaseUrl: 'https://new-project.supabase.co', supabasePublishableKey: 'sb_publishable_test_only' }, supabase: { createClient(_url, _key, config) { createdClientConfig = config; return { auth }; } } };
   const document = {
     readyState: 'complete',
     getElementById(id) { return elements.get(id); },
@@ -133,7 +133,7 @@ test('Session lookup failures show a working sign-in fallback instead of trappin
     ['launchError', { hidden: true, textContent: '' }],
     ['launchContinue', { hidden: true, href: '/index.html?show_login=1', textContent: 'Continue to sign in' }]
   ]);
-  const window = { supabase: { createClient() { return { auth: { async getSession() { throw new Error('offline'); } } }; } } };
+  const window = { SPIKE_CONFIG: { supabaseUrl: 'https://new-project.supabase.co', supabasePublishableKey: 'sb_publishable_test_only' }, supabase: { createClient() { return { auth: { async getSession() { throw new Error('offline'); } } }; } } };
   const document = { readyState: 'complete', getElementById(id) { return elements.get(id); }, querySelector() { return { setAttribute() {} }; } };
   const location = { href: url.href, origin: url.origin, replace() { assert.fail('failed lookup must not auto-route'); } };
   const context = vm.createContext({ window, document, location, URL, URLSearchParams, console: { warn() {} }, setTimeout, clearTimeout });

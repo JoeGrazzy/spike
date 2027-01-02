@@ -6,7 +6,9 @@ const validator = await readFile(new URL('./validate-project.js', import.meta.ur
 const report = await readFile(new URL('../SPIKE_BACKEND_MIGRATION_RECONCILIATION_2026-12-29.md', import.meta.url), 'utf8');
 
 test('Local project validation does not claim to verify live Supabase migration history', () => {
-  assert.match(validator, /checked-in migration manifest are consistent\. This check does not compare live Supabase migration history/);
+  assert.match(validator, /checked-in migration source set is structurally consistent\. This check does not compare or assume any remote Supabase migration history/);
+  assert.match(validator, /Validate only the checked-in migration source set/);
+  assert.doesNotMatch(validator, /expectedRemoteVersions|expectedLocalVersions|known production baseline/);
 });
 
 test('Backend migration drift is documented with exact remote-only and local-only version groups', () => {
@@ -20,7 +22,7 @@ test('Backend migration drift is documented with exact remote-only and local-onl
   assert.match(report, /Leaked-password protection remains disabled \*\*by explicit user instruction\*\*/);
 });
 
-const unsafeLocalCallingMigration = await readFile(new URL('../supabase/migrations/20261228120000_spike_remove_calling_permanently.sql', import.meta.url), 'utf8');
+const unsafeLocalCallingMigration = await readFile(new URL('../supabase/migrations-unapplied-review/20261228120000_spike_remove_calling_permanently.sql', import.meta.url), 'utf8');
 
 test('Unreconciled local calling migration is explicitly blocked because its wildcard also matches caller presence functions', () => {
   assert.match(unsafeLocalCallingMigration, /p\.proname ilike '%call%'/);

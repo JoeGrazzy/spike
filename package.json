@@ -2,13 +2,20 @@
   "name": "spike-frontend",
   "private": true,
   "version": "1.0.0",
-  "description": "SPIKE social platform — Cloudflare Workers static assets",
+  "description": "SPIKE social platform \u2014 Cloudflare Workers static assets",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "deploy": "npm run deploy:preflight && wrangler deploy",
     "check": "node scripts/validate-project.js",
     "test": "node --test scripts/*.test.js && node tests/messages-pages-smoke.mjs",
-    "smoke:owner-session": "node scripts/admin-owner-session-smoke.mjs"
+    "smoke:owner-session": "node scripts/admin-owner-session-smoke.mjs",
+    "supabase:readiness": "node scripts/check-supabase-bootstrap-readiness.js",
+    "supabase:source-map": "node scripts/build-fresh-db-source-map.js",
+    "supabase:column-contract": "node scripts/build-fresh-db-column-contract.js",
+    "supabase:profile-read-contract": "node scripts/build-profile-read-contract.js",
+    "supabase:rpc-callsite-contract": "node scripts/build-rpc-callsite-contract.js",
+    "supabase:isolation": "node scripts/check-fresh-project-isolation.js",
+    "deploy:preflight": "node scripts/deploy-preflight.js"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

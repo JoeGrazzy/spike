@@ -1,6 +1,6 @@
 # SPIKE Friendship Audit — 24 November 2026
 
-The QR-first friendship implementation has been checked against the connected Supabase project. The live RPC signatures are present, authenticated execution is granted, and anonymous execution is not granted for the friendship request RPCs.
+The QR-first friendship implementation has been checked against the historical backend environment (not authoritative for fresh provisioning). The live RPC signatures are present, authenticated execution is granted, and anonymous execution is not granted for the friendship request RPCs.
 
 The following production changes are already applied:
 
@@ -17,4 +17,4 @@ Frontend validation: 43 tests passed, the message-page smoke test passed, and `n
 
 This audit does not claim physical device tests, two real signed-in account UI tests, or Cloudflare deployment. See `SPIKE_ENGINEERING_AUDIT_2026-11-24.md` for the full CSS, frontend, Supabase, security-advisor, and remaining-verification report.
 
-Do not reapply these migrations; they are already deployed to the connected Supabase project.
+Do not reapply these migrations; they are already deployed to the historical backend environment (not authoritative for fresh provisioning).

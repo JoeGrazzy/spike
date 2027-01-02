@@ -102,7 +102,7 @@ test('password request page has accessible form, privacy-safe confirmation and n
   assert.doesNotMatch(page, /id="forgotPanel"|reset-password\.html/);
 });
 
-test('Supabase pages preconnect to the API before loading the client', () => {
+test('Supabase pages load the detached deployment config before the client', () => {
   const pages = [
     'admin.html', 'feed.html', 'followers.html', 'friends.html', 'index.html',
     'message.html', 'messages.html', 'mfa.html', 'notifications.html',
@@ -111,11 +111,11 @@ test('Supabase pages preconnect to the API before loading the client', () => {
   ];
   for (const pageName of pages) {
     const page = read(pageName);
-    const client = page.indexOf('js/supabase.min.js');
-    const preconnect = page.indexOf('rel="preconnect" href="https://veagqanfilmbchlvlpcc.supabase.co"');
-    assert.notEqual(client, -1, `${pageName} must load the Supabase client`);
-    assert.notEqual(preconnect, -1, `${pageName} must preconnect to Supabase`);
-    assert.ok(preconnect < client, `${pageName} must preconnect before the client loads`);
+    const config = page.indexOf('js/spike-config.js');
+    const initializer = page.indexOf('spike-platform-bootstrap.js');
+    assert.notEqual(initializer, -1, `${pageName} must load the platform initializer`);
+    assert.notEqual(config, -1, `${pageName} must load the new-project config`);
+    assert.ok(config < initializer, `${pageName} must load config before initialization`);
   }
 });
 
@@ -139,7 +139,7 @@ test('settings search can open a matching individual setting, not only a categor
 
 test('settings explain save scope and unsupported controls remain disabled', () => {
   const controller = read('js/spike-settings-controller.js');
-  assert.match(controller, /Account privacy and notification choices sync to SPIKE; appearance, sound and Feed preferences stay on this device/);
+  assert.match(controller, /Account privacy syncs to SPIKE; feed and alert preferences stay on this device/);
   assert.match(controller, /Unavailable for now/);
   assert.match(controller, /You have unsaved changes/);
 });

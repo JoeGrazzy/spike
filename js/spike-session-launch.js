@@ -2,8 +2,12 @@
 (() => {
   'use strict';
   window.__SPIKE_LAUNCH_STARTED__ = true;
-  const SUPABASE_URL = 'https://veagqanfilmbchlvlpcc.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_kf1MuQm41BREfWDIKWEXzg_jQlA7_mE';
+  const config = window.SPIKE_CONFIG || {};
+  const SUPABASE_URL = String(config.supabaseUrl || '').trim().replace(/\/$/, '');
+  const SUPABASE_KEY = String(config.supabasePublishableKey || '').trim();
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
+    return;
+  }
   const message = document.getElementById('launchMessage');
   const stage = document.getElementById('launchStage');
   const errorBox = document.getElementById('launchError');

@@ -2,7 +2,7 @@
 
 ## Scope and method
 
-Read-only inspection of the connected Supabase project's PostgreSQL catalog, function definitions, grants, schema privileges, and current Security Advisor findings. No live database objects, grants, policies, or data were changed during this audit.
+Read-only inspection of the historical backend environment (not authoritative for fresh provisioning)'s PostgreSQL catalog, function definitions, grants, schema privileges, and current Security Advisor findings. No live database objects, grants, policies, or data were changed during this audit.
 
 ## Results
 
@@ -35,7 +35,7 @@ This is a source/catalog audit and a prepared migration, not a production patch.
 ## Remaining checks
 
 - Confirm the project's PostgREST exposed-schema configuration in the Supabase Dashboard; the database session did not expose a readable `pgrst.db_schemas` setting.
-- The connected project currently has no development branches. A staging database test therefore remains pending; creating a branch may incur charges and requires cost approval if Supabase requests it.
+- The historical backend environment (not authoritative for fresh provisioning) currently has no development branches. A staging database test therefore remains pending; creating a branch may incur charges and requires cost approval if Supabase requests it.
 - After applying the migration in staging, verify all 95 app `SECURITY DEFINER` routines have explicit `pg_temp` last.
 - Exercise owner and non-owner accounts against admin RPCs in a staging environment.
 - Keep password-leak protection and the broader Security Advisor findings as separate platform-hardening tasks.

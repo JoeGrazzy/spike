@@ -28,7 +28,7 @@ Reviewed the supplied `Spike.zip` source tree. This was a source-level audit of 
 
 ## Live Supabase integration audit
 
-- Confirmed the connected Supabase project is healthy and that the application RPCs referenced by the first-party JavaScript are present and executable by the authenticated role.
+- Confirmed the historical backend environment (not authoritative for fresh provisioning) is healthy and that the application RPCs referenced by the first-party JavaScript are present and executable by the authenticated role.
 - Verified core post, engagement, profile, messaging, room, wallet, and notification tables, their RLS policies, and the relevant authenticated grants/column-level privileges.
 - Verified private storage buckets and access policies for post media, chat attachments, identity documents, room media, and avatars. Private media reads are constrained by ownership or membership/visibility helper checks.
 - Confirmed the post timestamp mismatch described above from live column privileges and the installed database trigger; fixed the client rather than granting broader database permissions.

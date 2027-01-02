@@ -1,8 +1,10 @@
+> **Historical record only:** This document describes an earlier backend environment. Its project identity, remote migration state, deployment claims, and live-catalog observations are not configuration or evidence for a newly provisioned Supabase project. Re-verify every requirement against the fresh project before deployment.
+
 # SPIKE Messages V1 — Inspection and Fix Report
 
 Date: 2026-11-24
 Source package: `SPIKE_CLOUDFLARE_ROOT_READY.zip`
-Supabase project: `Spikemediachat` (`veagqanfilmbchlvlpcc`)
+Supabase project: `[historical project name redacted]` (`[historical project reference redacted]`)
 
 ## Scope inspected
 

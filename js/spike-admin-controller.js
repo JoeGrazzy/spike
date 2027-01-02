@@ -462,52 +462,20 @@ async function renderUserDetail(user) {
     } else if (user.account_status === 'suspended' || user.account_status === 'banned') {
       addAction(user.account_status === 'banned' ? 'Review ban / restore account' : 'Revoke suspension / restore account', (event) => changeAccountStatus('active','Restore account',event.currentTarget));
       if (user.account_status === 'suspended') addAction('Convert suspension to permanent ban', (event) => changeAccountStatus('banned','Permanently ban account',event.currentTarget),'danger-button');
+    } else if (user.account_status === 'deletion_pending') {
+      const pending=document.createElement('p'); pending.className='user-hint'; pending.textContent='Deletion is pending. The account is restricted while financial, legal-retention and storage cleanup checks are completed.'; actions.append(pending);
     }
-    addAction('Delete user permanently', async (event) => {
-      const button = event.currentTarget;
-      if (!button) { setStatus('The delete action is no longer available. Refresh the account details and try again.', true); return; }
-      const expected = String(user.username || '').trim();
-      if (!expected) { setStatus('This account has no username to confirm. Refresh the account details and try again.', true); return; }
-      const entered = await window.spikeDialog.prompt(
-        `This immediately and permanently deletes @${expected}. Type the username exactly to continue. If SPIKE finds retained records, shared ownership, or media that cannot be safely removed, deletion stops and the account will not remain pending.`,
-        {title:'Delete user permanently',placeholder:expected,required:true,confirmText:'Delete permanently',tone:'danger'}
-      );
-      if (entered === null || String(entered).trim().toLowerCase() !== expected.toLowerCase()) {
-        if (entered !== null) setStatus('Username confirmation did not match. Nothing was deleted.',true);
-        return;
-      }
-      button.disabled=true;
-      try {
-        const {data,error}=await withTimeout(supabase.functions.invoke('spike-account-erasure',{
-          body:{target_user_id:user.id,confirm_username:String(entered).trim()},
-        }));
-        if(error) {
-          const detail=error?.context?.body?.message || error.message;
-          throw new Error(detail || 'Immediate deletion could not be completed.');
-        }
-        if(data?.status==='blocked') {
-          const blockers=(data.blockers||[]).map(item=>item.table?`${item.table} (${item.rows||1})`:item.kind).filter(Boolean);
-          setStatus(`${data.message||'Immediate deletion is blocked.'}${blockers.length?` Blockers: ${blockers.join(', ')}.`:''}`,true);
-          await loadUsers(false); await loadOverview();
-          if (data.pending_review_cleared) {
-            const refreshed=state.users.find(item=>String(item.id)===String(user.id));
-            if(refreshed) await renderUserDetail(refreshed);
-          }
-          button.disabled=false;
-          return;
-        }
-        if(data?.ok!==true || data?.permanent_erasure!==true) throw new Error(data?.message||'The server did not confirm permanent deletion.');
-        setStatus(`@${expected} was permanently deleted.${data.receipt_recorded?' Erasure receipt recorded.':''}`);
-        state.selectedUser=null;
-        panel.closest('.user-workspace')?.classList.remove('has-selected-user');
-        panel.innerHTML='<div class="user-empty"><span class="user-empty-icon">✓</span><strong>Account permanently deleted</strong><p>The account no longer exists in SPIKE.</p></div>';
-        await loadUsers(false); await loadOverview();
-      } catch(e) {
-        setStatus(e.message||'Immediate deletion failed. The account was not deleted.',true);
-        button.disabled=false;
-        await loadUsers(false).catch(()=>{});
-      }
-    },'danger-button');
+    if (user.account_status !== 'deletion_pending') {
+      addAction('Start permanent deletion review', async (event) => {
+        const button = event.currentTarget;
+        if (!button) { setStatus('The deletion-review action is no longer available. Refresh the account details and try again.', true); return; }
+        const reason=await window.spikeDialog.prompt('This starts a deletion review and restricts the account. It does NOT immediately erase authentication, storage or legally retained financial records. Reason required:',{title:'Start permanent deletion review',placeholder:'Reason for deletion',required:true,confirmText:'Start deletion review',tone:'danger'});
+        if(!reason || reason.trim().length<5) return;
+        button.disabled=true;
+        try { const {data,error}=await withTimeout(supabase.rpc('spike_admin_request_account_deletion',{p_user_id:user.id,p_reason:reason.trim()})); if(error)throw error;if(data?.ok!==true)throw new Error('The server did not confirm the deletion review.');user.account_status='deletion_pending';status.textContent=`Account: deletion pending · Role: ${user.role} · Verification: No`;setStatus('Deletion review started. Permanent erasure has not yet occurred.');await loadUsers(false);await loadOverview(); }
+        catch(e){setStatus(e.message||'Could not start deletion review.',true);button.disabled=false;}
+      },'danger-button');
+    }
   }
   const profileLink=document.createElement('a'); profileLink.className='admin-refresh'; profileLink.href=`user-profile.html?uid=${encodeURIComponent(user.id)}`; profileLink.textContent='Open public profile'; actions.append(profileLink);
   const tabs=document.createElement('div'); tabs.className='detail-tabs';

@@ -1,8 +1,10 @@
+> **Historical record only:** This document describes an earlier backend environment. Its project identity, remote migration state, deployment claims, and live-catalog observations are not configuration or evidence for a newly provisioned Supabase project. Re-verify every requirement against the fresh project before deployment.
+
 # SPIKE account deletion dependency inventory — 2027-01-01
 
 ## Scope and method
 
-Read-only catalog inspection of the connected Supabase project `veagqanfilmbchlvlpcc` on 2027-01-01. No rows, policies, functions, migrations, users, or Storage objects were changed. The inventory enumerates live foreign keys referencing `public.profiles` and `auth.users`, plus Storage buckets and `storage.objects` policies. It is a dependency inventory, not approval to delete data.
+Read-only catalog inspection of the historical backend environment (not authoritative for fresh provisioning) `[historical project reference redacted]` on 2027-01-01. No rows, policies, functions, migrations, users, or Storage objects were changed. The inventory enumerates live foreign keys referencing `public.profiles` and `auth.users`, plus Storage buckets and `storage.objects` policies. It is a dependency inventory, not approval to delete data.
 
 ## Findings: references to `public.profiles`
 

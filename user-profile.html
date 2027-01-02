@@ -2,7 +2,7 @@
 <html lang="en" translate="no">
 <head>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="preconnect" href="https://veagqanfilmbchlvlpcc.supabase.co" crossorigin>
+<script src="js/spike-config.js"></script>
 <script src="js/supabase.min.js"></script>
 <script src="js/spike-platform-bootstrap.js?v=android-single-device-20261124"></script>
 <meta name="google" content="notranslate">
@@ -110,7 +110,7 @@
   <link rel="stylesheet" href="css/spike-themes.css">
   <link rel="stylesheet" href="css/spike-modern-finish.css">
 <link rel="stylesheet" href="css/spike-header-system.css?v=20270101-header-system-v2">
-<link rel="icon" type="image/svg+xml" href="/assets/icon/icon.svg?v=20270101-brand-v1">
+<link rel="icon" type="image/svg+xml" href="/assets/icon/icon.svg?v=20270101-brand-v1?v=20270101-brand-v1">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon/icon-192.png?v=20270101-brand-v1">
 <link rel="shortcut icon" href="/favicon.ico?v=20270101-brand-v1">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon/apple-touch-icon.png?v=20270101-brand-v1">
@@ -199,12 +199,9 @@ async function boot(){
  const access=await accessCall('can_view_spike_profile',{p_viewer:state.me.id,p_owner:state.uid});
  if(access===false){renderPrivate();return false}
  if(access===null)throw new Error('Unable to verify profile visibility. Please sign in again or try again later.')
- const r=await db.rpc('get_spike_view_profile',{p_owner:state.uid});if(r.error)throw r.error;let p=Array.isArray(r.data)?r.data[0]:r.data;
- if(!p?.id){
-   const direct=await db.from('profiles').select('*').eq('id',state.uid).maybeSingle();
-   if(direct.error)console.warn('[SPIKE VIEW PROFILE] direct profile fallback',direct.error);
-   p=direct.data||null;
- }
+ const r=await db.rpc('get_spike_view_profile',{p_owner:state.uid});if(r.error)throw r.error;const p=Array.isArray(r.data)?r.data[0]:r.data;
+ // Fail closed: never fall back to a direct profiles-table read. The RPC is
+ // the privacy boundary for another member's profile and its projection.
  if(!p?.id)throw new Error('SPIKE member not found or this profile is not available to you.');
  state.uid=String(p.id);state.profile=window.SPIKE_IDENTITY?.normalizeProfile?.(p)||{...p,verified:p.verified===true};
  const [postsOk,mediaOk,friendsOk,onlineOk,messageOk]=await Promise.all([
