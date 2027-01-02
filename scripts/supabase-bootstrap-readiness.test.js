@@ -7,7 +7,7 @@ const root = new URL("..", import.meta.url).pathname;
 test("fresh-project readiness fails closed while historical gaps and quarantined placeholders remain", () => {
   const result = inspectFreshProjectReadiness(root);
   assert.equal(result.ready, false);
-  assert.equal(result.activeCount, 29);
+  assert.equal(result.activeCount, 31);
   assert.equal(result.placeholderCount, 77);
   assert.equal(result.missingSourceCount, 6);
   assert.equal(result.staleActiveCount, 0);

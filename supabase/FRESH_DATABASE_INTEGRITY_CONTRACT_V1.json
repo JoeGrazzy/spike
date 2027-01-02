@@ -1,0 +1,149 @@
+{
+  "contract_version": 1,
+  "generated_on": "2027-01-02",
+  "purpose": "Evidence-backed shared database integrity review. This is not deployable SQL and does not authorize adoption of quarantined migrations.",
+  "frontend_table_count": 26,
+  "frontend_column_count": 169,
+  "tables_requiring_primary_key_review": [
+    "app_documents",
+    "blocks",
+    "comments",
+    "conversation_members",
+    "conversations",
+    "follows",
+    "message_reactions",
+    "messages",
+    "notifications",
+    "post_likes",
+    "post_locations",
+    "post_media",
+    "posts",
+    "profiles",
+    "reports",
+    "room_invites",
+    "room_members",
+    "room_messages",
+    "rooms",
+    "saved_posts",
+    "spike_muted_users",
+    "spike_notification_preferences",
+    "spike_push_subscriptions",
+    "spike_verified_subscriptions",
+    "wallet_accounts",
+    "wallet_ledger"
+  ],
+  "active_incremental_foreign_key_evidence": [
+    {
+      "source_status": "active_incremental_not_baseline",
+      "file": "20261119095009_spike_identity_withdrawal_review_audit_v1.sql",
+      "line": 4,
+      "column": "actor_id",
+      "references_table": "auth.users",
+      "references_column": "id",
+      "on_delete": null
+    },
+    {
+      "source_status": "active_incremental_not_baseline",
+      "file": "20261124110714_spike_single_active_android_device_v1.sql",
+      "line": 2,
+      "column": "user_id",
+      "references_table": "auth.users",
+      "references_column": "id",
+      "on_delete": "cascade"
+    },
+    {
+      "source_status": "active_incremental_not_baseline",
+      "file": "20261229072516_add_user_muted_accounts.sql",
+      "line": 3,
+      "column": "user_id",
+      "references_table": "auth.users",
+      "references_column": "id",
+      "on_delete": "cascade"
+    },
+    {
+      "source_status": "active_incremental_not_baseline",
+      "file": "20261229072516_add_user_muted_accounts.sql",
+      "line": 4,
+      "column": "muted_user_id",
+      "references_table": "auth.users",
+      "references_column": "id",
+      "on_delete": "cascade"
+    },
+    {
+      "source_status": "active_incremental_not_baseline",
+      "file": "20261229092548_spike_web_push_notifications_rebuild_v2.sql",
+      "line": 8,
+      "column": "user_id",
+      "references_table": "auth.users",
+      "references_column": "id",
+      "on_delete": "cascade"
+    },
+    {
+      "source_status": "active_incremental_not_baseline",
+      "file": "20261229092548_spike_web_push_notifications_rebuild_v2.sql",
+      "line": 52,
+      "column": "user_id",
+      "references_table": "auth.users",
+      "references_column": "id",
+      "on_delete": "cascade"
+    },
+    {
+      "source_status": "active_incremental_not_baseline",
+      "file": "20261229182646_spike_security_moderation_room_hardening_v1.sql",
+      "line": 52,
+      "column": "report_id",
+      "references_table": "public.reports",
+      "references_column": "id",
+      "on_delete": "CASCADE"
+    },
+    {
+      "source_status": "active_incremental_not_baseline",
+      "file": "20261229182646_spike_security_moderation_room_hardening_v1.sql",
+      "line": 53,
+      "column": "actor_id",
+      "references_table": "auth.users",
+      "references_column": "id",
+      "on_delete": "RESTRICT"
+    },
+    {
+      "source_status": "active_incremental_not_baseline",
+      "file": "20270102103704_spike_posts_feed_foundation.sql",
+      "line": 7,
+      "column": "author_id",
+      "references_table": "auth.users",
+      "references_column": "id",
+      "on_delete": "cascade"
+    },
+    {
+      "source_status": "active_incremental_not_baseline",
+      "file": "20270102104147_spike_profile_identity_foundation.sql",
+      "line": 6,
+      "column": "id",
+      "references_table": "auth.users",
+      "references_column": "id",
+      "on_delete": "cascade"
+    },
+    {
+      "source_status": "active_incremental_not_baseline",
+      "file": "20270102104147_spike_profile_identity_foundation.sql",
+      "line": 23,
+      "column": "suspension_issued_by",
+      "references_table": "auth.users",
+      "references_column": "id",
+      "on_delete": "set null"
+    }
+  ],
+  "quarantined_historical_foreign_key_evidence": [],
+  "active_fk_evidence_count": 11,
+  "quarantined_fk_evidence_count": 0,
+  "unresolved_requirements": [
+    "Every frontend table needs an explicitly reviewed primary key and stable identity semantics.",
+    "Every relationship needs a reviewed target, column type match, nullability, uniqueness and ON DELETE behavior.",
+    "Every FK needs an index where justified by referencing-side query and delete/update workload.",
+    "Uniqueness and CHECK constraints must encode verified product invariants, not guessed UI assumptions.",
+    "Timestamp ownership and update semantics must be consistent and server-managed where security or ordering depends on them.",
+    "Account erasure must define dependency ordering and retention exceptions before any CASCADE is approved.",
+    "Quarantined historical FK evidence is research input only and must not be copied into the clean baseline without independent review."
+  ],
+  "deployment_gate": "NO-GO: the clean baseline is not complete; this audit does not generate or apply migrations."
+}

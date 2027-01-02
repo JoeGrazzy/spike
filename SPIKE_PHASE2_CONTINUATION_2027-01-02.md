@@ -106,3 +106,9 @@ Verification: 434 automated tests passed; Messages page smoke test passed; proje
 - Full suite: **441 tests passed, 0 failed**; Messages smoke test passed; project validation passed.
 - Read-only fresh-project catalog check: device-lock table, identity-verification table, deletion-request table, erasure-hold table and the four checked lifecycle routines all absent (zero). No remote changes were made.
 - Account erasure remains fail-closed. No physical deletion was enabled or attempted. Leaked-password protection and Cloudflare secrets/environment verification remain excluded and are not actionable tasks.
+
+## 2027-01-02 continuation — shared database integrity
+
+Completed a reproducible source audit for primary-key, foreign-key, uniqueness, CHECK, index, timestamp and account-erasure dependency requirements. Added `scripts/audit-fresh-database-integrity.py`, `supabase/FRESH_DATABASE_INTEGRITY_CONTRACT_V1.json`, and a regression test. The report covers all 26 frontend tables and 169 frontend column references; it records active incremental FK evidence separately from quarantined historical evidence and does not promote either into a deployable baseline.
+
+Validation: `npm run check` passed; `npm test` passed (442 tests); Messages page smoke test passed. A read-only remote query confirmed 0 public application tables, 0 foreign keys, 0 unique constraints, 0 CHECK constraints and 0 triggers. No remote changes were made. Phase Two remains NO-GO until a complete clean baseline is authored, tested on disposable PostgreSQL/Supabase, reviewed and then safely deployed.
