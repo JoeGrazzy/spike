@@ -3,12 +3,19 @@
   'use strict';
   const el = (tag, cls, text) => { const item = document.createElement(tag); if (cls) item.className = cls; if (text !== undefined) item.textContent = text; return item; };
   const button = (cls, text, label) => { const item = el('button', cls, text); item.type = 'button'; if (label) item.setAttribute('aria-label', label); return item; };
-  function create(user) {
+  function create(user, profile = null) {
     const root = el('section', 'spike-composer'); root.id = 'spikeNativeComposer'; root.dataset.spikePrimaryComposer = 'true'; root.setAttribute('aria-labelledby', 'spikeComposerTitle');
     const opener = button('spike-composer-launch', '', 'Create a post'); opener.setAttribute('aria-expanded', 'false'); opener.setAttribute('aria-controls', 'spikeComposerForm');
-    const avatar = el('span', 'spike-composer-avatar', (user?.user_metadata?.display_name || user?.email || 'S').slice(0, 1).toUpperCase());
-    const avatarUrl = user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
-    if (avatarUrl) { const image = el('img'); image.src = avatarUrl; image.alt = ''; image.loading = 'lazy'; avatar.replaceChildren(image); }
+    const displayName = profile?.display_name || profile?.username || 'SPIKE member';
+    const avatar = el('span', 'spike-composer-avatar', displayName.trim().slice(0, 1).toUpperCase() || 'S');
+    const paintAvatar = value => {
+      const avatarUrl = typeof value === 'string' && /^https:\/\//i.test(value.trim()) ? value.trim() : '';
+      avatar.replaceChildren();
+      if (avatarUrl) { const image = el('img'); image.src = avatarUrl; image.alt = ''; image.loading = 'lazy'; image.decoding = 'async'; image.referrerPolicy = 'no-referrer'; image.onerror = () => { image.remove(); avatar.textContent = displayName.trim().slice(0, 1).toUpperCase() || 'S'; }; avatar.append(image); }
+      else avatar.textContent = displayName.trim().slice(0, 1).toUpperCase() || 'S';
+    };
+    paintAvatar(profile?.avatar_path);
+    window.addEventListener('spike:profile-media-updated', event => { if (event.detail?.column === 'avatar_path') paintAvatar(event.detail.url); });
     const launchCopy = el('span', 'spike-composer-launch-copy'); launchCopy.append(el('strong', '', 'Create a post'), el('small', '', 'Share a thought, photo, video or audio.'));
     opener.append(avatar, launchCopy, el('span', 'spike-composer-launch-mark', '+'));
 

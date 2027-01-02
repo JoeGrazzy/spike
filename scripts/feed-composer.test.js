@@ -86,3 +86,13 @@ test('audience selection is one accessible sheet with friendly labels and no mob
   assert.doesNotMatch(css, /\.spike-audience-panel\{[^}]*border-radius:25px 25px 0 0/);
   assert.doesNotMatch(view, /spike-audience-drag-handle/);
 });
+
+test('composer avatar comes only from the active project profile and never stale Auth metadata', () => {
+  assert.match(view, /function create\(user, profile = null\)/);
+  assert.match(view, /paintAvatar\(profile\?\.avatar_path\)/);
+  assert.doesNotMatch(view, /user_metadata\?\.avatar_url|user_metadata\?\.picture/);
+  assert.match(controller, /function mount\(user, profile = null\)/);
+  assert.match(feed, /from\('profiles'\)\.select\('id,username,display_name,avatar_path'\)/);
+  assert.match(feed, /mount\(user,ownProfile\)/);
+  assert.match(view, /spike:profile-media-updated/);
+});

@@ -10,9 +10,9 @@
     || ({ public:{icon:'🌐',label:'Public'}, followers:{icon:'👥',label:'Followers'}, only_me:{icon:'🔒',label:'Only me'}, private:{icon:'🔒',label:'Only me'} }[value] || {icon:'🌐',label:'Public'});
   const normalizeAudience = value => value === 'only_me' ? 'private' : value;
   function closePicker(view) { view.picker.hidden = true; document.body.classList.remove('spike-composer-picker-open'); focus(view.addMedia); }
-  function mount(user) {
+  function mount(user, profile = null) {
     if (mounted || document.getElementById('spikeNativeComposer') || !document.getElementById('posts')) return;
-    const { root, opener, form, close, body, count, draftState, fileInput, addMedia, location, audience, audienceButton, audienceIcon, audienceLabel, audienceSheet, audienceBackdrop, audienceClose, audienceOptions, publish, status, mediaHost, picker, pickerBackdrop, pickerClose } = window.SPIKE_COMPOSER_VIEW.create(user);
+    const { root, opener, form, close, body, count, draftState, fileInput, addMedia, location, audience, audienceButton, audienceIcon, audienceLabel, audienceSheet, audienceBackdrop, audienceClose, audienceOptions, publish, status, mediaHost, picker, pickerBackdrop, pickerClose } = window.SPIKE_COMPOSER_VIEW.create(user, profile);
     const view = { root, opener, form, close, body, count, draftState, fileInput, addMedia, location, audience, audienceButton, audienceIcon, audienceLabel, audienceSheet, audienceBackdrop, audienceClose, audienceOptions, publish, status, mediaHost, picker, pickerBackdrop, pickerClose };
     const savedDraftKey = draftKey(user.id);
     const media = window.SPIKE_COMPOSER_MEDIA.createMediaManager({ input: fileInput, host: mediaHost, announce: (message, type) => announce(view, message, type) });

@@ -167,8 +167,16 @@
       if(error)throw error;
       if(!data.user){location.replace('/?signed_out=1');return;}
       user=data.user;
+      // The composer avatar is sourced only from this project's profiles row.
+      // Auth user_metadata may contain an avatar URL from a previous Supabase project.
+      let ownProfile=null;
+      try{
+        const profileResult=await withTimeout(db().from('profiles').select('id,username,display_name,avatar_path').eq('id',user.id).maybeSingle(),8000,'Your profile photo lookup timed out.');
+        if(profileResult.error)throw profileResult.error;
+        ownProfile=profileResult.data||null;
+      }catch(profileError){console.warn('[SPIKE composer] Current-project profile lookup unavailable; using initials instead of an old Auth avatar.',profileError);}
       if(!window.SPIKE_FEED_COMPOSER)throw new Error('The post composer did not finish loading. Refresh and try again.');
-      window.SPIKE_FEED_COMPOSER.mount(user);
+      window.SPIKE_FEED_COMPOSER.mount(user,ownProfile);
       await withTimeout(loadFeed(),24000,'The Feed did not finish its first load within 24 seconds. The posts service may be unreachable; retry when the connection is stable.');
       $('filters')?.addEventListener('click',e=>{const button=e.target.closest('[data-filter]');if(!button)return;mode=button.dataset.filter==='following'?'following':'forYou';$('filters').querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===button));loadFeed(true);});
       const sentinel=$('infiniteScrollSentinel');if(sentinel&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)&&feedHasMore&&!paginationPaused&&!loading&&navigator.onLine)loadFeed(false);},{rootMargin:'500px 0px'});observer.observe(sentinel);window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});}
